@@ -1,0 +1,26 @@
+{
+  "0": {
+    "name": "air",
+    "solid": false,
+    "deadly": false,
+    "image": "air.png"
+  },
+  "1": {
+    "name": "grass",
+    "solid": true,
+    "deadly": false,
+    "image": "dirt.png"
+  },
+  "2": {
+    "name": "dirt",
+    "solid": true,
+    "deadly": false,
+    "image": "grass.png"
+  },
+  "4": {
+    "name": "spikes",
+    "solid": false,
+    "deadly": true,
+    "image": "air.png"
+  }
+}
