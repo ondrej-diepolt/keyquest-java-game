@@ -9,6 +9,8 @@ import java.util.List;
  */
 public class Player extends Creature {
     private static final int INITIAL_LIVES = 5;
+    private static final int COYOTE_TIME_FRAMES = 25;
+    private int coyoteTimeCounter = 0;
 
     private int lives;
     private boolean isCrouching = false;
@@ -34,6 +36,9 @@ public class Player extends Creature {
         // Initialize inventory and lives
         this.inventory = new ArrayList<>();
         this.lives = INITIAL_LIVES;
+
+        this.isOnGround = false;
+        this.isFalling = true;
     }
 
     public void moveRight() {
@@ -48,6 +53,41 @@ public class Player extends Creature {
         isMovingRight = false;
     }
 
+    @Override
+    public void jump() {
+        if (isOnGround || coyoteTimeCounter > 0) {
+            velocityY = -jumpForce; // Negative value for upward movement
+            isOnGround = false;
+            isJumping = true;
+            isFalling = false;
+            coyoteTimeCounter = 0;
+        }
+    }
+
+    @Override
+    public void update(double deltaTime) {
+        // Call the parent update method
+        super.update(deltaTime);
+
+        // Handle coyote time
+        if (!isOnGround && coyoteTimeCounter > 0) {
+            coyoteTimeCounter--;
+        }
+    }
+    public void update() {
+        update(1.0);
+    }
+
+    @Override
+    public void setOnGround(boolean set) {
+        // If player was on ground but is now leaving it
+        if (isOnGround && !set) {
+            // Start coyote time
+            coyoteTimeCounter = COYOTE_TIME_FRAMES;
+        }
+        // Update on ground state
+        this.isOnGround = set;
+    }
 
 
     /**

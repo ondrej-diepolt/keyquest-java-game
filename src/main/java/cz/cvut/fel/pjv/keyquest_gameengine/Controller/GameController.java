@@ -1,0 +1,361 @@
+package cz.cvut.fel.pjv.keyquest_gameengine.Controller;
+
+import cz.cvut.fel.pjv.keyquest_gameengine.Model.GameModel;
+import cz.cvut.fel.pjv.keyquest_gameengine.Model.Player;
+import cz.cvut.fel.pjv.keyquest_gameengine.Model.Tile;
+import cz.cvut.fel.pjv.keyquest_gameengine.Model.TileMap;
+import cz.cvut.fel.pjv.keyquest_gameengine.View.GameView;
+import cz.cvut.fel.pjv.keyquest_gameengine.View.MainMenu;
+import javafx.animation.AnimationTimer;
+import javafx.scene.Scene;
+import javafx.scene.input.KeyCode;
+import javafx.stage.Stage;
+
+import java.util.HashSet;
+import java.util.Set;
+
+public class GameController {
+    private final GameModel model;
+    private final GameView view;
+    private final MainMenu mainMenuView;
+    private final Stage stage;
+
+    private final Set<KeyCode> pressedKeys = new HashSet<>();
+    private AnimationTimer gameLoop;
+    private Player player;
+
+    private double cameraX = 0;
+    private double cameraY = 0;
+
+    private long lastUpdateTime = 0;
+
+    public GameController(Stage stage) {
+        this.stage = stage;
+        this.model = new GameModel();
+        this.view = new GameView(this.stage);
+        this.mainMenuView = new MainMenu(this.stage);
+
+        MainMenu.MenuCallback menuCallback = new MainMenu.MenuCallback() {
+            @Override
+            public void onPlayClicked() {
+                initGame();
+            }
+
+            @Override
+            public void onExitClicked() {
+                stage.close();
+            }
+        };
+
+        // Register the callback with the main menu
+        this.mainMenuView.setMenuCallback(menuCallback);
+
+    }
+
+    public void start() {
+        this.mainMenuView.showMenu();
+    }
+
+    public void initGame() {
+        // Set a fixed viewport size
+        int viewportWidth = 800;
+        int viewportHeight = 600;
+
+        // Initialize scene with the viewport dimensions
+        view.initializeScene(viewportWidth, viewportHeight);
+
+        // Get the player from the model
+        player = model.getPlayer();
+
+        // Setup input and start game loop
+        setupInput();
+        startGameLoop();
+    }
+
+    private void setupInput() {
+        Scene scene = view.getScene();
+
+        // Track pressed keys
+        scene.setOnKeyPressed(e -> {
+            pressedKeys.add(e.getCode());
+        });
+
+        // Track released keys
+        scene.setOnKeyReleased(e -> {
+            pressedKeys.remove(e.getCode());
+
+            // Handle crouch release
+            if (e.getCode() == KeyCode.DOWN) {
+                player.standUp();
+            }
+        });
+    }
+
+    /**
+     * Updates the camera position to follow the player
+     */
+    private void updateCamera() {
+        // Get the viewport dimensions
+        double viewportWidth = view.getScene().getWidth();
+        double viewportHeight = view.getScene().getHeight();
+
+        // Calculate the desired camera position (centered on player)
+        double targetCameraX = player.getX() - viewportWidth / 2 + player.getWidth() / 2;
+        double targetCameraY = player.getY() - viewportHeight / 2 + player.getHeight() / 2;
+
+        // Get the map dimensions in pixels
+        TileMap tileMap = model.getTileMap();
+        double mapWidthPixels = tileMap.getWidth() * tileMap.getTileWidth();
+        double mapHeightPixels = tileMap.getHeight() * tileMap.getTileHeight();
+
+        // smooth camera movement
+        double smoothingFactor = 0.1;
+        cameraX += (targetCameraX - cameraX) * smoothingFactor;
+        cameraY += (targetCameraY - cameraY) * smoothingFactor;
+
+        // Clamp camera position to stay within map boundaries
+        cameraX = Math.max(0, Math.min(cameraX, mapWidthPixels - viewportWidth));
+        cameraY = Math.max(0, Math.min(cameraY, mapHeightPixels - viewportHeight));
+    }
+
+    private void startGameLoop() {
+        gameLoop = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                // Calculate delta time (time since last frame in seconds)
+                double deltaTime = (now - lastUpdateTime) / 1_000_000_000.0;
+                lastUpdateTime = now;
+
+                processInput();
+
+                updateGameState();
+
+                renderGame();
+            }
+        };
+
+        gameLoop.start();
+    }
+
+    /**
+     * Renders the tile map
+     */
+    private void drawTileMap() {
+        TileMap tileMap = model.getTileMap();
+
+        // Get tile dimensions
+        int tileWidth = tileMap.getTileWidth();
+        int tileHeight = tileMap.getTileHeight();
+
+        // Calculate which tiles are visible in the viewport
+        int startX = (int)(cameraX / tileWidth);
+        int startY = (int)(cameraY / tileHeight);
+        int endX = startX + (int)(view.getScene().getWidth() / tileWidth) + 1;
+        int endY = startY + (int)(view.getScene().getHeight() / tileHeight) + 1;
+
+        // Ensure we don't go outside the map boundaries
+        startX = Math.max(0, startX);
+        startY = Math.max(0, startY);
+        endX = Math.min(tileMap.getWidth(), endX);
+        endY = Math.min(tileMap.getHeight(), endY);
+
+        // Draw only the visible tiles
+        for (int y = startY; y < endY; y++) {
+            for (int x = startX; x < endX; x++) {
+                Tile tile = tileMap.getTileAt(x, y);
+
+                if (tile != null && tile.getImage() != null) {
+                    // Calculate position in pixels (adjusted for camera)
+                    int pixelX = (int)(x * tileWidth - cameraX);
+                    int pixelY = (int)(y * tileHeight - cameraY);
+
+                    // Draw the tile
+                    view.drawTile(tile.getImage(), pixelX, pixelY, tileWidth, tileHeight);
+                }
+            }
+        }
+    }
+
+    private void processInput() {
+        TileMap tileMap = model.getTileMap();
+        int tileWidth = tileMap.getTileWidth();
+        int tileHeight = tileMap.getTileHeight();
+
+        // Handle movement
+        if (pressedKeys.contains(KeyCode.LEFT)) {
+            // aktuální pozice hráče (dlaždice)
+            int playerLeftTileX = (int)Math.floor((player.getX()-5) / tileWidth);
+
+            // Zjistíme rozsah dlaždic, které hráč překrývá vertikálně
+            int playerTopTileY = (int)Math.floor(player.getY() / tileHeight);
+            int playerBottomTileY = (int)Math.floor((player.getY() + player.getHeight() - 1) / tileHeight);
+
+            // Zkontrolujeme všechny dlaždice vlevo od hráče
+            boolean canMove = true;
+            for (int tileY = playerTopTileY; tileY <= playerBottomTileY; tileY++) {
+                if (tileMap.isSolidAt(playerLeftTileX, tileY)) {
+                    canMove = false;
+                    break;
+                }
+            }
+
+            if (canMove){
+                player.moveLeft();
+            } else {
+                // Pokud nemůžeme hýbat, zkontrolujeme, jestli jsme už na hranici dlaždice
+                double tileRightEdge = (playerLeftTileX) * tileWidth;
+
+                // Pokud jsme ještě nedosáhli hranice dlaždice, můžeme se pohybovat dál
+//                if(player.getX() == tileRightEdge) {
+//
+//                }
+            }
+        }
+
+        if (pressedKeys.contains(KeyCode.RIGHT)) {
+            // Zjistíme aktuální pozici hráče v dlaždicích
+            int playerRightTileX = (int)Math.floor((player.getX() + player.getWidth()) / tileWidth);
+
+            // Zjistíme rozsah dlaždic, které hráč překrývá vertikálně
+            int playerTopTileY = (int)Math.floor(player.getY() / tileHeight);
+            int playerBottomTileY = (int)Math.floor((player.getY() + player.getHeight() - 1) / tileHeight);
+
+            // Zkontrolujeme všechny dlaždice vpravo od hráče
+            boolean canMove = true;
+            for (int tileY = playerTopTileY; tileY <= playerBottomTileY; tileY++) {
+                if (tileMap.isSolidAt(playerRightTileX, tileY)) {
+                    canMove = false;
+                    break;
+                }
+            }
+
+            if (canMove){
+                player.moveRight();
+            } else {
+                // Pokud nemůžeme hýbat, nastavíme pozici přesně na hranici dlaždice
+                double tileLeftEdge = playerRightTileX * tileWidth;
+                player.setPosition(tileLeftEdge - player.getWidth(), player.getY());
+            }
+        }
+
+
+        if (pressedKeys.contains(KeyCode.SPACE) && player.isOnGround()) {
+            player.jump();
+        }
+
+        // Handle crouch
+        if (pressedKeys.contains(KeyCode.DOWN)) {
+            player.crouch();
+        }
+
+        // Handle inventory
+        if (pressedKeys.contains(KeyCode.I)) {
+            // TODO: Open inventory
+        }
+
+        // Handle interaction
+        if (pressedKeys.contains(KeyCode.E)) {
+            // TODO: Interact with objects (e.g., open gate)
+        }
+
+        // Handle escape/menu
+        if (pressedKeys.contains(KeyCode.ESCAPE)) {
+            // TODO: Open pause menu
+        }
+    }
+
+    private void updateGameState() {
+        TileMap tileMap = model.getTileMap();
+        int tileWidth = tileMap.getTileWidth();
+        int tileHeight = tileMap.getTileHeight();
+
+        // Calculate new position based on vertical velocity
+        double newY = player.getY() + player.getVelocityY();
+
+        // Check for ceiling collision (when moving upward)
+        if (player.getVelocityY() < 0) {
+            // Calculate tile coordinates for player's head
+            int playerTopTileY = (int)Math.floor(newY / tileMap.getTileHeight());
+            int leftTile = (int)Math.floor(player.getX() / tileMap.getTileWidth());
+            int rightTile = (int)Math.floor((player.getX() + player.getWidth() - 1) / tileMap.getTileWidth());
+
+            // Check for ceiling collision
+            boolean hitCeiling = false;
+            for (int col = leftTile; col <= rightTile; col++) {
+                if (tileMap.isSolidAt(col, playerTopTileY)) {
+                    hitCeiling = true;
+                    // Place player exactly at the bottom of the ceiling block
+                    newY = (playerTopTileY + 1) * tileMap.getTileHeight();
+                    // Reset vertical velocity to start falling
+                    player.setVelocityY(0);
+                    break;
+                }
+            }
+
+            if (hitCeiling) {
+                player.setPosition(player.getX(), newY);
+            }
+        }
+
+        // Apply physics to player (gravity)
+        player.update(1.0);
+
+
+        // Calculate tile coordinates for player's feet
+        double playerBottom = player.getY() + player.getHeight();
+        int footTileY = (int)(playerBottom / tileHeight);
+
+        int leftTile = (int)(player.getX() / tileWidth);
+        int rightTile = (int)((player.getX() + player.getWidth() - 1) / tileWidth);
+
+        // Check for ground collision
+        boolean onGround = false;
+        for (int col = leftTile; col <= rightTile; col++) {
+            if (tileMap.isSolidAt(col, footTileY)) {
+                onGround = true;
+                // Place player exactly on top of the ground
+                player.setPosition(player.getX(), footTileY * tileHeight - player.getHeight());
+                player.setVelocityY(0);
+                break;
+            }
+        }
+
+        // Update player's ground state
+        player.setOnGround(onGround);
+
+        // For debugging
+        System.out.println("Position: (" + player.getX() + ", " + player.getY() +
+                "), Velocity: " + player.getVelocityY() +
+                ", OnGround: " + onGround);
+    }
+
+
+    private void renderGame() {
+        // Clear the canvas
+        view.getGraphicsContext().clearRect(0, 0, view.getScene().getWidth(), view.getScene().getHeight());
+
+        // Update camera position to follow player
+        updateCamera();
+
+        // Draw background - still using full background for now
+        view.drawBackground(model.getBackgroundImage());
+
+        // Draw the tile map
+        drawTileMap();
+
+        // Draw player (adjusted for camera position)
+        view.drawCharacter(
+                model.getCharacterImage(),
+                player.getX() - cameraX,  // Adjust X position based on camera
+                player.getY() - cameraY,  // Adjust Y position based on camera
+                player.getWidth(),
+                player.getHeight()
+        );
+    }
+
+    public void stopGameLoop() {
+        if (gameLoop != null) {
+            gameLoop.stop();
+        }
+    }
+}

@@ -28,6 +28,11 @@ public abstract class Creature {
     protected Image sprite;
     protected double scale = 1.0;
 
+    //Gravitatiton
+    protected double gravity = 0.5;
+    protected double velocityY = 0;
+    protected boolean isOnGround = false;
+
     /**
      * Creates a new creature at the specified position
      *
@@ -63,12 +68,30 @@ public abstract class Creature {
         this.x += speed;
     }
 
+    public void update(double deltaTime) {
+        // Apply gravity if not on ground
+        if (!isOnGround) {
+            velocityY += gravity * deltaTime;
+            y += velocityY;
+        }
+
+        // Update jumping state
+        if (isJumping && velocityY > 0) {
+            isJumping = false;
+            isFalling = true;
+        }
+    }
 
     public void jump() {
-        if (!isJumping) {
+        if (isOnGround) {
+            velocityY = -jumpForce;
+            isOnGround = false;
             isJumping = true;
-            this.y -= jumpForce;
         }
+    }
+
+    public void setOnGround(boolean set){
+        this.isOnGround = set;
     }
 
 
@@ -86,6 +109,14 @@ public abstract class Creature {
      */
     public double getY() {
         return y;
+    }
+
+    public boolean isMovingLeft() {
+        return isMovingLeft;
+    }
+
+    public boolean isMovingRight() {
+        return isMovingRight;
     }
 
     /**
@@ -150,5 +181,29 @@ public abstract class Creature {
      */
     public void setSpeed(double speed) {
         this.speed = speed;
+    }
+
+    /**
+     * Get the vertical velocity
+     * @return Current vertical velocity
+     */
+    public double getVelocityY() {
+        return velocityY;
+    }
+
+    /**
+     * Set the vertical velocity
+     * @param velocityY New vertical velocity value
+     */
+    public void setVelocityY(double velocityY) {
+        this.velocityY = velocityY;
+    }
+
+    /**
+     * Check if creature is on the ground
+     * @return true if on the ground
+     */
+    public boolean isOnGround() {
+        return isOnGround;
     }
 }
