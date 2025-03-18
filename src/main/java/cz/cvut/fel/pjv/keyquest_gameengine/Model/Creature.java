@@ -206,4 +206,5 @@ public abstract class Creature {
     public boolean isOnGround() {
         return isOnGround;
     }
+
 }

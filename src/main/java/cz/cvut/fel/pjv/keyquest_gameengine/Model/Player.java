@@ -9,8 +9,12 @@ import java.util.List;
  */
 public class Player extends Creature {
     private static final int INITIAL_LIVES = 5;
-    private static final int COYOTE_TIME_FRAMES = 25;
+    private static final int COYOTE_TIME_FRAMES = 5;
     private int coyoteTimeCounter = 0;
+
+    private boolean isInvulnerable = false;
+    private int invulnerabilityCounter = 0;
+    private static final int INVULNERABILITY_FRAMES = 60;
 
     private int lives;
     private boolean isCrouching = false;
@@ -30,7 +34,7 @@ public class Player extends Creature {
         super(x, y, sprite, scale);
 
         // Player has higher speed than basic creatures
-        this.speed = 5.0;
+        this.speed = 4.5;
         this.jumpForce = 10.0;
 
         // Initialize inventory and lives
@@ -55,12 +59,13 @@ public class Player extends Creature {
 
     @Override
     public void jump() {
-        if (isOnGround || coyoteTimeCounter > 0) {
-            velocityY = -jumpForce; // Negative value for upward movement
+        // Only allow jumping if on ground OR within coyote time (and not already jumping)
+        if ((isOnGround || coyoteTimeCounter > 0) && !isJumping) {
+            velocityY = -jumpForce;
             isOnGround = false;
             isJumping = true;
             isFalling = false;
-            coyoteTimeCounter = 0;
+            coyoteTimeCounter = 0; // Reset coyote time when used
         }
     }
 
@@ -69,22 +74,37 @@ public class Player extends Creature {
         // Call the parent update method
         super.update(deltaTime);
 
-        // Handle coyote time
-        if (!isOnGround && coyoteTimeCounter > 0) {
+        // Always decrement coyote time if it's active
+        if (coyoteTimeCounter > 0) {
             coyoteTimeCounter--;
         }
+
+        // Handle invulnerability timer
+        if (isInvulnerable) {
+            invulnerabilityCounter--;
+            if (invulnerabilityCounter <= 0) {
+                isInvulnerable = false;
+            }
+        }
+
+        // Update jumping/falling state based on velocity
+        if (velocityY > 0) {
+            isFalling = true;
+            isJumping = false;
+        }
     }
-    public void update() {
-        update(1.0);
-    }
+
 
     @Override
     public void setOnGround(boolean set) {
         // If player was on ground but is now leaving it
         if (isOnGround && !set) {
-            // Start coyote time
-            coyoteTimeCounter = COYOTE_TIME_FRAMES;
+            // Start coyote time only if player is falling (not jumping)
+            if (!isJumping) {
+                coyoteTimeCounter = COYOTE_TIME_FRAMES;
+            }
         }
+        
         // Update on ground state
         this.isOnGround = set;
     }
@@ -133,12 +153,30 @@ public class Player extends Creature {
         return false;
     }
 
-    /**
-     * Take damage (lose one life)
-     */
     public void takeDamage() {
-        lives--;
+        if (!isInvulnerable && lives > 0) {
+            lives--;
+            isInvulnerable = true;
+            invulnerabilityCounter = INVULNERABILITY_FRAMES;
+        }
     }
+
+    public void resetJumpState() {
+        // Only reset jump state if we're moving downward or not moving vertically
+        if (velocityY >= 0) {
+            isJumping = false;
+        }
+    }
+
+
+    /**
+     * Check if player is currently invulnerable
+     * @return true if player cannot take damage
+     */
+    public boolean isInvulnerable() {
+        return isInvulnerable;
+    }
+
 
     /**
      * Check if player is still alive
@@ -185,5 +223,25 @@ public class Player extends Creature {
         return isCrouching;
     }
 
+    // Add these to your Player class
+    public boolean isJumping() {
+        return isJumping;
+    }
+
+    public boolean isFalling() {
+        return isFalling;
+    }
+
+    public int getCoyoteTimeCounter() {
+        return coyoteTimeCounter;
+    }
+
+    public boolean isMovingLeft() {
+        return isMovingLeft;
+    }
+
+    public boolean isMovingRight() {
+        return isMovingRight;
+    }
 
 }

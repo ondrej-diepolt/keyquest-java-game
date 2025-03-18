@@ -9,18 +9,18 @@
     "name": "grass",
     "solid": true,
     "deadly": false,
-    "image": "dirt.png"
+    "image": "grass2.jpg"
   },
   "2": {
     "name": "dirt",
     "solid": true,
     "deadly": false,
-    "image": "grass.png"
+    "image": "dirt.png"
   },
   "4": {
-    "name": "spikes",
+    "name": "lava",
     "solid": false,
     "deadly": true,
-    "image": "air.png"
+    "image": "lava.png"
   }
 }

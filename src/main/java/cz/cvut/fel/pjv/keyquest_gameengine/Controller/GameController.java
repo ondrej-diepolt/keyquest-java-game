@@ -239,7 +239,7 @@ public class GameController {
         }
 
 
-        if (pressedKeys.contains(KeyCode.SPACE) && player.isOnGround()) {
+        if (pressedKeys.contains(KeyCode.SPACE)) {
             player.jump();
         }
 
@@ -262,6 +262,7 @@ public class GameController {
         if (pressedKeys.contains(KeyCode.ESCAPE)) {
             // TODO: Open pause menu
         }
+
     }
 
     private void updateGameState() {
@@ -300,6 +301,7 @@ public class GameController {
         // Apply physics to player (gravity)
         player.update(1.0);
 
+        checkDeadlyTileCollision();
 
         // Calculate tile coordinates for player's feet
         double playerBottom = player.getY() + player.getHeight();
@@ -314,20 +316,80 @@ public class GameController {
             if (tileMap.isSolidAt(col, footTileY)) {
                 onGround = true;
                 // Place player exactly on top of the ground
-                player.setPosition(player.getX(), footTileY * tileHeight - player.getHeight());
-                player.setVelocityY(0);
+                if (player.getVelocityY() > 0) {
+                    // Place player exactly on top of the ground
+                    player.setPosition(player.getX(), footTileY * tileHeight - player.getHeight());
+                    player.setVelocityY(0);
+                }
                 break;
             }
         }
 
         // Update player's ground state
-        player.setOnGround(onGround);
+        if (onGround && (player.getVelocityY() >= 0 || player.isOnGround())) {
+            player.setOnGround(onGround);
+
+            // Only reset jump state if we've completed the jump arc
+            if (player.getVelocityY() >= 0) {
+                player.resetJumpState();  // You might need to make this field protected or add a setter
+            }
+        } else if (!onGround) {
+            player.setOnGround(false);
+        }
+
+
+
 
         // For debugging
         System.out.println("Position: (" + player.getX() + ", " + player.getY() +
                 "), Velocity: " + player.getVelocityY() +
-                ", OnGround: " + onGround);
+                ", OnGround: " + onGround + "," +
+                " Lives: " + player.getLives()+
+                "IsJumping: " + player.isJumping() + ", " +
+                "IsFalling: " + player.isFalling() + ", " +
+                "Coyote Timer: " + player.getCoyoteTimeCounter() + ", " +
+                        "Moving Left: " + player.isMovingLeft() + ", " +
+                        "Moving Right: " + player.isMovingRight() + ", " +
+                        "Tile Pos: (" + (int)(player.getX() / tileWidth) + "," +
+                        (int)(player.getY() / tileHeight) + ")");
     }
+
+    /**
+     * Checks if player is touching any deadly tiles and applies damage if needed
+     */
+    private void checkDeadlyTileCollision() {
+        TileMap tileMap = model.getTileMap();
+        int tileWidth = tileMap.getTileWidth();
+        int tileHeight = tileMap.getTileHeight();
+
+        // Convert player bounds to tile coordinates
+        int leftTile = (int)(player.getX() / tileWidth);
+        int rightTile = (int)((player.getX() + player.getWidth() - 1) / tileWidth);
+        int topTile = (int)(player.getY() / tileHeight);
+        int bottomTile = (int)((player.getY() + player.getHeight() - 1) / tileHeight);
+
+        // Check if any overlapping tile is deadly
+        for (int row = topTile; row <= bottomTile; row++) {
+            for (int col = leftTile; col <= rightTile; col++) {
+                if (tileMap.isDeadlyAt(col, row)) {
+                    // Apply damage to player
+                    damagePlayer();
+                    System.out.println("Player hit deadly tile! Lives remaining: " + player.getLives());
+                    return; // Only apply damage once per frame
+                }
+            }
+        }
+    }
+
+    /**
+     * Apply damage to the player and handle invulnerability
+     */
+    private void damagePlayer() {
+        // TODO: Add invulnerability frames logic to prevent multiple rapid damage
+        player.takeDamage();
+
+    }
+
 
 
     private void renderGame() {
