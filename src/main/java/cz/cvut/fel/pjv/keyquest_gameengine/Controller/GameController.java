@@ -182,67 +182,68 @@ public class GameController {
         int tileHeight = tileMap.getTileHeight();
 
         // Handle movement
-        if (pressedKeys.contains(KeyCode.LEFT)) {
-            // aktuální pozice hráče (dlaždice)
-            int playerLeftTileX = (int)Math.floor((player.getX()-5) / tileWidth);
+        if (!player.isCrouching()) {
 
-            // Zjistíme rozsah dlaždic, které hráč překrývá vertikálně
-            int playerTopTileY = (int)Math.floor(player.getY() / tileHeight);
-            int playerBottomTileY = (int)Math.floor((player.getY() + player.getHeight() - 1) / tileHeight);
+            if (pressedKeys.contains(KeyCode.LEFT)) {
+                // aktuální pozice hráče (dlaždice)
+                int playerLeftTileX = (int) Math.floor((player.getX() - 5) / tileWidth);
 
-            // Zkontrolujeme všechny dlaždice vlevo od hráče
-            boolean canMove = true;
-            for (int tileY = playerTopTileY; tileY <= playerBottomTileY; tileY++) {
-                if (tileMap.isSolidAt(playerLeftTileX, tileY)) {
-                    canMove = false;
-                    break;
+                // Zjistíme rozsah dlaždic, které hráč překrývá vertikálně
+                int playerTopTileY = (int) Math.floor(player.getY() / tileHeight);
+                int playerBottomTileY = (int) Math.floor((player.getY() + player.getHeight() - 1) / tileHeight);
+
+                // Zkontrolujeme všechny dlaždice vlevo od hráče
+                boolean canMove = true;
+                for (int tileY = playerTopTileY; tileY <= playerBottomTileY; tileY++) {
+                    if (tileMap.isSolidAt(playerLeftTileX, tileY)) {
+                        canMove = false;
+                        break;
+                    }
                 }
-            }
 
-            if (canMove){
-                player.moveLeft();
-            } else {
-                // Pokud nemůžeme hýbat, zkontrolujeme, jestli jsme už na hranici dlaždice
-                double tileRightEdge = (playerLeftTileX) * tileWidth;
+                if (canMove) {
+                    player.moveLeft();
+                } else {
+                    // Pokud nemůžeme hýbat, zkontrolujeme, jestli jsme už na hranici dlaždice
+                    double tileRightEdge = (playerLeftTileX) * tileWidth;
 
-                // Pokud jsme ještě nedosáhli hranice dlaždice, můžeme se pohybovat dál
+                    // Pokud jsme ještě nedosáhli hranice dlaždice, můžeme se pohybovat dál
 //                if(player.getX() == tileRightEdge) {
 //
 //                }
-            }
-        }
-
-        if (pressedKeys.contains(KeyCode.RIGHT)) {
-            // Zjistíme aktuální pozici hráče v dlaždicích
-            int playerRightTileX = (int)Math.floor((player.getX() + player.getWidth()) / tileWidth);
-
-            // Zjistíme rozsah dlaždic, které hráč překrývá vertikálně
-            int playerTopTileY = (int)Math.floor(player.getY() / tileHeight);
-            int playerBottomTileY = (int)Math.floor((player.getY() + player.getHeight() - 1) / tileHeight);
-
-            // Zkontrolujeme všechny dlaždice vpravo od hráče
-            boolean canMove = true;
-            for (int tileY = playerTopTileY; tileY <= playerBottomTileY; tileY++) {
-                if (tileMap.isSolidAt(playerRightTileX, tileY)) {
-                    canMove = false;
-                    break;
                 }
             }
 
-            if (canMove){
-                player.moveRight();
-            } else {
-                // Pokud nemůžeme hýbat, nastavíme pozici přesně na hranici dlaždice
-                double tileLeftEdge = playerRightTileX * tileWidth;
-                player.setPosition(tileLeftEdge - player.getWidth(), player.getY());
+            if (pressedKeys.contains(KeyCode.RIGHT)) {
+                // Zjistíme aktuální pozici hráče v dlaždicích
+                int playerRightTileX = (int) Math.floor((player.getX() + player.getWidth()) / tileWidth);
+
+                // Zjistíme rozsah dlaždic, které hráč překrývá vertikálně
+                int playerTopTileY = (int) Math.floor(player.getY() / tileHeight);
+                int playerBottomTileY = (int) Math.floor((player.getY() + player.getHeight() - 1) / tileHeight);
+
+                // Zkontrolujeme všechny dlaždice vpravo od hráče
+                boolean canMove = true;
+                for (int tileY = playerTopTileY; tileY <= playerBottomTileY; tileY++) {
+                    if (tileMap.isSolidAt(playerRightTileX, tileY)) {
+                        canMove = false;
+                        break;
+                    }
+                }
+
+                if (canMove) {
+                    player.moveRight();
+                } else {
+                    // Pokud nemůžeme hýbat, nastavíme pozici přesně na hranici dlaždice
+                    double tileLeftEdge = playerRightTileX * tileWidth;
+                    player.setPosition(tileLeftEdge - player.getWidth(), player.getY());
+                }
             }
         }
-
 
         if (pressedKeys.contains(KeyCode.SPACE)) {
             player.jump();
         }
-
         // Handle crouch
         if (pressedKeys.contains(KeyCode.DOWN)) {
             player.crouch();

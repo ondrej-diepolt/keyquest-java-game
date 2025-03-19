@@ -22,6 +22,9 @@ public class Player extends Creature {
     private List<String> inventory;
     private boolean hasCompleteKey = false;
 
+    private double originalHeight;
+    private double heighReduction;
+
     /**
      * Creates a new player at the specified position
      *
@@ -43,6 +46,8 @@ public class Player extends Creature {
 
         this.isOnGround = false;
         this.isFalling = true;
+
+        this.heighReduction = 0.5;
     }
 
     public void moveRight() {
@@ -61,6 +66,7 @@ public class Player extends Creature {
     public void jump() {
         // Only allow jumping if on ground OR within coyote time (and not already jumping)
         if ((isOnGround || coyoteTimeCounter > 0) && !isJumping) {
+            standUp();
             velocityY = -jumpForce;
             isOnGround = false;
             isJumping = true;
@@ -114,14 +120,25 @@ public class Player extends Creature {
      * Player-specific crouch action
      */
     public void crouch() {
-        this.isCrouching = true;
+        if (!isCrouching && this.isOnGround) {
+            this.isCrouching = true;
+            this.originalHeight = this.height; // Store original height
+            double newHeight = this.height * this.heighReduction;
+            this.y = this.y + (this.height - newHeight);
+            this.height = newHeight;
+        }
     }
 
     /**
      * End crouching
      */
     public void standUp() {
-        this.isCrouching = false;
+        if (isCrouching) { // Only stand up if currently crouching
+            this.isCrouching = false;
+            // Move player back up
+            this.y = this.y - (this.originalHeight - this.height);
+            this.height = this.originalHeight; // Restore original height
+        }
     }
 
     /**
