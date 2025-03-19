@@ -19,11 +19,16 @@ public class Player extends Creature {
     private int lives;
     private boolean isCrouching = false;
 
-    private List<String> inventory;
+    private List<Item> inventory;
     private boolean hasCompleteKey = false;
 
     private double originalHeight;
     private double heighReduction;
+
+    //preventing wall climbing
+    private boolean canJump = true;
+    private int jumpCooldownCounter = 0;
+    private static final int JUMP_COOLDOWN_FRAMES = 20; // ADJUSTABLE
 
     /**
      * Creates a new player at the specified position
@@ -37,8 +42,8 @@ public class Player extends Creature {
         super(x, y, sprite, scale);
 
         // Player has higher speed than basic creatures
-        this.speed = 4.5;
-        this.jumpForce = 10.0;
+        this.speed = 5;
+        this.jumpForce = 10.85;
 
         // Initialize inventory and lives
         this.inventory = new ArrayList<>();
@@ -65,13 +70,17 @@ public class Player extends Creature {
     @Override
     public void jump() {
         // Only allow jumping if on ground OR within coyote time (and not already jumping)
-        if ((isOnGround || coyoteTimeCounter > 0) && !isJumping) {
+        if ((isOnGround || coyoteTimeCounter > 0) && !isJumping && canJump) {
             standUp();
             velocityY = -jumpForce;
             isOnGround = false;
             isJumping = true;
             isFalling = false;
             coyoteTimeCounter = 0; // Reset coyote time when used
+
+            // Start jump cooldown
+            canJump = false;
+            jumpCooldownCounter = JUMP_COOLDOWN_FRAMES;
         }
     }
 
@@ -79,6 +88,13 @@ public class Player extends Creature {
     public void update(double deltaTime) {
         // Call the parent update method
         super.update(deltaTime);
+
+        if (!canJump) {
+            jumpCooldownCounter--;
+            if (jumpCooldownCounter <= 0) {
+                canJump = true;
+            }
+        }
 
         // Always decrement coyote time if it's active
         if (coyoteTimeCounter > 0) {
@@ -144,10 +160,10 @@ public class Player extends Creature {
     /**
      * Pickup an item and add it to inventory
      *
-     * @param itemType Type of item (e.g., "keyFragment1")
+     * @param item Type of item (e.g., "keyFragment1")
      */
-    public void pickupItem(String itemType) {
-        inventory.add(itemType);
+    public void pickupItem(Item item) {
+        inventory.add(item);
     }
 
     /**
@@ -227,7 +243,7 @@ public class Player extends Creature {
      *
      * @return List of items in inventory
      */
-    public List<String> getInventory() {
+    public List<Item> getInventory() {
         return new ArrayList<>(inventory);
     }
 

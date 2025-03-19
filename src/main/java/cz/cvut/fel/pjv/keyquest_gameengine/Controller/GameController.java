@@ -108,14 +108,17 @@ public class GameController {
         double mapWidthPixels = tileMap.getWidth() * tileMap.getTileWidth();
         double mapHeightPixels = tileMap.getHeight() * tileMap.getTileHeight();
 
-        // smooth camera movement
-        double smoothingFactor = 0.1;
-        cameraX += (targetCameraX - cameraX) * smoothingFactor;
-        cameraY += (targetCameraY - cameraY) * smoothingFactor;
+        // Horizontal smoothing - normal
+        double smoothingFactorX = 0.1;
+        cameraX += (targetCameraX - cameraX) * smoothingFactorX;
 
-        // Clamp camera position to stay within map boundaries
-        cameraX = Math.max(0, Math.min(cameraX, mapWidthPixels - viewportWidth));
-        cameraY = Math.max(0, Math.min(cameraY, mapHeightPixels - viewportHeight));
+        // Vertical smoothing - faster to keep up with jumps
+        double smoothingFactorY = 0.2; // Increased from 0.1 to 0.2
+        cameraY += (targetCameraY - cameraY) * smoothingFactorY;
+
+        // Ensure we don't go outside map boundaries
+        cameraX = Math.max(0, Math.min(cameraX, mapWidthPixels - view.getScene().getWidth()));
+        cameraY = Math.max(0, Math.min(cameraY, mapHeightPixels - view.getScene().getHeight()));
     }
 
     private void startGameLoop() {
@@ -247,6 +250,7 @@ public class GameController {
         // Handle crouch
         if (pressedKeys.contains(KeyCode.DOWN)) {
             player.crouch();
+
         }
 
         // Handle inventory
@@ -298,6 +302,7 @@ public class GameController {
                 player.setPosition(player.getX(), newY);
             }
         }
+
 
         // Apply physics to player (gravity)
         player.update(1.0);
@@ -376,7 +381,7 @@ public class GameController {
                     // Apply damage to player
                     damagePlayer();
                     System.out.println("Player hit deadly tile! Lives remaining: " + player.getLives());
-                    return; // Only apply damage once per frame
+                    return;
                 }
             }
         }
@@ -386,7 +391,6 @@ public class GameController {
      * Apply damage to the player and handle invulnerability
      */
     private void damagePlayer() {
-        // TODO: Add invulnerability frames logic to prevent multiple rapid damage
         player.takeDamage();
 
     }
@@ -394,11 +398,12 @@ public class GameController {
 
 
     private void renderGame() {
+        // Update camera position to follow player
+        updateCamera();
+
         // Clear the canvas
         view.getGraphicsContext().clearRect(0, 0, view.getScene().getWidth(), view.getScene().getHeight());
 
-        // Update camera position to follow player
-        updateCamera();
 
         // Draw background - still using full background for now
         view.drawBackground(model.getBackgroundImage());

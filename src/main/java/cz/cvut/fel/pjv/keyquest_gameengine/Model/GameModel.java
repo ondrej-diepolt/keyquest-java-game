@@ -24,7 +24,7 @@ public class GameModel {
 
     public GameModel() {
         this.player = new Player(120, 60, characterImage, characterScale);
-        this.jsonLevelName = "level1.json";
+        this.jsonLevelName = "test.json";
         this.jsonTilesName = "tiles.json";
 
         loadJsonLevel(this.jsonLevelName);
