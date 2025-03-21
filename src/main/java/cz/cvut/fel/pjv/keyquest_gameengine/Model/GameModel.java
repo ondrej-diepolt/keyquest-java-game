@@ -22,7 +22,7 @@ public class GameModel {
     private String jsonLevel;
 
     private int[][] gameMap;
-
+    private Key key;
     private List<Item> worldItem;
 
     public GameModel() {
@@ -45,8 +45,10 @@ public class GameModel {
     private void parseJsonLevel(String jsonLevelName) {
         JSONObject levelObject = new JSONObject(jsonLevel);
         this.gameMap = extractMap(levelObject);
-        extractItems(levelObject);
+        createFinalKey(levelObject);
         createPlayer(levelObject);
+        extractItems(levelObject);
+
     }
 
     private void createPlayer(JSONObject levelObject) {
@@ -81,6 +83,8 @@ public class GameModel {
 
     private void extractItems(JSONObject levelObject) {
         try {
+            List<String> requiredFragments = new ArrayList<>();
+
             // Check if keyFragments array exists in the JSON
             if (levelObject.has("keyFragments")) {
                 JSONArray fragments = levelObject.getJSONArray("keyFragments");
@@ -91,7 +95,9 @@ public class GameModel {
 
                     int tileX = fragmentData.getInt("x");
                     int tileY = fragmentData.getInt("y");
+
                     String fragmentId = fragmentData.getString("id");
+                    requiredFragments.add(fragmentId);
                     Image fragmentImage = new Image(fragmentId + ".png");
 
                     double pixelX = tileX * 32;
@@ -104,9 +110,66 @@ public class GameModel {
                     worldItem.add(keyFragment);
                 }
             }
+            if (this.key != null) {
+                this.key.setRequiredFragments(requiredFragments);
+            }
+
         } catch (Exception e) {
             System.err.println("Error loading key fragments: " + e.getMessage());
             e.printStackTrace();
+        }
+    }
+
+    /**
+     * Extracts key data from the level JSON and creates the key object
+     *
+     * @param levelObject The JSON object containing the level data
+     */
+    private void createFinalKey(JSONObject levelObject) {
+        try {
+            // Default key values
+            String keyId = "level_key";
+            String keyImageName = "key.png";
+            double x = 0;
+            double y = 0;
+
+            // Check if key object exists in the JSON
+            if (levelObject.has("key")) {
+                JSONObject keyData = levelObject.getJSONObject("key");
+
+                // Extract key properties if they exist
+                if (keyData.has("id")) {
+                    keyId = keyData.getString("id");
+                }
+
+                if (keyData.has("image")) {
+                    keyImageName = keyData.getString("image");
+                }
+
+                // Extract position if available
+                if (keyData.has("x") && keyData.has("y")) {
+                    x = keyData.getInt("x") * 32; // Convert tile to pixel coordinates
+                    y = keyData.getInt("y") * 32;
+                }
+            }
+
+            // Load the key image
+            Image keyImage;
+            try {
+                keyImage = new Image(keyImageName);
+            } catch (Exception e) {
+                System.err.println("Error loading key image: " + e.getMessage());
+                keyImage = null;
+            }
+
+            // Create the key with basic properties
+            this.key = new Key(x, y, "key_" + keyId, keyId, keyImage, 1.0);
+
+
+        } catch (Exception e) {
+            System.err.println("Error creating final key: " + e.getMessage());
+            e.printStackTrace();
+            this.key = new Key();
         }
     }
 
@@ -253,6 +316,21 @@ public class GameModel {
 
     public double getCharacterHeight() {
         return characterImage.getHeight() * characterScale;
+    }
+
+    public Key getKey() {
+        return key;
+    }
+
+    /**
+     * Get the list of required fragment IDs to craft the key
+     * @return List of fragment IDs required for the key
+     */
+    public List<String> getRequiredKeyFragments() {
+        if (key != null) {
+            return key.getRequiredFragmentIds();
+        }
+        return new ArrayList<>();
     }
 
 }
