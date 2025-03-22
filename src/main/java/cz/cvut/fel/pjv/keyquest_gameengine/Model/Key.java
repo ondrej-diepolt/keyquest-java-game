@@ -18,8 +18,8 @@ public class Key extends Item {
      * @param sprite The image to use for this key
      * @param scale Scale factor for the sprite
      */
-    public Key(double x, double y, String id, String keyId, Image sprite, double scale) {
-        super(x, y, id, sprite, scale);
+    public Key(double x, double y, String id, String keyId, Image sprite, double scale, boolean visible) {
+        super(x, y, id, sprite, scale, visible);
         this.keyId = keyId;
         this.requiredFragmentIds = new ArrayList<>();
     }
@@ -28,7 +28,7 @@ public class Key extends Item {
      * Default constructor for a key with no position
      */
     public Key() {
-        super(0, 0, "default_key", null, 1.0);
+        super(0, 0, "default_key", null, 1.0, false);
         this.keyId = "default_key";
         this.requiredFragmentIds = new ArrayList<>();
     }

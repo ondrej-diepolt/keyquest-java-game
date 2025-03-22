@@ -98,13 +98,20 @@ public class GameModel {
 
                     String fragmentId = fragmentData.getString("id");
                     requiredFragments.add(fragmentId);
-                    Image fragmentImage = new Image(fragmentId + ".png");
+                    String imageFileName = fragmentData.getString("image");
+                    Image fragmentImage;
+                    try {
+                        fragmentImage = new Image(imageFileName);
+                    } catch (Exception e) {
+                        System.err.println("Failed to load image: " + imageFileName);
+                        fragmentImage = null;
+                    }
 
                     double pixelX = tileX * 32;
                     double pixelY = tileY * 32;
 
                     KeyFragment keyFragment = new KeyFragment(pixelX, pixelY, "fragment_" + i, fragmentId,
-                            fragmentImage, 1.0
+                            fragmentImage, 1.0, true
                     );
 
                     worldItem.add(keyFragment);
@@ -163,7 +170,7 @@ public class GameModel {
             }
 
             // Create the key with basic properties
-            this.key = new Key(x, y, "key_" + keyId, keyId, keyImage, 1.0);
+            this.key = new Key(x, y, "key_" + keyId, keyId, keyImage, 1.0, false);
 
 
         } catch (Exception e) {
@@ -331,6 +338,10 @@ public class GameModel {
             return key.getRequiredFragmentIds();
         }
         return new ArrayList<>();
+    }
+
+    public List<Item> getWorldItem() {
+        return new ArrayList<>(worldItem);
     }
 
 }

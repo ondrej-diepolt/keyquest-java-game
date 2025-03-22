@@ -1,9 +1,6 @@
 package cz.cvut.fel.pjv.keyquest_gameengine.Controller;
 
-import cz.cvut.fel.pjv.keyquest_gameengine.Model.GameModel;
-import cz.cvut.fel.pjv.keyquest_gameengine.Model.Player;
-import cz.cvut.fel.pjv.keyquest_gameengine.Model.Tile;
-import cz.cvut.fel.pjv.keyquest_gameengine.Model.TileMap;
+import cz.cvut.fel.pjv.keyquest_gameengine.Model.*;
 import cz.cvut.fel.pjv.keyquest_gameengine.View.GameView;
 import cz.cvut.fel.pjv.keyquest_gameengine.View.MainMenu;
 import javafx.animation.AnimationTimer;
@@ -410,6 +407,18 @@ public class GameController {
 
         // Draw the tile map
         drawTileMap();
+
+        for (Item item : model.getWorldItem()) {
+            if (item.isVisible() && !item.isCollected()) {
+                view.drawItem(
+                        item.getSprite(),
+                        item.getX() - cameraX,  // Adjust X position based on camera
+                        item.getY() - cameraY,  // Adjust Y position based on camera
+                        item.getWidth(),
+                        item.getHeight()
+                );
+            }
+        }
 
         // Draw player (adjusted for camera position)
         view.drawCharacter(

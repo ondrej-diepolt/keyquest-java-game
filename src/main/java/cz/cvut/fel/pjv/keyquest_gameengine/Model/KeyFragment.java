@@ -19,8 +19,8 @@ public class KeyFragment extends Item {
      * @param sprite The image to use for this fragment
      * @param scale Scale factor for the sprite
      */
-    public KeyFragment(double x, double y, String id, String fragmentId, Image sprite, double scale) {
-        super(x, y, id, sprite, scale);
+    public KeyFragment(double x, double y, String id, String fragmentId, Image sprite, double scale, boolean visible) {
+        super(x, y, id, sprite, scale, visible);
         this.fragmentId = fragmentId;
     }
 

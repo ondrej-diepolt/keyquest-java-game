@@ -21,6 +21,7 @@ public class Item {
     // Graphics
     protected Image sprite;
     protected double scale = 1.0;
+    protected boolean visible;
 
     /**
      * Creates a new item at the specified position
@@ -30,14 +31,16 @@ public class Item {
      * @param id Unique identifier for this item
      * @param sprite The image to use for this item
      * @param scale Scale factor for the sprite
+     * @param visible Tells if the item should be seen in the world
      */
-    public Item(double x, double y, String id, Image sprite, double scale) {
+    public Item(double x, double y, String id, Image sprite, double scale, boolean visible) {
         this.x = x;
         this.y = y;
         this.id = id;
         this.sprite = sprite;
         this.scale = scale;
         this.collected = false;
+        this.visible = visible;
 
         if (sprite != null) {
             this.width = sprite.getWidth() * scale;
@@ -107,5 +110,21 @@ public class Item {
      */
     public void setCollected(boolean collected) {
         this.collected = collected;
+    }
+
+    /**
+     * Check if the item is visible in the game world
+     * @return true if the item should be rendered
+     */
+    public boolean isVisible() {
+        return visible;
+    }
+
+    /**
+     * Set the visibility state of this item
+     * @param visible New visibility state
+     */
+    public void setVisible(boolean visible) {
+        this.visible = visible;
     }
 }

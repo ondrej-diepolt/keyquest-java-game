@@ -3,13 +3,14 @@
   "height": 30,
   "tileSize": 32,
   "key": {
-    "id": "testKey",
+    "id": "level1_key",
+    "image": "key_big.png",
     "requiredFragments": ["fragment1", "fragment2", "fragment3"]
   },
   "keyFragments": [
-    {"x": 5, "y": 5, "id": "fragment1", "keyId": "testKey"},
-    {"x": 40, "y": 15, "id": "fragment2", "keyId": "testKey"},
-    {"x": 60, "y": 5, "id": "fragment3", "keyId": "testKey"}
+    {"x": 5, "y": 5, "id": "fragment1", "image": "key_small1.png"},
+    {"x": 3, "y": 23, "id": "fragment2", "image": "key_small2.png"},
+    {"x": 60, "y": 5, "id": "fragment3", "image": "key_small3.png"}
   ],
   "NPC": [
     {"x": 12, "y": 23, "id": "snake"},

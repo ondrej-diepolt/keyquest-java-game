@@ -40,7 +40,11 @@ public class GameView {
         gc.restore();
     }
 
-    // Add this method to GameView.java
+    public void drawItem(Image itemImage, double x, double y, double width, double height) {
+        gc.setImageSmoothing(false);
+        gc.drawImage(itemImage, x, y, width, height);
+    }
+
     public void drawTile(Image tileImage, double x, double y, double width, double height) {
         if (tileImage != null) {
             // Cast to int to ensure pixel-perfect positioning
