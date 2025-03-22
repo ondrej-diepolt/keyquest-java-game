@@ -183,7 +183,7 @@ public class GameController {
         int tileHeight = tileMap.getTileHeight();
 
         // Handle movement
-        if (!player.isCrouching()) {
+        if (!player.isCrouching() && !player.isMovementFrozen()){
 
             if (pressedKeys.contains(KeyCode.LEFT)) {
                 // aktuální pozice hráče (dlaždice)

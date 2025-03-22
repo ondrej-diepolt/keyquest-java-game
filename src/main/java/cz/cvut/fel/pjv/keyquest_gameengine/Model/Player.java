@@ -14,7 +14,16 @@ public class Player extends Creature {
 
     private boolean isInvulnerable = false;
     private int invulnerabilityCounter = 0;
-    private static final int INVULNERABILITY_FRAMES = 60;
+    private static final int INVULNERABILITY_FRAMES = 120;
+
+    private static final double DAMAGE_BOUNCE_FORCE = 6.0;
+    private static final int MOVEMENT_FREEZE_FRAMES = 25;
+    private int movementFreezeCounter = 0;
+
+    private boolean isFlashing = false;
+    private int flashCounter = 0;
+    private static final int FLASH_INTERVAL = 8;
+    private boolean flashVisibility = true;
 
     private int lives;
     private boolean isCrouching = false;
@@ -109,6 +118,10 @@ public class Player extends Creature {
             }
         }
 
+        if (movementFreezeCounter > 0) {
+            movementFreezeCounter--;
+        }
+
         // Update jumping/falling state based on velocity
         if (velocityY > 0) {
             isFalling = true;
@@ -191,6 +204,12 @@ public class Player extends Creature {
             lives--;
             isInvulnerable = true;
             invulnerabilityCounter = INVULNERABILITY_FRAMES;
+
+            isFlashing = true;
+            flashCounter = 0;
+            flashVisibility = true;
+
+            bounce();
         }
     }
 
@@ -275,6 +294,27 @@ public class Player extends Creature {
 
     public boolean isMovingRight() {
         return isMovingRight;
+    }
+
+    /**
+     * Makes the player bounce slightly when hit
+     */
+    public void bounce() {
+        this.velocityY = -DAMAGE_BOUNCE_FORCE;
+        this.isOnGround = false;
+
+        this.isMovingLeft = false;
+        this.isMovingRight = false;
+
+        this.movementFreezeCounter = MOVEMENT_FREEZE_FRAMES;
+    }
+
+    /**
+     * Check if player's movement is currently frozen
+     * @return true if player cannot move horizontally
+     */
+    public boolean isMovementFrozen() {
+        return movementFreezeCounter > 0;
     }
 
 }

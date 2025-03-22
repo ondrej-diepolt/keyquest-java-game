@@ -22,5 +22,29 @@
     "solid": false,
     "deadly": true,
     "image": "lava.png"
+  },
+  "5": {
+    "name": "grass2",
+    "solid": true,
+    "deadly": false,
+    "image": "grass3.jpg"
+  },
+  "6": {
+    "name": "grass3",
+    "solid": true,
+    "deadly": false,
+    "image": "grass4.jpg"
+  },
+  "7": {
+    "name": "grass4",
+    "solid": true,
+    "deadly": false,
+    "image": "grass5.jpg"
+  },
+  "8": {
+    "name": "grass5",
+    "solid": true,
+    "deadly": false,
+    "image": "grass6.jpg"
   }
 }
