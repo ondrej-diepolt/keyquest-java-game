@@ -247,6 +247,7 @@ public class GameController {
         // Handle crouch
         if (pressedKeys.contains(KeyCode.DOWN)) {
             player.crouch();
+            checkItemPickup();
 
         }
 
@@ -265,6 +266,52 @@ public class GameController {
             // TODO: Open pause menu
         }
 
+    }
+
+    private void checkItemPickup() {
+        if (player.isCrouching()) {
+            for (Item item : model.getWorldItem()) {
+                if (item.isVisible() && !item.isCollected()) {
+                    if (isPlayerOverItem(player, item)) {
+                        pickupItem(item);
+                    }
+                }
+            }
+        }
+    }
+
+    // Helper method to check collision
+    private boolean isPlayerOverItem(Player player, Item item) {
+        double playerLeft = player.getX();
+        double playerRight = player.getX() + player.getWidth();
+        double playerTop = player.getY();
+        double playerBottom = player.getY() + player.getHeight();
+
+        double itemLeft = item.getX();
+        double itemRight = item.getX() + item.getWidth();
+        double itemTop = item.getY();
+        double itemBottom = item.getY() + item.getHeight();
+
+        if (playerLeft < itemRight && playerRight > itemLeft &&
+                playerTop < itemBottom &&
+                playerBottom > itemTop) {
+            return true;
+        }
+        return false;
+    }
+
+    private void pickupItem(Item item) {
+        player.pickupItem(item);
+        item.setVisible(false);
+        item.setCollected(true);
+
+        if (item instanceof KeyFragment) {
+            checkKeyCompletion();
+        }
+    }
+
+    private void checkKeyCompletion(){
+        System.out.println("I will implement you later");
     }
 
     private void updateGameState() {
