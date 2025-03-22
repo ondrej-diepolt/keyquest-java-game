@@ -127,4 +127,9 @@ public class Item {
     public void setVisible(boolean visible) {
         this.visible = visible;
     }
+
+    public void setPosition(double x, double y) {
+        this.x = x;
+        this.y = y;
+    }
 }

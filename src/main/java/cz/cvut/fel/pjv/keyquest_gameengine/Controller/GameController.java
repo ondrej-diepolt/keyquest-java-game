@@ -10,6 +10,7 @@ import javafx.stage.Stage;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.List;
 
 public class GameController {
     private final GameModel model;
@@ -258,7 +259,10 @@ public class GameController {
 
         // Handle interaction
         if (pressedKeys.contains(KeyCode.E)) {
-            // TODO: Interact with objects (e.g., open gate)
+            if (model.getKey().hasAllFragments()) {
+                model.craftKey();
+                System.out.println("crafting key");
+            }
         }
 
         // Handle escape/menu
@@ -310,8 +314,29 @@ public class GameController {
         }
     }
 
-    private void checkKeyCompletion(){
-        System.out.println("I will implement you later");
+    private void checkKeyCompletion() {
+        List<String> requiredFragments = model.getRequiredKeyFragments();
+        List<Item> inventory = player.getInventory();
+
+        boolean hasAllFragments = true;
+
+        for (String fragmentId : requiredFragments) {
+            boolean hasFragment = false;
+            for (Item item : inventory) {
+                if (item instanceof KeyFragment && ((KeyFragment)item).getFragmentId().equals(fragmentId)) {
+                    hasFragment = true;
+                    break;
+                }
+            }
+            if (!hasFragment) {
+                hasAllFragments = false;
+                break;
+            }
+        }
+        if (hasAllFragments){
+            model.getKey().setHasAllFragments(hasAllFragments);
+        }
+
     }
 
     private void updateGameState() {
@@ -438,8 +463,6 @@ public class GameController {
         player.takeDamage();
 
     }
-
-
 
     private void renderGame() {
         // Update camera position to follow player

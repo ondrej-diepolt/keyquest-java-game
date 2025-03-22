@@ -7,6 +7,7 @@ import java.util.List;
 public class Key extends Item {
     private String keyId;
     private List<String> requiredFragmentIds;
+    private boolean hasAllFragments;
 
     /**
      * Creates a new Key with the specified position, ID, and image
@@ -22,6 +23,7 @@ public class Key extends Item {
         super(x, y, id, sprite, scale, visible);
         this.keyId = keyId;
         this.requiredFragmentIds = new ArrayList<>();
+        this.hasAllFragments = false;
     }
 
     /**
@@ -65,5 +67,13 @@ public class Key extends Item {
      */
     public void setRequiredFragments(List<String> fragmentIds) {
         this.requiredFragmentIds = new ArrayList<>(fragmentIds);
+    }
+
+    public void setHasAllFragments(boolean hasAllFragments) {
+        this.hasAllFragments = hasAllFragments;
+    }
+
+    public boolean hasAllFragments() {
+        return hasAllFragments;
     }
 }

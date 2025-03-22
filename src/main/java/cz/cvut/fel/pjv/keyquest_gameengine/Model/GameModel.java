@@ -5,7 +5,6 @@ import javafx.scene.image.Image;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import javax.swing.*;
 import java.io.InputStream;
 import java.util.*;
 
@@ -202,6 +201,24 @@ public class GameModel {
         }
     }
 
+    public void craftKey() {
+        if (key != null && key.hasAllFragments() && !key.isVisible()) {
+            key.setVisible(true);
+
+            double playerX = player.getX();
+            double playerY = player.getY();
+            key.setPosition(playerX, playerY);
+
+            System.out.println("Key crafted");
+
+            if (!worldItem.contains(key)) {
+                worldItem.add(key);
+                System.out.println("Key added to world items list");
+            }
+        } else {
+            System.out.println("Key not crafted");
+        }
+    }
 
     private void loadJsonLevel(String levelFileName) {
         try {
