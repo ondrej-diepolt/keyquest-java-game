@@ -113,8 +113,18 @@ public class Player extends Creature {
         // Handle invulnerability timer
         if (isInvulnerable) {
             invulnerabilityCounter--;
+
+            if (isFlashing) {
+                flashCounter++;
+                if (flashCounter >= FLASH_INTERVAL) {
+                    flashCounter = 0;
+                    flashVisibility = !flashVisibility; // Toggle visibility
+                }
+            }
             if (invulnerabilityCounter <= 0) {
                 isInvulnerable = false;
+                isFlashing = false;
+                flashVisibility = true;
             }
         }
 
@@ -315,6 +325,17 @@ public class Player extends Creature {
      */
     public boolean isMovementFrozen() {
         return movementFreezeCounter > 0;
+    }
+
+    /**
+     * Checks if the player should be visible (for flashing effect)
+     * @return true if the player should be drawn
+     */
+    public boolean isVisible() {
+        if  (!isFlashing || flashVisibility) {
+            return true;
+        }
+        return false;
     }
 
 }

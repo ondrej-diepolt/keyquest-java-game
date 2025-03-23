@@ -491,13 +491,15 @@ public class GameController {
         }
 
         // Draw player (adjusted for camera position)
-        view.drawCharacter(
-                model.getCharacterImage(),
-                player.getX() - cameraX,  // Adjust X position based on camera
-                player.getY() - cameraY,  // Adjust Y position based on camera
-                player.getWidth(),
-                player.getHeight()
-        );
+        if (player.isVisible()) {
+            view.drawCharacter(
+                    model.getCharacterImage(),
+                    player.getX() - cameraX,
+                    player.getY() - cameraY,
+                    player.getWidth(),
+                    player.getHeight()
+            );
+        }
     }
 
     public void stopGameLoop() {
