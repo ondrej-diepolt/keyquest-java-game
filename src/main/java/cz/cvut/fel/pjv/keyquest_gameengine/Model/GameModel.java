@@ -361,4 +361,18 @@ public class GameModel {
         return new ArrayList<>(worldItem);
     }
 
+    /**
+     * Get all KeyFragment objects from the world items
+     * @return List of all key fragments in the level
+     */
+    public List<KeyFragment> getKeyFragments() {
+        List<KeyFragment> fragments = new ArrayList<>();
+        for (Item item : worldItem) {
+            if (item instanceof KeyFragment) {
+                fragments.add((KeyFragment) item);
+            }
+        }
+        return fragments;
+    }
+
 }

@@ -73,6 +73,11 @@ public class GameController {
         double screenHeight = view.getScene().getHeight();
         hudView = new HUDView(view.getGraphicsContext(), screenWidth, screenHeight);
 
+        List<KeyFragment> fragments = model.getKeyFragments();
+        Key key = model.getKey();
+
+        hudView.initializeInventory(fragments, key);
+
         // Setup input and start game loop
         setupInput();
         startGameLoop();
@@ -532,4 +537,5 @@ public class GameController {
             gameStopped = false;
         }
     }
+
 }
