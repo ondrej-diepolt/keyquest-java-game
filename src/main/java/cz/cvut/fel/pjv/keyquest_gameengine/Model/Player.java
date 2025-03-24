@@ -258,6 +258,10 @@ public class Player extends Creature {
         return lives;
     }
 
+    public static int getINITIAL_LIVES() {
+        return INITIAL_LIVES;
+    }
+
     /**
      * Check if player has the complete key
      *

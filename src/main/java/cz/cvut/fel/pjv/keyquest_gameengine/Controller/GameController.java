@@ -2,6 +2,7 @@ package cz.cvut.fel.pjv.keyquest_gameengine.Controller;
 
 import cz.cvut.fel.pjv.keyquest_gameengine.Model.*;
 import cz.cvut.fel.pjv.keyquest_gameengine.View.GameView;
+import cz.cvut.fel.pjv.keyquest_gameengine.View.HUDView;
 import cz.cvut.fel.pjv.keyquest_gameengine.View.MainMenu;
 import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
@@ -15,6 +16,7 @@ import java.util.List;
 public class GameController {
     private final GameModel model;
     private final GameView view;
+    private HUDView hudView;
     private final MainMenu mainMenuView;
     private final Stage stage;
 
@@ -65,6 +67,11 @@ public class GameController {
 
         // Get the player from the model
         player = model.getPlayer();
+
+//        HUDView initialize
+        double screenWidth = view.getScene().getWidth();
+        double screenHeight = view.getScene().getHeight();
+        hudView = new HUDView(view.getGraphicsContext(), screenWidth, screenHeight);
 
         // Setup input and start game loop
         setupInput();
@@ -272,8 +279,10 @@ public class GameController {
         // Handle interaction
         if (pressedKeys.contains(KeyCode.E)) {
             if (model.getKey().hasAllFragments()) {
-                model.craftKey();
-                System.out.println("crafting key");
+                if (player.isOnGround()){
+                    model.craftKey();
+                    System.out.println("crafting key");
+                }
             }
         }
 
@@ -506,6 +515,8 @@ public class GameController {
                     player.getHeight()
             );
         }
+
+        hudView.render(player);
     }
 
     public void stopGameLoop() {
