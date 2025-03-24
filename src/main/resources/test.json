@@ -4,7 +4,7 @@
   "tileSize": 32,
   "key": {
     "id": "level1_key",
-    "image": "key_yellow.jpg",
+    "image": "key_yellow.png",
     "requiredFragments": ["fragment1", "fragment2", "fragment3"]
   },
   "keyFragments": [

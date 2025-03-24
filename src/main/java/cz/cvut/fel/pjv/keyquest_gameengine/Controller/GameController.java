@@ -20,6 +20,7 @@ public class GameController {
 
     private final Set<KeyCode> pressedKeys = new HashSet<>();
     private AnimationTimer gameLoop;
+    private boolean gameStopped;
     private Player player;
 
     private double cameraX = 0;
@@ -75,6 +76,16 @@ public class GameController {
 
         // Track pressed keys
         scene.setOnKeyPressed(e -> {
+            KeyCode code = e.getCode();
+
+            if (code == KeyCode.ESCAPE && !pressedKeys.contains(code)) {
+                if (!gameStopped) {
+                    stopGameLoop();
+                } else {
+                    resumeGameLoop();
+                }
+            }
+
             pressedKeys.add(e.getCode());
         });
 
@@ -136,6 +147,7 @@ public class GameController {
         };
 
         gameLoop.start();
+        gameStopped = false;
     }
 
     /**
@@ -263,11 +275,6 @@ public class GameController {
                 model.craftKey();
                 System.out.println("crafting key");
             }
-        }
-
-        // Handle escape/menu
-        if (pressedKeys.contains(KeyCode.ESCAPE)) {
-            // TODO: Open pause menu
         }
 
     }
@@ -461,7 +468,6 @@ public class GameController {
      */
     private void damagePlayer() {
         player.takeDamage();
-
     }
 
     private void renderGame() {
@@ -505,6 +511,14 @@ public class GameController {
     public void stopGameLoop() {
         if (gameLoop != null) {
             gameLoop.stop();
+            gameStopped = true;
+        }
+    }
+
+    public void resumeGameLoop() {
+        if (gameLoop != null) {
+            gameLoop.start();
+            gameStopped = false;
         }
     }
 }

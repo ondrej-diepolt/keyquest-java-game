@@ -3,7 +3,7 @@
     "name": "air",
     "solid": false,
     "deadly": false,
-    "image": "air.png"
+    "image": "transparent.png"
   },
   "1": {
     "name": "grass",
