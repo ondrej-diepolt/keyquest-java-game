@@ -497,41 +497,50 @@ public class GameController {
     }
 
     /**
-     * Checks if the player is colliding with a spike using the triangular hitbox
+     * Checks if the player is colliding with a spike using a triangle hitbox
+     * @param player The player to check
+     * @param spike The spike to check against
+     * @return true if there is a collision, false otherwise
      */
     private boolean isPlayerCollidingWithSpike(Player player, Spike spike) {
-        double[] hitbox = spike.getHitbox();
-        double spikeX = hitbox[0];
-        double spikeY = hitbox[1];
-        double spikeWidth = hitbox[2];
-        double spikeHeight = hitbox[3];
-
+        double playerLeft = player.getX();
+        double playerRight = player.getX() + player.getWidth();
         double playerTop = player.getY();
-        double playerBottom = playerTop + player.getHeight();
+        double playerBottom = player.getY() + player.getHeight();
 
-        if (playerBottom <= spikeY || playerTop >= spikeY + spikeHeight) {
+        double spikeTop = spike.getY();
+        double spikeBottom = spike.getY() + spike.getHeight();
+
+//        First simple check rectangle
+        if (playerRight < spike.getX() ||
+                playerLeft > spike.getX() + spike.getWidth() ||
+                playerBottom < spikeTop ||
+                playerTop > spikeBottom) {
             return false;
         }
 
-        for (double testY = Math.max(playerTop, spikeY);
-             testY <= Math.min(playerBottom, spikeY + spikeHeight);
-             testY += 1.0) {
+        // More complex triangle calculation of the spike
+//        For each row where Player and Spike both are
+        for (double y = Math.max(playerTop, spikeTop);
+             y <= Math.min(playerBottom, spikeBottom);
+             y += 1.0) {
 
+            // Get the left and right bounds of the triangle at this height
+            double[] bounds = spike.getXBoundsAtHeight(y);
+            if (bounds == null) continue; // Skip if outside triangle bounds
 
-//            TRIANGLE
-            double proportion = (testY - spikeY) / spikeHeight;
-            double triangleWidth = spikeWidth * (1 - proportion);
-            double triangleX = spikeX + (spikeWidth - triangleWidth) / 2;
+            double triangleLeft = bounds[0];
+            double triangleRight = bounds[1];
 
             // Check if player horizontally overlaps with triangle at this height
-            if (player.getX() + player.getWidth() > triangleX &&
-                    player.getX() < triangleX + triangleWidth) {
+            if (playerRight > triangleLeft && playerLeft < triangleRight) {
                 return true;
             }
         }
 
         return false;
     }
+
     /**
      * Apply damage to the player and handle invulnerability
      */

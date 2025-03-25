@@ -19,7 +19,7 @@
     {"x": 52, "y": 18, "id": "snake"}
   ],
   "worldObjects": [
-    {"x": 1, "y": 22, "class": "Spike","id": "1", "image": "spike.png", "scale": 1}
+    {"x": 1, "y": 23, "class": "Spike","id": "1", "image": "spike.png", "scale": 1}
   ],
   "playerStart": {"x": 3, "y": 23},
   "tiles": [
