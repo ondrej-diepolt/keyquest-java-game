@@ -18,6 +18,7 @@ public abstract class WorldObject {
     // Identifier
     protected String id;
 
+
     /**
      * Basic constructor with essential parameters
      */

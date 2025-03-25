@@ -4,6 +4,7 @@ import javafx.scene.image.Image;
 
 public class Spike extends WorldObject {
     private boolean active = true;
+    private boolean deadly = true;
 
     public Spike(double x, double y, String id, Image sprite, double scale) {
         super(x, y, id, sprite, scale);

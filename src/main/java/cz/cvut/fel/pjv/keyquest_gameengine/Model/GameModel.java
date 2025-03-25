@@ -40,12 +40,11 @@ public class GameModel {
         this.tileMap = new TileMap(gameMap, 32, 32);
         Map<Integer, Tile> tileDefinitions = loadTileDefinition(this.jsonTilesName);
         this.tileMap.populateTileMap(tileDefinitions);
-//        TEMP
-        Image image = new Image("Spike.png");
-        Spike spike = new Spike(1 * 32, 22 * 32, "spike_" + 1, image, 1.0);
-        worldObjects.add(spike);
 
-        loadItemsFromLevel();
+        //        TEMP
+//        Image image = new Image("spike.png");
+//        Spike spike = new Spike(1 * 32, 22 * 32, "spike_" + 1, image, 1.0);
+//        worldObjects.add(spike);
     }
 
     private void parseJsonLevel(String jsonLevelName) {
@@ -54,6 +53,7 @@ public class GameModel {
         createFinalKey(levelObject);
         createPlayer(levelObject);
         extractItems(levelObject);
+        extractObjects(levelObject);
 
     }
 
@@ -129,6 +129,64 @@ public class GameModel {
 
         } catch (Exception e) {
             System.err.println("Error loading key fragments: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void extractObjects(JSONObject levelObject) {
+        try {
+            List<WorldObject> allObjects = new ArrayList<>();
+
+            if (levelObject.has("worldObjects")){
+                JSONArray objects = levelObject.getJSONArray("worldObjects");
+
+                for (int i = 0; i < objects.length(); i++) {
+                    JSONObject objectData = objects.getJSONObject(i);
+
+                    int tileX = objectData.getInt("x");
+                    int tileY = objectData.getInt("y");
+                    String objectID = objectData.getString("id");
+                    String imageFileName = objectData.getString("image");
+                    String className = objectData.getString("class");
+                    double scale = objectData.getInt("scale");
+
+                    double pixelX = tileX * 32;
+                    double pixelY = tileY * 32;
+
+                    String imageName = "/worldObjects/" + imageFileName;
+
+                    URL imageUrl = getClass().getResource(imageName);
+                    Image image;
+
+                    if (imageUrl != null) {
+                        image = new Image(imageUrl.toExternalForm());
+                    } else {
+                        // Fall back to direct path if URL not found
+                        image = new Image(imageName);
+                    }
+
+                    WorldObject worldObject = null;
+                    switch (className) {
+                        case "Spike":
+                            worldObject = new Spike(pixelX, pixelY, "spike_" + objectID, image, scale);
+                            break;
+
+                        default:
+                            System.err.println("Unknown object class: " + className);
+                            continue;
+                    }
+
+                    if (worldObject != null) {
+                        worldObjects.add(worldObject);
+                        System.out.println("Added " + className + " at position (" + pixelX + "," + pixelY + ")");
+                    }
+
+
+                }
+
+            }
+        } catch (Exception e) {
+            System.err.println("Error loading world objects: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -282,10 +340,8 @@ public class GameModel {
                     Image image;
 
                     if (imageUrl != null) {
-                        // Use the URL if found
                         image = new Image(imageUrl.toExternalForm());
                     } else {
-                        // Fall back to direct path if URL not found
                         image = new Image(imageName);
                     }
 
@@ -327,11 +383,6 @@ public class GameModel {
 
         return tileDefinitions;
     }
-
-    private void loadItemsFromLevel() {
-
-    }
-
 
     public TileMap getTileMap() {
         return tileMap;
