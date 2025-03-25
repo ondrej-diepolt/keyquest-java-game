@@ -51,7 +51,7 @@ public class Player extends Creature {
         super(x, y, sprite, scale);
 
         // Player has higher speed than basic creatures
-        this.speed = 5;
+        this.speed = 4.8;
         this.jumpForce = 10.85;
 
         // Initialize inventory and lives

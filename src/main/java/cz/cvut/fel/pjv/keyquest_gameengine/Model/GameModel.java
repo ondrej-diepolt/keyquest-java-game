@@ -4,6 +4,7 @@ package cz.cvut.fel.pjv.keyquest_gameengine.Model;
 import javafx.scene.image.Image;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.net.URL;
 
 import java.io.InputStream;
 import java.util.*;
@@ -11,7 +12,7 @@ import java.util.*;
 public class GameModel {
     private final Image backgroundImage = new Image("background_test.png");
     private final Image characterImage = new Image("bandana.png");
-    private final double characterScale = 2;
+    private final double characterScale = 1.75;
     private TileMap tileMap;
     private Player player;
 
@@ -23,12 +24,14 @@ public class GameModel {
     private int[][] gameMap;
     private Key key;
     private List<Item> worldItem;
+    private List<WorldObject> worldObjects;
 
     public GameModel() {
         this.jsonLevelName = "test.json";
         this.jsonTilesName = "tiles.json";
 
         this.worldItem = new ArrayList<>();
+        this.worldObjects = new ArrayList<>();
 
         loadJsonLevel(this.jsonLevelName);
         parseJsonLevel(jsonLevelName);
@@ -37,6 +40,10 @@ public class GameModel {
         this.tileMap = new TileMap(gameMap, 32, 32);
         Map<Integer, Tile> tileDefinitions = loadTileDefinition(this.jsonTilesName);
         this.tileMap.populateTileMap(tileDefinitions);
+//        TEMP
+        Image image = new Image("Spike.png");
+        Spike spike = new Spike(1 * 32, 22 * 32, "spike_" + 1, image, 1.0);
+        worldObjects.add(spike);
 
         loadItemsFromLevel();
     }
@@ -256,20 +263,40 @@ public class GameModel {
             JSONObject tilesObject = new JSONObject(tilesJson);
 
             for (String key : tilesObject.keySet()) {
-                int id = Integer.parseInt(key);
-                JSONObject tileData = tilesObject.getJSONObject(key);
+                try {
+                    int id = Integer.parseInt(key);
+                    JSONObject tileData = tilesObject.getJSONObject(key);
+                    boolean solid = tileData.getBoolean("solid");
+                    boolean deadly = tileData.getBoolean("deadly");
 
-                String imageName = tileData.getString("image");
-                boolean solid = tileData.getBoolean("solid");
-                boolean deadly = tileData.getBoolean("deadly");
+                    String imageName = tileData.getString("image");
 
-                Image image = new Image(imageName);
-                Tile newTile = new Tile(id, image, solid, deadly);
-                tileDefinitions.put(id, newTile);
+                    // Check if imageFolder field exists
+                    if (tileData.has("imageFolder")) {
+                        String folder = tileData.getString("imageFolder");
+                        imageName = folder + "/" + imageName;
+                    }
 
+                    // Try to load the image using ClassLoader first
+                    URL imageUrl = getClass().getResource(imageName);
+                    Image image;
+
+                    if (imageUrl != null) {
+                        // Use the URL if found
+                        image = new Image(imageUrl.toExternalForm());
+                    } else {
+                        // Fall back to direct path if URL not found
+                        image = new Image(imageName);
+                    }
+
+                    Tile newTile = new Tile(id, image, solid, deadly);
+                    tileDefinitions.put(id, newTile);
+                    System.out.println("Loaded tile ID " + id + " with image: " + imageName);
+                } catch (Exception e) {
+                    System.err.println("Error loading tile ID " + key + ": " + e.getMessage());
+                }
             }
             scanner.close();
-
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -359,6 +386,10 @@ public class GameModel {
 
     public List<Item> getWorldItem() {
         return new ArrayList<>(worldItem);
+    }
+
+    public List<WorldObject> getWorldObjects() {
+        return new ArrayList<>(worldObjects);
     }
 
     /**

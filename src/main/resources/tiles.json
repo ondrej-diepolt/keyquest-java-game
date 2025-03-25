@@ -46,5 +46,116 @@
     "solid": true,
     "deadly": false,
     "image": "grass6.jpg"
+  },
+  "9": {
+    "name": "flower",
+    "imageFolder": "/fauna",
+    "solid": false,
+    "deadly": false,
+    "image": "flower.png"
+  },
+  "10": {
+    "name": "grass",
+    "imageFolder": "/fauna",
+    "solid": false,
+    "deadly": false,
+    "image": "grass.png"
+  },
+  "30": {
+    "name": "tree_L_DOWN_LOW",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "L_DOWN_LOW.png"
+  },"31": {
+  "name": "tree_R_DOWN_LOW",
+  "solid": false,
+  "deadly": false,
+  "imageFolder": "/TREE",
+  "image": "R_DOWN_LOW.png"
+},
+  "32": {
+    "name": "tree_L_DOWN_MID",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "L_DOWN_MID.png"
+  },
+  "33": {
+    "name": "tree_R_DOWN_MID",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "R_DOWN_MID.png"
+  },
+  "34": {
+    "name": "tree_L_DOWN_HIGH",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "L_DOWN_HIGH.png"
+  },
+  "35": {
+    "name": "tree_R_DOWN_HIGH",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "R_DOWN_HIGH.png"
+  },
+  "36": {
+    "name": "tree_L_UP_DOWN",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "L_UP_LOW.png"
+  },
+  "37": {
+    "name": "tree_R_UP_DOWN",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "R_UP_LOW.png"
+  },
+  "38": {
+    "name": "tree_L_UP_MID",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "L_UP_MID.png"
+  },
+  "39": {
+    "name": "tree_R_UP_MID",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "R_UP_MID.png"
+  },
+  "40": {
+    "name": "tree_L_UP_HIGH",
+    "solid": true,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "L_UP_HIGH_TEST.png"
+  },
+  "41": {
+    "name": "tree_R_UP_HIGH",
+    "solid": true,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "R_UP_HIGH_TEST.png"
+  },
+  "42": {
+    "name": "light_g",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "light.png"
+  },
+  "43": {
+    "name": "dark_g",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "dark.png"
   }
 }

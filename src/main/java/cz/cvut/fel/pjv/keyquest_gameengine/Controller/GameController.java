@@ -153,7 +153,7 @@ public class GameController {
                 processInput();
 
                 updateGameState();
-
+                checkSpikeCollisions();
                 renderGame();
             }
         };
@@ -266,7 +266,7 @@ public class GameController {
             }
         }
 
-        if (pressedKeys.contains(KeyCode.SPACE)) {
+        if (pressedKeys.contains(KeyCode.SPACE) || pressedKeys.contains(KeyCode.UP)) {
             player.jump();
         }
         // Handle crouch
@@ -478,6 +478,61 @@ public class GameController {
     }
 
     /**
+     * Checks if player is colliding with any spikes and applies damage if needed
+     */
+    private void checkSpikeCollisions() {
+        if (player.isInvulnerable()) {
+            return;
+        }
+
+        for (WorldObject obj : model.getWorldObjects()) {
+            if (obj instanceof Spike) {
+                Spike spike = (Spike) obj;
+                if (isPlayerCollidingWithSpike(player, spike)) {
+                    damagePlayer();
+                    return;
+                }
+            }
+        }
+    }
+
+    /**
+     * Checks if the player is colliding with a spike using the triangular hitbox
+     */
+    private boolean isPlayerCollidingWithSpike(Player player, Spike spike) {
+        double[] hitbox = spike.getHitbox();
+        double spikeX = hitbox[0];
+        double spikeY = hitbox[1];
+        double spikeWidth = hitbox[2];
+        double spikeHeight = hitbox[3];
+
+        double playerTop = player.getY();
+        double playerBottom = playerTop + player.getHeight();
+
+        if (playerBottom <= spikeY || playerTop >= spikeY + spikeHeight) {
+            return false;
+        }
+
+        for (double testY = Math.max(playerTop, spikeY);
+             testY <= Math.min(playerBottom, spikeY + spikeHeight);
+             testY += 1.0) {
+
+
+//            TRIANGLE
+            double proportion = (testY - spikeY) / spikeHeight;
+            double triangleWidth = spikeWidth * (1 - proportion);
+            double triangleX = spikeX + (spikeWidth - triangleWidth) / 2;
+
+            // Check if player horizontally overlaps with triangle at this height
+            if (player.getX() + player.getWidth() > triangleX &&
+                    player.getX() < triangleX + triangleWidth) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+    /**
      * Apply damage to the player and handle invulnerability
      */
     private void damagePlayer() {
@@ -502,12 +557,22 @@ public class GameController {
             if (item.isVisible() && !item.isCollected()) {
                 view.drawItem(
                         item.getSprite(),
-                        item.getX() - cameraX,  // Adjust X position based on camera
-                        item.getY() - cameraY,  // Adjust Y position based on camera
+                        item.getX() - cameraX,
+                        item.getY() - cameraY,
                         item.getWidth(),
                         item.getHeight()
                 );
             }
+        }
+
+        for (WorldObject obj : model.getWorldObjects()) {
+            view.drawItem(
+                    obj.getSprite(),
+                    obj.getX() - cameraX,
+                    obj.getY() - cameraY,
+                    obj.getWidth(),
+                    obj.getHeight()
+            );
         }
 
         // Draw player (adjusted for camera position)
