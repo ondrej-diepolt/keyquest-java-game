@@ -596,17 +596,24 @@ public class GameController {
         }
 
         hudView.render(player);
+
+        if (gameStopped) {
+            view.renderPauseMenu();
+        }
+
     }
 
     public void stopGameLoop() {
         if (gameLoop != null) {
             gameLoop.stop();
             gameStopped = true;
+            view.renderPauseMenu();
         }
     }
 
     public void resumeGameLoop() {
         if (gameLoop != null) {
+            renderGame();
             gameLoop.start();
             gameStopped = false;
         }
