@@ -7,6 +7,8 @@ import cz.cvut.fel.pjv.keyquest_gameengine.Model.Player;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -169,6 +171,24 @@ public class HUDView {
     public void drawItem(Image itemImage, double x, double y, double width, double height) {
         gc.setImageSmoothing(false);
         gc.drawImage(itemImage, x, y, width, height);
+    }
+
+    /**
+     * Draws the timer on the right side of the panel
+     * @param elapsedSeconds Total elapsed time in seconds
+     */
+    public void drawTimer(int elapsedSeconds) {
+        int minutes = elapsedSeconds / 60;
+        int seconds = elapsedSeconds % 60;
+        String timeText = String.format("%02d:%02d", minutes, seconds);
+
+        gc.setFill(Color.WHITE);
+        gc.setFont(Font.font("Arial", FontWeight.BOLD, 24));
+
+        double textX = panelWidth - 100;
+        double textY = panelY + (panelHeight / 2) + 8;
+
+        gc.fillText(timeText, textX, textY);
     }
 
     /**

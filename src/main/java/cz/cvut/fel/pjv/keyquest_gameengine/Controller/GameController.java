@@ -30,6 +30,9 @@ public class GameController {
 
     private long lastUpdateTime = 0;
 
+    private long gameStartTime = 0;
+    private int elapsedSeconds = 0;
+
     public GameController(Stage stage) {
         this.stage = stage;
         this.model = new GameModel();
@@ -143,15 +146,17 @@ public class GameController {
     }
 
     private void startGameLoop() {
+        gameStartTime = System.currentTimeMillis();
+
         gameLoop = new AnimationTimer() {
             @Override
             public void handle(long now) {
-                // Calculate delta time (time since last frame in seconds)
                 double deltaTime = (now - lastUpdateTime) / 1_000_000_000.0;
                 lastUpdateTime = now;
 
-                processInput();
+                elapsedSeconds = (int)((System.currentTimeMillis() - gameStartTime) / 1000);
 
+                processInput();
                 updateGameState();
                 checkSpikeCollisions();
                 renderGame();
@@ -596,6 +601,7 @@ public class GameController {
         }
 
         hudView.render(player);
+        hudView.drawTimer(elapsedSeconds);
 
         if (gameStopped) {
             view.renderPauseMenu();
