@@ -159,6 +159,7 @@ public class GameController {
                 processInput();
                 updateGameState();
                 checkSpikeCollisions();
+                checkNPCCollisions();
                 renderGame();
             }
         };
@@ -310,7 +311,6 @@ public class GameController {
         }
     }
 
-    // Helper method to check collision
     private boolean isPlayerOverItem(Player player, Item item) {
         double playerLeft = player.getX();
         double playerRight = player.getX() + player.getWidth();
@@ -502,6 +502,31 @@ public class GameController {
     }
 
     /**
+     * Checks if player is colliding with any NPCs and applies damage if needed
+     */
+    private void checkNPCCollisions() {
+        if (player.isInvulnerable()) {
+            return;
+        }
+
+        for (NPC npc : model.getWorldNPC()) {
+            if (npc.isAlive()) {
+                int collisionType = isPlayerCollidingWithNPC(player, npc);
+
+                if (collisionType == 1) {
+                    damagePlayer();
+                    return;
+                } else if (collisionType == 2) {
+                    killNPC(npc);
+                    player.setVelocityY(-7.0);
+                    return;
+                }
+            }
+        }
+    }
+
+
+    /**
      * Checks if the player is colliding with a spike using a triangle hitbox
      * @param player The player to check
      * @param spike The spike to check against
@@ -546,6 +571,43 @@ public class GameController {
         return false;
     }
 
+    /**
+     * Checks if player is colliding with an NPC
+     * @return a value indicating collision type: 0 = no collision, 1 = normal collision, 2 = landing on top
+     */
+    private int isPlayerCollidingWithNPC(Player player, NPC npc) {
+        double playerLeft = player.getX();
+        double playerRight = player.getX() + player.getWidth();
+        double playerTop = player.getY();
+        double playerBottom = player.getY() + player.getHeight();
+
+        double npcLeft = npc.getX();
+        double npcRight = npc.getX() + npc.getWidth();
+        double npcTop = npc.getY();
+        double npcBottom = npc.getY() + npc.getHeight();
+
+        boolean overlapHorizontally = playerRight > npcLeft && playerLeft < npcRight;
+        boolean overlapVertically = playerBottom > npcTop && playerTop < npcBottom;
+
+        boolean collision = overlapHorizontally && overlapVertically;
+
+        if (!collision) {
+            return 0;
+        }
+
+        boolean landingOnTop;
+        if (playerBottom <= npcTop + 10 && player.getVelocityY() > 0) {
+            landingOnTop = true;
+        } else {
+            landingOnTop = false;
+        }
+
+        if (landingOnTop) {
+            return 2;
+        }
+
+        return 1;
+    }
     /**
      * Apply damage to the player and handle invulnerability
      */
@@ -635,6 +697,11 @@ public class GameController {
             gameLoop.start();
             gameStopped = false;
         }
+    }
+
+    private void killNPC(NPC npc) {
+        npc.setDead(true);
+        System.out.println("NPC killed!");
     }
 
 }

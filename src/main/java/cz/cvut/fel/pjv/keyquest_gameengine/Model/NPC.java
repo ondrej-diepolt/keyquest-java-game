@@ -13,6 +13,10 @@ public class NPC extends Creature{
         this.dead = false;
     }
 
+    public void setDead(boolean dead) {
+        this.dead = dead;
+    }
+
     public boolean isAlive() {
         return (!dead);
     }

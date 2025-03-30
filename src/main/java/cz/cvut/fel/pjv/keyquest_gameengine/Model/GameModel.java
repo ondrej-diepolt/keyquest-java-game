@@ -220,15 +220,11 @@ public class GameModel {
                     if (imageUrl != null) {
                         npcImage = new Image(imageUrl.toExternalForm());
                     } else {
-                        // Fall back to direct path if URL not found
                         npcImage = new Image(imagePath);
                     }
 
-                    // Create a new NPC instance
-                    // For now, we're assuming all NPCs are hostile
                     NPC npc = new NPC(pixelX, pixelY, npcImage, 1.0, true);
 
-                    // Add the NPC to the list
                     worldNPC.add(npc);
                     System.out.println("Added NPC " + npcId + " at position (" + pixelX + "," + pixelY + ")");
                 }
