@@ -24,7 +24,9 @@ public class GameModel {
     private int[][] gameMap;
     private Key key;
     private List<Item> worldItem;
+
     private List<WorldObject> worldObjects;
+    private List<NPC> worldNPC = new ArrayList<>();
 
     public GameModel() {
         this.jsonLevelName = "test.json";
@@ -32,6 +34,7 @@ public class GameModel {
 
         this.worldItem = new ArrayList<>();
         this.worldObjects = new ArrayList<>();
+        this.worldNPC = new ArrayList<>();
 
         loadJsonLevel(this.jsonLevelName);
         parseJsonLevel(jsonLevelName);
@@ -41,10 +44,6 @@ public class GameModel {
         Map<Integer, Tile> tileDefinitions = loadTileDefinition(this.jsonTilesName);
         this.tileMap.populateTileMap(tileDefinitions);
 
-        //        TEMP
-//        Image image = new Image("spike.png");
-//        Spike spike = new Spike(1 * 32, 22 * 32, "spike_" + 1, image, 1.0);
-//        worldObjects.add(spike);
     }
 
     private void parseJsonLevel(String jsonLevelName) {
@@ -54,6 +53,7 @@ public class GameModel {
         createPlayer(levelObject);
         extractItems(levelObject);
         extractObjects(levelObject);
+        extractAllNPC(levelObject);
 
     }
 
@@ -187,6 +187,54 @@ public class GameModel {
             }
         } catch (Exception e) {
             System.err.println("Error loading world objects: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void extractAllNPC(JSONObject levelObject) {
+        try {
+            // Check if NPC array exists in the JSON
+            if (levelObject.has("NPC")) {
+                JSONArray npcs = levelObject.getJSONArray("NPC");
+
+                // Process each NPC in the array
+                for (int i = 0; i < npcs.length(); i++) {
+                    JSONObject npcData = npcs.getJSONObject(i);
+
+                    // Extract the NPC properties from JSON
+                    int tileX = npcData.getInt("x");
+                    int tileY = npcData.getInt("y");
+                    String npcId = npcData.getString("id");
+                    String imageFileName = npcData.getString("image");
+
+                    // Convert tile coordinates to pixel coordinates
+                    double pixelX = tileX * 32;
+                    double pixelY = tileY * 32;
+
+                    // Load the NPC image
+                    String imagePath = "/NPC/" + imageFileName;
+
+                    URL imageUrl = getClass().getResource(imagePath);
+                    Image npcImage;
+
+                    if (imageUrl != null) {
+                        npcImage = new Image(imageUrl.toExternalForm());
+                    } else {
+                        // Fall back to direct path if URL not found
+                        npcImage = new Image(imagePath);
+                    }
+
+                    // Create a new NPC instance
+                    // For now, we're assuming all NPCs are hostile
+                    NPC npc = new NPC(pixelX, pixelY, npcImage, 1.0, true);
+
+                    // Add the NPC to the list
+                    worldNPC.add(npc);
+                    System.out.println("Added NPC " + npcId + " at position (" + pixelX + "," + pixelY + ")");
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error loading NPCs: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -441,6 +489,10 @@ public class GameModel {
 
     public List<WorldObject> getWorldObjects() {
         return new ArrayList<>(worldObjects);
+    }
+
+    public List<NPC> getWorldNPC() {
+        return new ArrayList<>(worldNPC);
     }
 
     /**

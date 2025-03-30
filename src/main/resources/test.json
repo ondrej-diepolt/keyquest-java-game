@@ -13,10 +13,10 @@
     {"x": 1, "y": 23, "id": "fragment3", "image": "key_red.png"}
   ],
   "NPC": [
-    {"x": 12, "y": 23, "id": "snake"},
-    {"x": 25, "y": 18, "id": "snake"},
-    {"x": 45, "y": 23, "id": "snake"},
-    {"x": 52, "y": 18, "id": "snake"}
+    {"x": 12, "y": 23, "id": "Zombie1", "image": "zombie.png"},
+    {"x": 25, "y": 18, "id": "Zombie2", "image": "zombie.png"},
+    {"x": 45, "y": 23, "id": "Zombie3", "image": "zombie.png"},
+    {"x": 52, "y": 18, "id": "Zombie4", "image": "zombie.png"}
   ],
   "worldObjects": [
     {"x": 1, "y": 23, "class": "Spike","id": "1", "image": "spike.png", "scale": 1}

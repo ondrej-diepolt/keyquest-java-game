@@ -55,6 +55,11 @@ public class GameView {
         }
     }
 
+    public void drawNPC(Image npcImage, double x, double y, double width, double height) {
+        gc.setImageSmoothing(false);
+        gc.drawImage(npcImage, x, y, width, height);
+        gc.restore();
+    }
     /**
      * Displays a simple pause text overlay when the game is paused.
      */

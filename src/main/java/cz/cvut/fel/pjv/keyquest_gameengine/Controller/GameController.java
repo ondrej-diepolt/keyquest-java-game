@@ -589,6 +589,18 @@ public class GameController {
             );
         }
 
+        for (NPC npc : model.getWorldNPC()) {
+            if (npc.isAlive()) {
+                view.drawNPC(
+                        npc.getSprite(),
+                        npc.getX() - cameraX,
+                        npc.getY() - cameraY,
+                        npc.getWidth(),
+                        npc.getHeight()
+                );
+            }
+        }
+
         // Draw player (adjusted for camera position)
         if (player.isVisible()) {
             view.drawCharacter(
