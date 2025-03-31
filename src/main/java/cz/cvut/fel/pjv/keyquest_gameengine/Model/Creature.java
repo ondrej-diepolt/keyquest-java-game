@@ -75,10 +75,9 @@ public abstract class Creature {
             y += velocityY;
         }
 
-        // Update jumping state
-        if (isJumping && velocityY > 0) {
-            isJumping = false;
+        if (velocityY > 0) {
             isFalling = true;
+            isJumping = false;
         }
     }
 
@@ -87,6 +86,22 @@ public abstract class Creature {
             velocityY = -jumpForce;
             isOnGround = false;
             isJumping = true;
+        }
+    }
+
+    public void handleCeilingCollision(double newY) {
+        this.y = newY;
+        this.velocityY = 0;
+    }
+
+    public void handleGroundCollision(double newY) {
+        this.y = newY;
+        this.velocityY = 0;
+    }
+
+    public void updateJumpState() {
+        if (velocityY >= 0) {
+            isJumping = false;
         }
     }
 

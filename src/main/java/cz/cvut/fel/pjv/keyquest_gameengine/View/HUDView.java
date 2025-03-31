@@ -68,7 +68,7 @@ public class HUDView {
     private void drawHearts(int lives, int maxLives) {
         for (int i = 0; i < maxLives; i++) {
             if (i < lives) {
-                gc.drawImage(heartImage, 10 + (i * 35), panelY + 15, 30, 30);
+                gc.drawImage(heartImage, 10 + (i * 35), panelY + 15, 40, 40);
             }
         }
     }

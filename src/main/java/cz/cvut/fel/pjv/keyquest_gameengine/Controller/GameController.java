@@ -370,41 +370,32 @@ public class GameController {
         int tileWidth = tileMap.getTileWidth();
         int tileHeight = tileMap.getTileHeight();
 
-        // Calculate new position based on vertical velocity
         double newY = player.getY() + player.getVelocityY();
 
-        // Check for ceiling collision (when moving upward)
+        // Check for ceiling collision
         if (player.getVelocityY() < 0) {
-            // Calculate tile coordinates for player's head
+
+            // Coordinates for player's head
             int playerTopTileY = (int)Math.floor(newY / tileMap.getTileHeight());
             int leftTile = (int)Math.floor(player.getX() / tileMap.getTileWidth());
             int rightTile = (int)Math.floor((player.getX() + player.getWidth() - 1) / tileMap.getTileWidth());
 
-            // Check for ceiling collision
             boolean hitCeiling = false;
             for (int col = leftTile; col <= rightTile; col++) {
                 if (tileMap.isSolidAt(col, playerTopTileY)) {
                     hitCeiling = true;
-                    // Place player exactly at the bottom of the ceiling block
                     newY = (playerTopTileY + 1) * tileMap.getTileHeight();
-                    // Reset vertical velocity to start falling
-                    player.setVelocityY(0);
+                    player.handleCeilingCollision(newY);
                     break;
                 }
             }
-
-            if (hitCeiling) {
-                player.setPosition(player.getX(), newY);
-            }
         }
-
 
         // Apply physics to player (gravity)
         player.update(1.0);
 
         checkDeadlyTileCollision();
 
-        // Calculate tile coordinates for player's feet
         double playerBottom = player.getY() + player.getHeight();
         int footTileY = (int)(playerBottom / tileHeight);
 
@@ -416,32 +407,21 @@ public class GameController {
         for (int col = leftTile; col <= rightTile; col++) {
             if (tileMap.isSolidAt(col, footTileY)) {
                 onGround = true;
-                // Place player exactly on top of the ground
                 if (player.getVelocityY() > 0) {
-                    // Place player exactly on top of the ground
-                    player.setPosition(player.getX(), footTileY * tileHeight - player.getHeight());
-                    player.setVelocityY(0);
+                    player.handleGroundCollision(footTileY * tileHeight - player.getHeight());
                 }
                 break;
             }
         }
 
-        // Update player's ground state
         if (onGround && (player.getVelocityY() >= 0 || player.isOnGround())) {
             player.setOnGround(onGround);
-
-            // Only reset jump state if we've completed the jump arc
-            if (player.getVelocityY() >= 0) {
-                player.resetJumpState();  // You might need to make this field protected or add a setter
-            }
+            player.updateJumpState();
         } else if (!onGround) {
             player.setOnGround(false);
         }
 
-
-
-
-        // For debugging
+        // Debugg
         System.out.println("Position: (" + player.getX() + ", " + player.getY() +
                 "), Velocity: " + player.getVelocityY() +
                 ", OnGround: " + onGround + "," +
@@ -449,10 +429,10 @@ public class GameController {
                 "IsJumping: " + player.isJumping() + ", " +
                 "IsFalling: " + player.isFalling() + ", " +
                 "Coyote Timer: " + player.getCoyoteTimeCounter() + ", " +
-                        "Moving Left: " + player.isMovingLeft() + ", " +
-                        "Moving Right: " + player.isMovingRight() + ", " +
-                        "Tile Pos: (" + (int)(player.getX() / tileWidth) + "," +
-                        (int)(player.getY() / tileHeight) + ")");
+                "Moving Left: " + player.isMovingLeft() + ", " +
+                "Moving Right: " + player.isMovingRight() + ", " +
+                "Tile Pos: (" + (int)(player.getX() / tileWidth) + "," +
+                (int)(player.getY() / tileHeight) + ")");
     }
 
     /**

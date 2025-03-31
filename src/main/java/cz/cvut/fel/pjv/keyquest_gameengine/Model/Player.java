@@ -132,11 +132,6 @@ public class Player extends Creature {
             movementFreezeCounter--;
         }
 
-        // Update jumping/falling state based on velocity
-        if (velocityY > 0) {
-            isFalling = true;
-            isJumping = false;
-        }
     }
 
 
@@ -220,13 +215,6 @@ public class Player extends Creature {
             flashVisibility = true;
 
             bounce();
-        }
-    }
-
-    public void resetJumpState() {
-        // Only reset jump state if we're moving downward or not moving vertically
-        if (velocityY >= 0) {
-            isJumping = false;
         }
     }
 
