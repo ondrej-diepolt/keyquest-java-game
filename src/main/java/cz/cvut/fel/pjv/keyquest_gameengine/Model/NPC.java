@@ -5,6 +5,7 @@ import javafx.scene.image.Image;
 public class NPC extends Creature{
     private boolean hostile;
     private boolean dead;
+    private boolean isMovingRight = false;
 
     public NPC(double x, double y, Image sprite, double scale, boolean hostile) {
         super(x, y, sprite, scale);
@@ -19,5 +20,21 @@ public class NPC extends Creature{
 
     public boolean isAlive() {
         return (!dead);
+    }
+
+    public boolean isMovingRight() {
+        return isMovingRight;
+    }
+
+    public void setMovingRight(boolean movingRight) {
+        this.isMovingRight = movingRight;
+    }
+
+    public void updateMovement() {
+        if (isMovingRight) {
+            this.x += speed;
+        } else {
+            this.x -= speed;
+        }
     }
 }

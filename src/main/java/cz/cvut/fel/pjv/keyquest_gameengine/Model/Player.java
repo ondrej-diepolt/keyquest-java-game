@@ -64,18 +64,6 @@ public class Player extends Creature {
         this.heighReduction = 0.5;
     }
 
-    public void moveRight() {
-        this.x += speed;
-        isMovingRight = true;
-        isMovingLeft = false;
-    }
-
-    public void moveLeft() {
-        this.x -= speed;
-        isMovingLeft = true;
-        isMovingRight = false;
-    }
-
     @Override
     public void jump() {
         // Only allow jumping if on ground OR within coyote time (and not already jumping)

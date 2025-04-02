@@ -152,12 +152,19 @@ public class GameController {
             @Override
             public void handle(long now) {
                 double deltaTime = (now - lastUpdateTime) / 1_000_000_000.0;
+
+                double maxDeltaTime = 0.05;
+                if (deltaTime > maxDeltaTime) {
+                    deltaTime = maxDeltaTime;
+                }
+
                 lastUpdateTime = now;
 
                 elapsedSeconds = (int)((System.currentTimeMillis() - gameStartTime) / 1000);
 
-                processInput();
-                updateGameState();
+                processInput(deltaTime);
+                updateGameState(deltaTime);
+                updateNPCs(deltaTime);
                 checkSpikeCollisions();
                 checkNPCCollisions();
                 renderGame();
@@ -207,7 +214,7 @@ public class GameController {
         }
     }
 
-    private void processInput() {
+    private void processInput(double deltaTime) {
         TileMap tileMap = model.getTileMap();
         int tileWidth = tileMap.getTileWidth();
         int tileHeight = tileMap.getTileHeight();
@@ -233,7 +240,7 @@ public class GameController {
                 }
 
                 if (canMove) {
-                    player.moveLeft();
+                    player.moveLeft(deltaTime);
                 } else {
                     // Pokud nemůžeme hýbat, zkontrolujeme, jestli jsme už na hranici dlaždice
                     double tileRightEdge = (playerLeftTileX) * tileWidth;
@@ -263,7 +270,7 @@ public class GameController {
                 }
 
                 if (canMove) {
-                    player.moveRight();
+                    player.moveRight(deltaTime);
                 } else {
                     // Pokud nemůžeme hýbat, nastavíme pozici přesně na hranici dlaždice
                     double tileLeftEdge = playerRightTileX * tileWidth;
@@ -365,7 +372,7 @@ public class GameController {
 
     }
 
-    private void updateGameState() {
+    private void updateGameState(double deltaTime) {
         TileMap tileMap = model.getTileMap();
         int tileWidth = tileMap.getTileWidth();
         int tileHeight = tileMap.getTileHeight();
@@ -391,31 +398,13 @@ public class GameController {
             }
         }
 
-        // Apply physics to player (gravity)
-        player.update(1.0);
+        player.update(deltaTime);
 
         checkDeadlyTileCollision();
 
-        double playerBottom = player.getY() + player.getHeight();
-        int footTileY = (int)(playerBottom / tileHeight);
-
-        int leftTile = (int)(player.getX() / tileWidth);
-        int rightTile = (int)((player.getX() + player.getWidth() - 1) / tileWidth);
-
-        // Check for ground collision
-        boolean onGround = false;
-        for (int col = leftTile; col <= rightTile; col++) {
-            if (tileMap.isSolidAt(col, footTileY)) {
-                onGround = true;
-                if (player.getVelocityY() > 0) {
-                    player.handleGroundCollision(footTileY * tileHeight - player.getHeight());
-                }
-                break;
-            }
-        }
+        boolean onGround = handleCreatureGroundCollision(player);
 
         if (onGround && (player.getVelocityY() >= 0 || player.isOnGround())) {
-            player.setOnGround(onGround);
             player.updateJumpState();
         } else if (!onGround) {
             player.setOnGround(false);
@@ -587,6 +576,86 @@ public class GameController {
         }
 
         return 1;
+    }
+
+    /**
+     * Checks for ground collision and updates a creature's state
+     * @param creature The creature to check (player or NPC)
+     * @return true if the creature is on ground
+     */
+    private boolean handleCreatureGroundCollision(Creature creature) {
+        TileMap tileMap = model.getTileMap();
+        int tileWidth = tileMap.getTileWidth();
+        int tileHeight = tileMap.getTileHeight();
+
+        double creatureBottom = creature.getY() + creature.getHeight();
+        int footTileY = (int)(creatureBottom / tileHeight);
+
+        int leftTile = (int)(creature.getX() / tileWidth);
+        int rightTile = (int)((creature.getX() + creature.getWidth() - 1) / tileWidth);
+
+        boolean onGround = false;
+        for (int col = leftTile; col <= rightTile; col++) {
+            if (tileMap.isSolidAt(col, footTileY)) {
+                onGround = true;
+                if (creature.getVelocityY() > 0) {
+                    creature.handleGroundCollision(footTileY * tileHeight - creature.getHeight());
+                }
+                break;
+            }
+        }
+
+        creature.setOnGround(onGround);
+        return onGround;
+    }
+
+    private void updateNPCs(double deltaTime) {
+        TileMap tileMap = model.getTileMap();
+        int tileWidth = tileMap.getTileWidth();
+        int tileHeight = tileMap.getTileHeight();
+
+        for (NPC npc : model.getWorldNPC()) {
+            if (npc.isAlive()) {
+                npc.update(deltaTime);
+                handleCreatureGroundCollision(npc);
+
+                if (npc.isMovingRight()) {
+                    int npcRightTileX = (int) Math.floor((npc.getX() + npc.getWidth() + 1) / tileWidth);
+                    int npcTopTileY = (int) Math.floor(npc.getY() / tileHeight);
+                    int npcBottomTileY = (int) Math.floor((npc.getY() + npc.getHeight() - 1) / tileHeight);
+
+                    boolean willCollide = false;
+                    for (int tileY = npcTopTileY; tileY <= npcBottomTileY; tileY++) {
+                        if (tileMap.isSolidAt(npcRightTileX, tileY)) {
+                            willCollide = true;
+                            break;
+                        }
+                    }
+
+                    if (willCollide) {
+                        npc.setMovingRight(false);
+                    }
+                } else {
+                    int npcLeftTileX = (int) Math.floor((npc.getX() - 1) / tileWidth);
+                    int npcTopTileY = (int) Math.floor(npc.getY() / tileHeight);
+                    int npcBottomTileY = (int) Math.floor((npc.getY() + npc.getHeight() - 1) / tileHeight);
+
+                    boolean willCollide = false;
+                    for (int tileY = npcTopTileY; tileY <= npcBottomTileY; tileY++) {
+                        if (tileMap.isSolidAt(npcLeftTileX, tileY)) {
+                            willCollide = true;
+                            break;
+                        }
+                    }
+
+                    if (willCollide) {
+                        npc.setMovingRight(true);
+                    }
+                }
+
+                npc.updateMovement();
+            }
+        }
     }
     /**
      * Apply damage to the player and handle invulnerability

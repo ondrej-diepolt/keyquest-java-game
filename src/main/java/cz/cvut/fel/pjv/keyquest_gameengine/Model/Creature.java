@@ -56,13 +56,13 @@ public abstract class Creature {
     public Creature() {
     }
 
-    public void moveLeft() {
+    public void moveLeft(double deltaTime) {
         this.isMovingLeft = true;
         this.isMovingRight = false;
         this.x -= speed;
     }
 
-    public void moveRight() {
+    public void moveRight(double deltaTime) {
         this.isMovingLeft = false;
         this.isMovingRight = true;
         this.x += speed;
@@ -71,7 +71,7 @@ public abstract class Creature {
     public void update(double deltaTime) {
         // Apply gravity if not on ground
         if (!isOnGround) {
-            velocityY += gravity * deltaTime;
+            velocityY += gravity;
             y += velocityY;
         }
 
