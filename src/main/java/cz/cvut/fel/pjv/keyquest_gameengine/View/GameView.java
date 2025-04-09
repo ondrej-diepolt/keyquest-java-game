@@ -80,6 +80,27 @@ public class GameView {
         gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
     }
 
+    /**
+     * Displays a death screen when the player loses all lives.
+     */
+    public void renderDeathScreen() {
+        double screenWidth = scene.getWidth();
+        double screenHeight = scene.getHeight();
+
+        gc.setFill(new javafx.scene.paint.Color(0.73, 0, 0, 0.7));
+        gc.fillRect(0, 0, screenWidth, screenHeight);
+
+        gc.setFill(javafx.scene.paint.Color.WHITE);
+        gc.setFont(new javafx.scene.text.Font("Arial", 36));
+        gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
+        gc.fillText("You Died!", screenWidth / 2, screenHeight / 2 - 20);
+
+        gc.setFont(new javafx.scene.text.Font("Arial", 20));
+        gc.fillText("Press Space to Restart", screenWidth / 2, screenHeight / 2 + 20);
+
+        gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
+    }
+
     public GraphicsContext getGraphicsContext() {
         return gc;
     }

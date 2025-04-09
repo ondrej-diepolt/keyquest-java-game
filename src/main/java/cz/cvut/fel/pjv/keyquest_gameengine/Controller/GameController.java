@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.List;
 
 public class GameController {
-    private final GameModel model;
+    private GameModel model;
     private final GameView view;
     private HUDView hudView;
     private final MainMenu mainMenuView;
@@ -42,12 +42,30 @@ public class GameController {
         MainMenu.MenuCallback menuCallback = new MainMenu.MenuCallback() {
             @Override
             public void onPlayClicked() {
-                initGame();
             }
 
             @Override
             public void onExitClicked() {
+
                 stage.close();
+            }
+
+            @Override
+            public void onLevel1Clicked() {
+                // Level 1 does what Play Game originally did
+                initGame();
+            }
+
+            @Override
+            public void onLevel2Clicked() {
+                // Level 2 functionality will be implemented later
+                System.out.println("Level 2 clicked - not implemented yet");
+            }
+
+            @Override
+            public void onLevel3Clicked() {
+                // Level 3 functionality will be implemented later
+                System.out.println("Level 3 clicked - not implemented yet");
             }
         };
 
@@ -97,8 +115,14 @@ public class GameController {
                 if (!gameStopped) {
                     stopGameLoop();
                 } else {
-                    resumeGameLoop();
+                    if (player.isAlive()){
+                        resumeGameLoop();
+                    }
                 }
+            }
+
+            if (code == KeyCode.SPACE && !player.isAlive()) {
+                restartGame();
             }
 
             pressedKeys.add(e.getCode());
@@ -167,12 +191,32 @@ public class GameController {
                 updateNPCs(deltaTime);
                 checkSpikeCollisions();
                 checkNPCCollisions();
+                checkPlayerStatus();
                 renderGame();
             }
         };
 
         gameLoop.start();
         gameStopped = false;
+    }
+
+    private void restartGame() {
+        // Reset game status
+        gameStopped = false;
+
+        // Create a new game model
+        this.model = new GameModel();
+
+        // Reinitialize the game using the existing initGame method
+        initGame();
+
+        // Reset game timer
+        gameStartTime = System.currentTimeMillis();
+        elapsedSeconds = 0;
+
+        // Reset the camera
+        cameraX = 0;
+        cameraY = 0;
     }
 
     /**
@@ -727,7 +771,11 @@ public class GameController {
         hudView.drawTimer(elapsedSeconds);
 
         if (gameStopped) {
-            view.renderPauseMenu();
+            if (player.isAlive()) {
+                view.renderPauseMenu();
+            } else {
+                view.renderDeathScreen();
+            }
         }
 
     }
@@ -736,12 +784,11 @@ public class GameController {
         if (gameLoop != null) {
             gameLoop.stop();
             gameStopped = true;
-            view.renderPauseMenu();
         }
     }
 
     public void resumeGameLoop() {
-        if (gameLoop != null) {
+        if (gameLoop != null && player.isAlive()) {
             renderGame();
             gameLoop.start();
             gameStopped = false;
@@ -751,6 +798,12 @@ public class GameController {
     private void killNPC(NPC npc) {
         npc.setDead(true);
         System.out.println("NPC killed!");
+    }
+
+    private void checkPlayerStatus() {
+        if (!player.isAlive() && !gameStopped) {
+            stopGameLoop();
+        }
     }
 
 }

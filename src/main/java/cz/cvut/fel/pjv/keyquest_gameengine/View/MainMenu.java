@@ -16,6 +16,8 @@ import javafx.scene.layout.BackgroundSize;
 public class MainMenu {
     private final Stage stage;
     private final Image backgroundImage;
+    private Scene mainMenuScene;
+    private Scene levelSelectScene;
 
     private MenuCallback callback;
 
@@ -27,6 +29,9 @@ public class MainMenu {
     public interface MenuCallback {
         void onPlayClicked();
         void onExitClicked();
+        void onLevel1Clicked();
+        void onLevel2Clicked();
+        void onLevel3Clicked();
     }
 
     public void setMenuCallback(MenuCallback callback) {
@@ -35,12 +40,19 @@ public class MainMenu {
 
 
     public void showMenu() {
+        // Create main menu scene if not already created
+        if (mainMenuScene == null) {
+            createMainMenuScene();
+        }
 
-        // Create buttons
+        stage.setScene(mainMenuScene);
+        stage.show();
+    }
+
+    private void createMainMenuScene() {
         Button playButton = new Button("Play Game");
         Button exitButton = new Button("Exit");
 
-        // Style buttons
         playButton.setPrefWidth(200);
         playButton.setPrefHeight(50);
         playButton.setFont(Font.font(20));
@@ -50,9 +62,7 @@ public class MainMenu {
         exitButton.setFont(Font.font(20));
 
         playButton.setOnAction(e -> {
-            if (callback != null) {
-                callback.onPlayClicked();
-            }
+            showLevelSelect();
         });
 
         exitButton.setOnAction(e -> {
@@ -65,6 +75,85 @@ public class MainMenu {
         menuLayout.setAlignment(Pos.CENTER);
         menuLayout.getChildren().addAll(playButton, exitButton);
 
+        // Set background
+        setBackground(menuLayout);
+
+        // Create scene
+        mainMenuScene = new Scene(menuLayout, 800, 600);
+
+        // Set stage properties
+        stage.setTitle("KeyQuest");
+        stage.setResizable(false);
+    }
+
+    private void createLevelSelectScene() {
+        // Create level buttons
+        Button level1Button = new Button("Level 1");
+        Button level2Button = new Button("Level 2");
+        Button level3Button = new Button("Level 3");
+        Button backButton = new Button("Back");
+
+        // Style buttons
+        level1Button.setPrefWidth(200);
+        level1Button.setPrefHeight(50);
+        level1Button.setFont(Font.font(20));
+
+        level2Button.setPrefWidth(200);
+        level2Button.setPrefHeight(50);
+        level2Button.setFont(Font.font(20));
+
+        level3Button.setPrefWidth(200);
+        level3Button.setPrefHeight(50);
+        level3Button.setFont(Font.font(20));
+
+        backButton.setPrefWidth(200);
+        backButton.setPrefHeight(50);
+        backButton.setFont(Font.font(20));
+
+        // Set button actions
+        level1Button.setOnAction(e -> {
+            if (callback != null) {
+                callback.onLevel1Clicked();
+            }
+        });
+
+        level2Button.setOnAction(e -> {
+            if (callback != null) {
+                callback.onLevel2Clicked();
+            }
+        });
+
+        level3Button.setOnAction(e -> {
+            if (callback != null) {
+                callback.onLevel3Clicked();
+            }
+        });
+
+        backButton.setOnAction(e -> {
+            showMenu();
+        });
+
+        VBox levelSelectLayout = new VBox(20);
+        levelSelectLayout.setAlignment(Pos.CENTER);
+        levelSelectLayout.getChildren().addAll(level1Button, level2Button, level3Button, backButton);
+
+        // Set background
+        setBackground(levelSelectLayout);
+
+        // Create scene
+        levelSelectScene = new Scene(levelSelectLayout, 800, 600);
+    }
+
+    private void showLevelSelect() {
+        // Create level select scene if not already created
+        if (levelSelectScene == null) {
+            createLevelSelectScene();
+        }
+
+        stage.setScene(levelSelectScene);
+    }
+
+    private void setBackground(VBox layout) {
         BackgroundImage background = new BackgroundImage(
                 backgroundImage,
                 BackgroundRepeat.NO_REPEAT,
@@ -80,17 +169,9 @@ public class MainMenu {
                 )
         );
 
-        menuLayout.setBackground(new Background(background));
-
-
-        // Create scene
-        Scene menuScene = new Scene(menuLayout, 800, 600);
-
-        // Set stage properties
-        stage.setTitle("KeyQuest");
-        stage.setResizable(false);
-        stage.setScene(menuScene);
-        stage.show();
+        layout.setBackground(new Background(background));
     }
+
+
 
 }
