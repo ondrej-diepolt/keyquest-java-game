@@ -1,6 +1,8 @@
 package cz.cvut.fel.pjv.keyquest_gameengine.Model;
 
 import javafx.scene.image.Image;
+
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,21 +36,23 @@ public class Player extends Creature {
     private double originalHeight;
     private double heighReduction;
 
-    //preventing wall climbing
     private boolean canJump = true;
     private int jumpCooldownCounter = 0;
-    private static final int JUMP_COOLDOWN_FRAMES = 20; // ADJUSTABLE
+    private static final int JUMP_COOLDOWN_FRAMES = 20;
+
+    private boolean facingRight = true;
+    private Animation idleAnimation;
+    private Animation currentAnimation;
 
     /**
      * Creates a new player at the specified position
      *
-     * @param x Initial X position
-     * @param y Initial Y position
-     * @param sprite Player's sprite image
+     * @param x     Initial X position
+     * @param y     Initial Y position
      * @param scale Scale factor for the sprite
      */
-    public Player(double x, double y, Image sprite, double scale) {
-        super(x, y, sprite, scale);
+    public Player(double x, double y, double scale) {
+        super(x, y, null, scale);
 
         // Player has higher speed than basic creatures
         this.speed = 4.8;
@@ -62,6 +66,14 @@ public class Player extends Creature {
         this.isFalling = true;
 
         this.heighReduction = 0.5;
+
+        initializeAnimations();
+
+        if (idleAnimation != null) {
+            Image firstFrame = idleAnimation.getCurrentFrame();
+            this.width = firstFrame.getWidth() * scale;
+            this.height = firstFrame.getHeight() * scale;
+        }
     }
 
     @Override
@@ -85,6 +97,10 @@ public class Player extends Creature {
     public void update(double deltaTime) {
         // Call the parent update method
         super.update(deltaTime);
+
+        if (currentAnimation != null) {
+            currentAnimation.update(deltaTime);
+        }
 
         if (!canJump) {
             jumpCooldownCounter--;
@@ -122,6 +138,52 @@ public class Player extends Creature {
 
     }
 
+    @Override
+    public Image getSprite() {
+        // Get the current frame from the animation
+        Image currentFrame = currentAnimation.getCurrentFrame();
+
+        // If facing left, flip the image horizontally
+        if (!facingRight && currentFrame != null) {
+            return flipImageHorizontally(currentFrame);
+        }
+
+        return currentFrame;
+    }
+
+    // Helper method to flip an image horizontally
+    private Image flipImageHorizontally(Image image) {
+        // Create a flipped version of the image
+        int width = (int) image.getWidth();
+        int height = (int) image.getHeight();
+
+        // Create a WritableImage to hold the flipped image
+        javafx.scene.image.WritableImage flippedImage = new javafx.scene.image.WritableImage(width, height);
+        javafx.scene.image.PixelReader pixelReader = image.getPixelReader();
+        javafx.scene.image.PixelWriter pixelWriter = flippedImage.getPixelWriter();
+
+        // Flip the image by reading pixels from right to left
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                pixelWriter.setArgb(width - 1 - x, y, pixelReader.getArgb(x, y));
+            }
+        }
+
+        return flippedImage;
+    }
+
+    @Override
+    public void moveRight(double deltaTime) {
+        super.moveRight(deltaTime);
+        facingRight = true;
+    }
+
+    @Override
+    public void moveLeft(double deltaTime) {
+        super.moveLeft(deltaTime);
+        facingRight = false;
+    }
+
 
     @Override
     public void setOnGround(boolean set) {
@@ -132,7 +194,7 @@ public class Player extends Creature {
                 coyoteTimeCounter = COYOTE_TIME_FRAMES;
             }
         }
-        
+
         // Update on ground state
         this.isOnGround = set;
     }
@@ -209,6 +271,7 @@ public class Player extends Creature {
 
     /**
      * Check if player is currently invulnerable
+     *
      * @return true if player cannot take damage
      */
     public boolean isInvulnerable() {
@@ -301,6 +364,7 @@ public class Player extends Creature {
 
     /**
      * Check if player's movement is currently frozen
+     *
      * @return true if player cannot move horizontally
      */
     public boolean isMovementFrozen() {
@@ -309,13 +373,69 @@ public class Player extends Creature {
 
     /**
      * Checks if the player should be visible (for flashing effect)
+     *
      * @return true if the player should be drawn
      */
     public boolean isVisible() {
-        if  (!isFlashing || flashVisibility) {
+        if (!isFlashing || flashVisibility) {
             return true;
         }
         return false;
     }
 
+    private void initializeAnimations() {
+        try {
+            int idleFrameCount = 18;
+            Image[] idleFrames = new Image[idleFrameCount];
+
+            double targetWidth = 82;
+            double targetHeight = 111;
+
+            for (int i = 0;i < idleFrameCount;i++) {
+                int frameNumber = i+1;
+                String path = "/character/Dark_Oracle_1/PNG/PNG/Idle/" + "idle_" + frameNumber + ".png";
+                idleFrames[i] = loadImage(path, targetWidth, targetHeight);
+
+            }
+
+            idleAnimation = new Animation(idleFrames, 1.25);
+            System.out.println("Created animation with scaled image");
+            currentAnimation = idleAnimation;
+
+            Image firstFrame = idleAnimation.getCurrentFrame();
+            if (firstFrame != null) {
+                this.width = firstFrame.getWidth() * scale;
+                this.height = firstFrame.getHeight() * scale;
+            }
+
+            System.out.println("Idle animation loaded successfully with " + idleFrameCount + " frames");
+        } catch (Exception e) {
+            System.err.println("Failed to initialize animation: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private Image loadImage(String path, double targetWidth, double targetHeight) {
+        try {
+            URL imageUrl = getClass().getResource(path);
+            if (imageUrl != null) {
+                return new Image(imageUrl.toExternalForm(),
+                        targetWidth,
+                        targetHeight,
+                        true,
+                        false);
+            } else {
+                // Fallback to direct path
+                return new Image(path,
+                        targetWidth,
+                        targetHeight,
+                        true,
+                        false);
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to load image: " + path);
+            e.printStackTrace();
+            return null;
+        }
+    }
 }

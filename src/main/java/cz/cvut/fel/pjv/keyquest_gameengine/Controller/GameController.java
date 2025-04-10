@@ -759,7 +759,7 @@ public class GameController {
         // Draw player (adjusted for camera position)
         if (player.isVisible()) {
             view.drawCharacter(
-                    model.getCharacterImage(),
+                    player.getSprite(),
                     player.getX() - cameraX,
                     player.getY() - cameraY,
                     player.getWidth(),

@@ -11,8 +11,8 @@ import java.util.*;
 
 public class GameModel {
     private final Image backgroundImage = new Image("background_test.png");
-    private final Image characterImage = new Image("bandana.png");
-    private final double characterScale = 1.75;
+//    private final Image characterImage = new Image("idle_1.png");
+    private final double characterScale = 0.5;
     private TileMap tileMap;
     private Player player;
 
@@ -81,9 +81,9 @@ public class GameModel {
         if (setXY) {
             double pixelX = x * 32;
             double pixelY = y * 32;
-            this.player = new Player(pixelX, pixelY, characterImage, characterScale);
+            this.player = new Player(pixelX, pixelY, characterScale);
         } else {
-            this.player = new Player(120, 60, characterImage, characterScale);
+            this.player = new Player(120, 60, characterScale);
         }
     }
 
@@ -440,9 +440,9 @@ public class GameModel {
         return backgroundImage;
     }
 
-    public Image getCharacterImage() {
-        return characterImage;
-    }
+//    public Image getCharacterImage() {
+//        return characterImage;
+//    }
 
     public double getCharacterScale() {
         return characterScale;
@@ -456,13 +456,13 @@ public class GameModel {
         return backgroundImage.getHeight();
     }
 
-    public double getCharacterWidth() {
-        return characterImage.getWidth() * characterScale;
-    }
-
-    public double getCharacterHeight() {
-        return characterImage.getHeight() * characterScale;
-    }
+//    public double getCharacterWidth() {
+//        return characterImage.getWidth() * characterScale;
+//    }
+//
+//    public double getCharacterHeight() {
+//        return characterImage.getHeight() * characterScale;
+//    }
 
     public Key getKey() {
         return key;
