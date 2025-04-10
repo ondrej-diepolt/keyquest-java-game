@@ -286,10 +286,8 @@ public class GameController {
                 if (canMove) {
                     player.moveLeft(deltaTime);
                 } else {
-                    // Pokud nemůžeme hýbat, zkontrolujeme, jestli jsme už na hranici dlaždice
                     double tileRightEdge = (playerLeftTileX) * tileWidth;
 
-                    // Pokud jsme ještě nedosáhli hranice dlaždice, můžeme se pohybovat dál
 //                if(player.getX() == tileRightEdge) {
 //
 //                }
@@ -443,7 +441,7 @@ public class GameController {
         }
 
         player.update(deltaTime);
-
+        updatePlayerAnimationState(player);
         checkDeadlyTileCollision();
 
         boolean onGround = handleCreatureGroundCollision(player);
@@ -466,6 +464,24 @@ public class GameController {
                 "Moving Right: " + player.isMovingRight() + ", " +
                 "Tile Pos: (" + (int)(player.getX() / tileWidth) + "," +
                 (int)(player.getY() / tileHeight) + ")");
+    }
+
+    private void updatePlayerAnimationState(Player player) {
+        Player.PlayerState newState;
+
+        if (player.isCrouching()) {
+            newState = Player.PlayerState.CROUCHING;
+        } else if (player.isJumping()) {
+            newState = Player.PlayerState.JUMPING;
+        } else if (player.isFalling() && !player.isOnGround()) {
+            newState = Player.PlayerState.FALLING;
+        } else if (player.isMovingLeft() || player.isMovingRight()) {
+            newState = Player.PlayerState.RUNNING;
+        } else {
+            newState = Player.PlayerState.IDLE;
+        }
+
+        player.updateAnimationState(newState);
     }
 
     /**
@@ -635,9 +651,19 @@ public class GameController {
         double creatureBottom = creature.getY() + creature.getHeight();
         int footTileY = (int)(creatureBottom / tileHeight);
 
-        int leftTile = (int)(creature.getX() / tileWidth);
-        int rightTile = (int)((creature.getX() + creature.getWidth() - 1) / tileWidth);
+        int leftTile, rightTile;
 
+        if (creature == player) {
+            double feetWidthRatio = 325 / 406.0;
+            double feetWidth = creature.getWidth() * feetWidthRatio;
+            double feetOffset = (creature.getWidth() - feetWidth) / 2;
+
+            leftTile = (int)((creature.getX() + feetOffset) / tileWidth);
+            rightTile = (int)((creature.getX() + feetOffset + feetWidth - 1) / tileWidth);
+        } else {
+            leftTile = (int)(creature.getX() / tileWidth);
+            rightTile = (int)((creature.getX() + creature.getWidth() - 1) / tileWidth);
+        }
         boolean onGround = false;
         for (int col = leftTile; col <= rightTile; col++) {
             if (tileMap.isSolidAt(col, footTileY)) {
@@ -763,7 +789,8 @@ public class GameController {
                     player.getX() - cameraX,
                     player.getY() - cameraY,
                     player.getWidth(),
-                    player.getHeight()
+                    player.getHeight(),
+                    player.isFacingRight()
             );
         }
 

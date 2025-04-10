@@ -34,4 +34,11 @@ public class Animation {
         currentFrameIndex = 0;
         elapsedTime = 0;
     }
+    public Image[] getFrames() {
+        return frames;
+    }
+
+    public double getDuration() {
+        return duration;
+    }
 }

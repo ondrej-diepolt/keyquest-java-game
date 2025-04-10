@@ -34,9 +34,15 @@ public class GameView {
         gc.drawImage(backgroundImage, 0, 0);
     }
 
-    public void drawCharacter(Image characterImage, double x, double y, double width, double height) {
+    public void drawCharacter(Image characterImage, double x, double y, double width, double height, boolean facingRight) {
         gc.setImageSmoothing(false);
-        gc.drawImage(characterImage, x, y, width, height);
+        double drawX;
+        if (facingRight) {
+            drawX = x - 5;
+        } else{
+            drawX = x;
+        }
+        gc.drawImage(characterImage, drawX, y, width, height);
         gc.restore();
     }
 

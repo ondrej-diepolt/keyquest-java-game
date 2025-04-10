@@ -4,7 +4,9 @@ import javafx.scene.image.Image;
 
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Player character class - controlled by the user
@@ -40,9 +42,17 @@ public class Player extends Creature {
     private int jumpCooldownCounter = 0;
     private static final int JUMP_COOLDOWN_FRAMES = 20;
 
+//    Animations
     private boolean facingRight = true;
-    private Animation idleAnimation;
     private Animation currentAnimation;
+    
+
+    private Animation idleAnimation;
+    private Animation idleLeftAnimation;
+
+    private PlayerState currentState = PlayerState.IDLE;
+    private Map<PlayerState, Animation> rightAnimations = new HashMap<>();
+    private Map<PlayerState, Animation> leftAnimations = new HashMap<>();
 
     /**
      * Creates a new player at the specified position
@@ -74,6 +84,14 @@ public class Player extends Creature {
             this.width = firstFrame.getWidth() * scale;
             this.height = firstFrame.getHeight() * scale;
         }
+    }
+
+    public enum PlayerState {
+        IDLE,
+        RUNNING,
+        JUMPING,
+        FALLING,
+        CROUCHING
     }
 
     @Override
@@ -143,33 +161,7 @@ public class Player extends Creature {
         // Get the current frame from the animation
         Image currentFrame = currentAnimation.getCurrentFrame();
 
-        // If facing left, flip the image horizontally
-        if (!facingRight && currentFrame != null) {
-            return flipImageHorizontally(currentFrame);
-        }
-
         return currentFrame;
-    }
-
-    // Helper method to flip an image horizontally
-    private Image flipImageHorizontally(Image image) {
-        // Create a flipped version of the image
-        int width = (int) image.getWidth();
-        int height = (int) image.getHeight();
-
-        // Create a WritableImage to hold the flipped image
-        javafx.scene.image.WritableImage flippedImage = new javafx.scene.image.WritableImage(width, height);
-        javafx.scene.image.PixelReader pixelReader = image.getPixelReader();
-        javafx.scene.image.PixelWriter pixelWriter = flippedImage.getPixelWriter();
-
-        // Flip the image by reading pixels from right to left
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                pixelWriter.setArgb(width - 1 - x, y, pixelReader.getArgb(x, y));
-            }
-        }
-
-        return flippedImage;
     }
 
     @Override
@@ -385,6 +377,101 @@ public class Player extends Creature {
 
     private void initializeAnimations() {
         try {
+            double targetWidth = 82;
+            double targetHeight = 111;
+
+            rightAnimations.put(PlayerState.IDLE, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Idle/idle_",
+                    18, 1.25, targetWidth, targetHeight, false));
+
+            // Load running animation
+            rightAnimations.put(PlayerState.RUNNING, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Run/run_",
+                    12, 0.7, targetWidth, targetHeight, false));
+
+            // Load jumping animation
+            rightAnimations.put(PlayerState.JUMPING, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Jump/jump_",
+                    12, 0.6, targetWidth, targetHeight, false));
+
+            // Load falling animation
+            rightAnimations.put(PlayerState.FALLING, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Fall/fall_",
+                    4, 0.5, targetWidth, targetHeight, false));
+
+            // Load crouching animation
+            rightAnimations.put(PlayerState.CROUCHING, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Crouch/crouch_",
+                    4, 0.5, targetWidth, targetHeight, false));
+
+            currentAnimation = rightAnimations.get(PlayerState.IDLE);
+
+            if (currentAnimation != null) {
+                Image firstFrame = currentAnimation.getCurrentFrame();
+                if (firstFrame != null) {
+                    this.width = firstFrame.getWidth() * scale;
+                    this.height = firstFrame.getHeight() * scale;
+                }
+            }
+
+        } catch (Exception e) {
+            System.err.println("Failed to initialize animation: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private Animation loadAnimation(String basePath, int frameCount, double duration,
+                                    double targetWidth, double targetHeight, boolean flipHorizontal) {
+        Image[] frames = new Image[frameCount];
+
+        for (int i = 0; i < frameCount; i++) {
+            int frameNumber = i + 1;
+            String path = basePath + frameNumber + ".png";
+
+            Image image = loadImage(path, targetWidth, targetHeight);
+
+            frames[i] = image;
+        }
+
+        return new Animation(frames, duration);
+    }
+
+    public void updateAnimationState(PlayerState newState) {
+        if (currentState != newState) {
+            currentState = newState;
+
+            Animation newAnimation;
+            if (facingRight) {
+                newAnimation = rightAnimations.get(currentState);
+            } else {
+                Animation leftAnim = leftAnimations.get(currentState);
+                if (leftAnim != null) {
+                    newAnimation = leftAnim;
+                } else {
+                    newAnimation = rightAnimations.get(currentState);
+                }
+            }
+            if (newAnimation != null) {
+                if (currentAnimation != newAnimation) {
+                    currentAnimation = newAnimation;
+                    currentAnimation.reset();
+                }
+            } else {
+                if (facingRight) {
+                    currentAnimation = rightAnimations.get(PlayerState.IDLE);
+                } else {
+                    Animation leftIdle = leftAnimations.get(PlayerState.IDLE);
+                    currentAnimation = (leftIdle != null) ? leftIdle : rightAnimations.get(PlayerState.IDLE);
+                }
+                if (currentAnimation != null) {
+                    currentAnimation.reset();
+                }
+            }
+        }
+    }
+
+    private void initAn() {
+        try {
             int idleFrameCount = 18;
             Image[] idleFrames = new Image[idleFrameCount];
 
@@ -413,6 +500,7 @@ public class Player extends Creature {
             System.err.println("Failed to initialize animation: " + e.getMessage());
             e.printStackTrace();
         }
+
     }
 
     private Image loadImage(String path, double targetWidth, double targetHeight) {
@@ -437,5 +525,9 @@ public class Player extends Creature {
             e.printStackTrace();
             return null;
         }
+    }
+
+    public boolean isFacingRight(){
+        return facingRight;
     }
 }
