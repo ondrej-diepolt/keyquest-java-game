@@ -42,6 +42,16 @@ public class Player extends Creature {
     private int jumpCooldownCounter = 0;
     private static final int JUMP_COOLDOWN_FRAMES = 20;
 
+    //Dual hitboxes
+    private double headHitboxX;
+    private double headHitboxY;
+    private double headHitboxWidth;
+    private double headHitboxHeight;
+    private double legsHitboxX;
+    private double legsHitboxY;
+    private double legsHitboxWidth;
+    private double legsHitboxHeight;
+
 //    Animations
     private boolean facingRight = true;
     private Animation currentAnimation;
@@ -84,6 +94,8 @@ public class Player extends Creature {
             this.width = firstFrame.getWidth() * scale;
             this.height = firstFrame.getHeight() * scale;
         }
+
+        updateHitboxes();
     }
 
     public enum PlayerState {
@@ -114,7 +126,7 @@ public class Player extends Creature {
     @Override
     public void update(double deltaTime) {
         super.update(deltaTime);
-
+        updateHitboxes();
 
         if (currentAnimation != null) {
             currentAnimation.update(deltaTime);
@@ -526,5 +538,34 @@ public class Player extends Creature {
 
     public void setFacingRight(boolean facingRight) {
         this.facingRight = facingRight;
+    }
+
+    private void updateHitboxes() {
+        // Head hitbox (full width, top 70% of height)
+        headHitboxWidth = this.width;
+        headHitboxHeight = this.height * 0.7;
+        headHitboxX = this.x;
+        headHitboxY = this.y;
+
+        // Legs hitbox (60% width, bottom 30% of height)
+        legsHitboxWidth = this.width * 0.6;
+        legsHitboxHeight = this.height * 0.3;
+        legsHitboxX = this.x + (this.width * 0.2); // 20% offset from left
+        legsHitboxY = this.y + (this.height * 0.7); // 70% offset from top
+    }
+
+    // Add these getter methods
+    public double[] getHeadHitbox() {
+        return new double[] {headHitboxX, headHitboxY, headHitboxWidth, headHitboxHeight};
+    }
+
+    public double[] getLegsHitbox() {
+        return new double[] {legsHitboxX, legsHitboxY, legsHitboxWidth, legsHitboxHeight};
+    }
+
+    @Override
+    public void setPosition(double x, double y) {
+        super.setPosition(x, y);
+        updateHitboxes();
     }
 }

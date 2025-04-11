@@ -269,18 +269,14 @@ public class GameController {
             player.setFacingRight(true);
         }
 
-        // Handle movement
         if (!player.isCrouching() && !player.isMovementFrozen()){
 
             if (pressedKeys.contains(KeyCode.LEFT)) {
-                // aktuální pozice hráče (dlaždice)
-                int playerLeftTileX = (int) Math.floor((player.getX() - 1.5) / tileWidth);
+                int playerLeftTileX = (int) Math.floor((player.getX() - 1.61) / tileWidth);
 
-                // Zjistíme rozsah dlaždic, které hráč překrývá vertikálně
                 int playerTopTileY = (int) Math.floor(player.getY() / tileHeight);
                 int playerBottomTileY = (int) Math.floor((player.getY() + player.getHeight() - 1) / tileHeight);
 
-                // Zkontrolujeme všechny dlaždice vlevo od hráče
                 boolean canMove = true;
                 for (int tileY = playerTopTileY; tileY <= playerBottomTileY; tileY++) {
                     if (tileMap.isSolidAt(playerLeftTileX, tileY)) {
@@ -301,10 +297,8 @@ public class GameController {
             }
 
             if (pressedKeys.contains(KeyCode.RIGHT)) {
-                // Zjistíme aktuální pozici hráče v dlaždicích
                 int playerRightTileX = (int) Math.floor((player.getX() + player.getWidth()) / tileWidth);
 
-                // Zjistíme rozsah dlaždic, které hráč překrývá vertikálně
                 int playerTopTileY = (int) Math.floor(player.getY() / tileHeight);
                 int playerBottomTileY = (int) Math.floor((player.getY() + player.getHeight() - 1) / tileHeight);
 
@@ -561,33 +555,42 @@ public class GameController {
     }
 
 
-    /**
-     * Checks if the player is colliding with a spike using a triangle hitbox
-     * @param player The player to check
-     * @param spike The spike to check against
-     * @return true if there is a collision, false otherwise
-     */
     private boolean isPlayerCollidingWithSpike(Player player, Spike spike) {
-        double playerLeft = player.getX();
-        double playerRight = player.getX() + player.getWidth();
-        double playerTop = player.getY();
-        double playerBottom = player.getY() + player.getHeight();
+        double[] headHitbox = player.getHeadHitbox();
+        double[] legsHitbox = player.getLegsHitbox();
+
+        if (isHitboxCollidingWithSpike(headHitbox, spike)) {
+            return true;
+        }
+
+        // Check legs hitbox
+        if (isHitboxCollidingWithSpike(legsHitbox, spike)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    private boolean isHitboxCollidingWithSpike(double[] hitbox, Spike spike) {
+        double hitboxLeft = hitbox[0];
+        double hitboxTop = hitbox[1];
+        double hitboxWidth = hitbox[2];
+        double hitboxHeight = hitbox[3];
+        double hitboxRight = hitboxLeft + hitboxWidth;
+        double hitboxBottom = hitboxTop + hitboxHeight;
 
         double spikeTop = spike.getY();
         double spikeBottom = spike.getY() + spike.getHeight();
 
-//        First simple check rectangle
-        if (playerRight < spike.getX() ||
-                playerLeft > spike.getX() + spike.getWidth() ||
-                playerBottom < spikeTop ||
-                playerTop > spikeBottom) {
+        if (hitboxRight < spike.getX() ||
+                hitboxLeft > spike.getX() + spike.getWidth() ||
+                hitboxBottom < spikeTop ||
+                hitboxTop > spikeBottom) {
             return false;
         }
 
-        // More complex triangle calculation of the spike
-//        For each row where Player and Spike both are
-        for (double y = Math.max(playerTop, spikeTop);
-             y <= Math.min(playerBottom, spikeBottom);
+        for (double y = Math.max(hitboxTop, spikeTop);
+             y <= Math.min(hitboxBottom, spikeBottom);
              y += 1.0) {
 
             // Get the left and right bounds of the triangle at this height
@@ -597,8 +600,8 @@ public class GameController {
             double triangleLeft = bounds[0];
             double triangleRight = bounds[1];
 
-            // Check if player horizontally overlaps with triangle at this height
-            if (playerRight > triangleLeft && playerLeft < triangleRight) {
+            // Check if hitbox horizontally overlaps with triangle at this height
+            if (hitboxRight > triangleLeft && hitboxLeft < triangleRight) {
                 return true;
             }
         }
@@ -611,44 +614,55 @@ public class GameController {
      * @return a value indicating collision type: 0 = no collision, 1 = normal collision, 2 = landing on top
      */
     private int isPlayerCollidingWithNPC(Player player, NPC npc) {
-        double playerLeft = player.getX();
-        double playerRight = player.getX() + player.getWidth();
-        double playerTop = player.getY();
-        double playerBottom = player.getY() + player.getHeight();
+        double[] headHitbox = player.getHeadHitbox();
+        double[] legsHitbox = player.getLegsHitbox();
 
         double npcLeft = npc.getX();
         double npcRight = npc.getX() + npc.getWidth();
         double npcTop = npc.getY();
         double npcBottom = npc.getY() + npc.getHeight();
 
-        boolean overlapHorizontally = playerRight > npcLeft && playerLeft < npcRight;
-        boolean overlapVertically = playerBottom > npcTop && playerTop < npcBottom;
+        // Check if legs are landing on top of NPC (for jump-on-head mechanism)
+        double legsLeft = legsHitbox[0];
+        double legsRight = legsHitbox[0] + legsHitbox[2];
+        double legsTop = legsHitbox[1];
+        double legsBottom = legsHitbox[1] + legsHitbox[3];
 
-        boolean collision = overlapHorizontally && overlapVertically;
-
-        if (!collision) {
-            return 0;
+        boolean legsOverlapHorizontally;
+        if(legsRight > npcLeft && legsLeft < npcRight){
+            legsOverlapHorizontally = true;
+        }else {
+            legsOverlapHorizontally = false;
         }
 
-        boolean landingOnTop;
-        if (playerBottom <= npcTop + 10 && player.getVelocityY() > 0) {
-            landingOnTop = true;
-        } else {
-            landingOnTop = false;
-        }
-
-        if (landingOnTop) {
+        if (legsOverlapHorizontally &&
+                player.getVelocityY() > 0 &&
+                Math.abs(legsBottom - npcTop) < 5) {
             return 2;
         }
 
-        return 1;
+        // Check head hitbox for regular collision
+        double headLeft = headHitbox[0];
+        double headRight = headHitbox[0] + headHitbox[2];
+        double headTop = headHitbox[1];
+        double headBottom = headHitbox[1] + headHitbox[3];
+
+        boolean headOverlapsHorizontally = headRight > npcLeft && headLeft < npcRight;
+        boolean headOverlapsVertically = headBottom > npcTop && headTop < npcBottom;
+
+        if (headOverlapsHorizontally && headOverlapsVertically) {
+            return 1;
+        }
+
+        boolean legsOverlapVertically = legsBottom > npcTop && legsTop < npcBottom;
+
+        if (legsOverlapHorizontally && legsOverlapVertically) {
+            return 1;
+        }
+
+        return 0;
     }
 
-    /**
-     * Checks for ground collision and updates a creature's state
-     * @param creature The creature to check (player or NPC)
-     * @return true if the creature is on ground
-     */
     private boolean handleCreatureGroundCollision(Creature creature) {
         TileMap tileMap = model.getTileMap();
         int tileWidth = tileMap.getTileWidth();
@@ -659,17 +673,19 @@ public class GameController {
 
         int leftTile, rightTile;
 
-        if (creature == player) {
-            double feetWidthRatio = 325 / 406.0;
-            double feetWidth = creature.getWidth() * feetWidthRatio;
-            double feetOffset = (creature.getWidth() - feetWidth) / 2;
+        if (creature instanceof Player) {
+            Player player = (Player) creature;
+            double[] legsHitbox = player.getLegsHitbox();
 
-            leftTile = (int)((creature.getX() + feetOffset) / tileWidth);
-            rightTile = (int)((creature.getX() + feetOffset + feetWidth - 1) / tileWidth);
+            leftTile = (int)(legsHitbox[0] / tileWidth);
+            rightTile = (int)((legsHitbox[0] + legsHitbox[2] - 1) / tileWidth);
+
+            footTileY = (int)((legsHitbox[1] + legsHitbox[3]) / tileHeight);
         } else {
             leftTile = (int)(creature.getX() / tileWidth);
             rightTile = (int)((creature.getX() + creature.getWidth() - 1) / tileWidth);
         }
+
         boolean onGround = false;
         for (int col = leftTile; col <= rightTile; col++) {
             if (tileMap.isSolidAt(col, footTileY)) {
@@ -806,6 +822,25 @@ public class GameController {
 //                    player.getHeight(),
 //                    javafx.scene.paint.Color.RED
 //            );
+
+            double[] headHitbox = player.getHeadHitbox();
+            view.drawHitbox(
+                    headHitbox[0] - cameraX,
+                    headHitbox[1] - cameraY,
+                    headHitbox[2],
+                    headHitbox[3],
+                    javafx.scene.paint.Color.GREEN
+            );
+
+            double[] legsHitbox = player.getLegsHitbox();
+            view.drawHitbox(
+                    legsHitbox[0] - cameraX,
+                    legsHitbox[1] - cameraY,
+                    legsHitbox[2],
+                    legsHitbox[3],
+                    javafx.scene.paint.Color.BLUE
+            );
+
         }
 
         hudView.render(player);
