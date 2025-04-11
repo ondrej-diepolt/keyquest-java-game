@@ -36,13 +36,7 @@ public class GameView {
 
     public void drawCharacter(Image characterImage, double x, double y, double width, double height, boolean facingRight) {
         gc.setImageSmoothing(false);
-        double drawX;
-        if (facingRight) {
-            drawX = x - 5;
-        } else{
-            drawX = x;
-        }
-        gc.drawImage(characterImage, drawX, y, width, height);
+        gc.drawImage(characterImage, x, y, width, height);
         gc.restore();
     }
 
@@ -113,5 +107,20 @@ public class GameView {
 
     public Scene getScene() {
         return scene;
+    }
+
+    public void drawHitbox(double x, double y, double width, double height, javafx.scene.paint.Color color) {
+        gc.save();
+
+        // Set the stroke color and style
+        gc.setStroke(color);
+        gc.setLineWidth(2);
+        gc.setLineDashes(4, 4); // Optional: makes a dashed line for better visibility
+
+        // Draw the rectangle outline
+        gc.strokeRect(x, y, width, height);
+
+        // Restore the graphics context to its previous state
+        gc.restore();
     }
 }

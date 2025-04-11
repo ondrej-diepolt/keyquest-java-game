@@ -12,7 +12,7 @@ import java.util.*;
 public class GameModel {
     private final Image backgroundImage = new Image("background_test.png");
 //    private final Image characterImage = new Image("idle_1.png");
-    private final double characterScale = 0.5;
+    private final double characterScale = 0.4;
     private TileMap tileMap;
     private Player player;
 

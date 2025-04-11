@@ -113,8 +113,8 @@ public class Player extends Creature {
 
     @Override
     public void update(double deltaTime) {
-        // Call the parent update method
         super.update(deltaTime);
+
 
         if (currentAnimation != null) {
             currentAnimation.update(deltaTime);
@@ -382,7 +382,7 @@ public class Player extends Creature {
 
             rightAnimations.put(PlayerState.IDLE, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Idle/idle_",
-                    18, 1.25, targetWidth, targetHeight, false));
+                    18, 2.5, targetWidth, targetHeight, false));
 
             // Load running animation
             rightAnimations.put(PlayerState.RUNNING, loadAnimation(
@@ -397,11 +397,31 @@ public class Player extends Creature {
             // Load falling animation
             rightAnimations.put(PlayerState.FALLING, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Fall/fall_",
-                    4, 0.5, targetWidth, targetHeight, false));
+                    4, 0.75, targetWidth, targetHeight, false));
 
             // Load crouching animation
             rightAnimations.put(PlayerState.CROUCHING, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Crouch/crouch_",
+                    4, 0.5, targetWidth, targetHeight, false));
+
+            leftAnimations.put(PlayerState.IDLE, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Idle/LEFT_idle_",
+                    18, 2.5, targetWidth, targetHeight, false));
+
+            leftAnimations.put(PlayerState.RUNNING, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Run/LEFT_run_",
+                    12, 0.7, targetWidth, targetHeight, false));
+
+            leftAnimations.put(PlayerState.JUMPING, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Jump/LEFT_jump_",
+                    12, 0.6, targetWidth, targetHeight, false));
+
+            leftAnimations.put(PlayerState.FALLING, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Fall/LEFT_fall_",
+                    4, 0.75, targetWidth, targetHeight, false));
+
+            leftAnimations.put(PlayerState.CROUCHING, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Crouch/LEFT_crouch_",
                     4, 0.5, targetWidth, targetHeight, false));
 
             currentAnimation = rightAnimations.get(PlayerState.IDLE);
@@ -437,70 +457,43 @@ public class Player extends Creature {
     }
 
     public void updateAnimationState(PlayerState newState) {
-        if (currentState != newState) {
+        boolean directionChanged = false;
+        boolean stateChanged = (currentState != newState);
+
+        // Check if direction has changed
+        if (facingRight) {
+            directionChanged = (currentAnimation != null &&
+                    !rightAnimations.containsValue(currentAnimation));
+        } else {
+            directionChanged = (currentAnimation != null &&
+                    !leftAnimations.containsValue(currentAnimation));
+        }
+
+        // Update animation if state or direction changed
+        if (stateChanged || directionChanged) {
             currentState = newState;
 
             Animation newAnimation;
             if (facingRight) {
                 newAnimation = rightAnimations.get(currentState);
             } else {
-                Animation leftAnim = leftAnimations.get(currentState);
-                if (leftAnim != null) {
-                    newAnimation = leftAnim;
-                } else {
-                    newAnimation = rightAnimations.get(currentState);
-                }
+                newAnimation = leftAnimations.get(currentState);
             }
+
             if (newAnimation != null) {
-                if (currentAnimation != newAnimation) {
-                    currentAnimation = newAnimation;
-                    currentAnimation.reset();
-                }
+                currentAnimation = newAnimation;
+                currentAnimation.reset();
             } else {
                 if (facingRight) {
                     currentAnimation = rightAnimations.get(PlayerState.IDLE);
                 } else {
-                    Animation leftIdle = leftAnimations.get(PlayerState.IDLE);
-                    currentAnimation = (leftIdle != null) ? leftIdle : rightAnimations.get(PlayerState.IDLE);
+                    currentAnimation = leftAnimations.get(PlayerState.IDLE);
                 }
                 if (currentAnimation != null) {
                     currentAnimation.reset();
                 }
             }
         }
-    }
-
-    private void initAn() {
-        try {
-            int idleFrameCount = 18;
-            Image[] idleFrames = new Image[idleFrameCount];
-
-            double targetWidth = 82;
-            double targetHeight = 111;
-
-            for (int i = 0;i < idleFrameCount;i++) {
-                int frameNumber = i+1;
-                String path = "/character/Dark_Oracle_1/PNG/PNG/Idle/" + "idle_" + frameNumber + ".png";
-                idleFrames[i] = loadImage(path, targetWidth, targetHeight);
-
-            }
-
-            idleAnimation = new Animation(idleFrames, 1.25);
-            System.out.println("Created animation with scaled image");
-            currentAnimation = idleAnimation;
-
-            Image firstFrame = idleAnimation.getCurrentFrame();
-            if (firstFrame != null) {
-                this.width = firstFrame.getWidth() * scale;
-                this.height = firstFrame.getHeight() * scale;
-            }
-
-            System.out.println("Idle animation loaded successfully with " + idleFrameCount + " frames");
-        } catch (Exception e) {
-            System.err.println("Failed to initialize animation: " + e.getMessage());
-            e.printStackTrace();
-        }
-
     }
 
     private Image loadImage(String path, double targetWidth, double targetHeight) {
@@ -529,5 +522,9 @@ public class Player extends Creature {
 
     public boolean isFacingRight(){
         return facingRight;
+    }
+
+    public void setFacingRight(boolean facingRight) {
+        this.facingRight = facingRight;
     }
 }

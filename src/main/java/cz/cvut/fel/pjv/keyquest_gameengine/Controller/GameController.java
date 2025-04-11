@@ -263,12 +263,18 @@ public class GameController {
         int tileWidth = tileMap.getTileWidth();
         int tileHeight = tileMap.getTileHeight();
 
+        if (pressedKeys.contains(KeyCode.LEFT)) {
+            player.setFacingRight(false);
+        } else if (pressedKeys.contains(KeyCode.RIGHT)) {
+            player.setFacingRight(true);
+        }
+
         // Handle movement
         if (!player.isCrouching() && !player.isMovementFrozen()){
 
             if (pressedKeys.contains(KeyCode.LEFT)) {
                 // aktuální pozice hráče (dlaždice)
-                int playerLeftTileX = (int) Math.floor((player.getX() - 5) / tileWidth);
+                int playerLeftTileX = (int) Math.floor((player.getX() - 1.5) / tileWidth);
 
                 // Zjistíme rozsah dlaždic, které hráč překrývá vertikálně
                 int playerTopTileY = (int) Math.floor(player.getY() / tileHeight);
@@ -475,7 +481,7 @@ public class GameController {
             newState = Player.PlayerState.JUMPING;
         } else if (player.isFalling() && !player.isOnGround()) {
             newState = Player.PlayerState.FALLING;
-        } else if (player.isMovingLeft() || player.isMovingRight()) {
+        } else if (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.RIGHT)){
             newState = Player.PlayerState.RUNNING;
         } else {
             newState = Player.PlayerState.IDLE;
@@ -792,6 +798,14 @@ public class GameController {
                     player.getHeight(),
                     player.isFacingRight()
             );
+//DEBUG
+//            view.drawHitbox(
+//                    player.getX() - cameraX,
+//                    player.getY() - cameraY,
+//                    player.getWidth(),
+//                    player.getHeight(),
+//                    javafx.scene.paint.Color.RED
+//            );
         }
 
         hudView.render(player);
