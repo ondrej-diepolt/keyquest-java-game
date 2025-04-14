@@ -14,6 +14,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
 
+import static cz.cvut.fel.pjv.keyquest_gameengine.Model.Player.PlayerState.SLIDE;
+
 
 public class GameController {
     private GameModel model;
@@ -522,7 +524,7 @@ public class GameController {
         } else if (player.isCrouching()) {
             newState = Player.PlayerState.CROUCHING;
         } else if (player.isSliding() && (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.RIGHT))) {
-            newState = Player.PlayerState.SLIDE;
+            newState = SLIDE;
         }else if (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.RIGHT)){
             newState = Player.PlayerState.RUNNING;
         } else {
@@ -866,14 +868,25 @@ public class GameController {
 
         // Draw player (adjusted for camera position)
         if (player.isVisible()) {
-            view.drawCharacter(
-                    player.getSprite(),
-                    player.getX() - cameraX,
-                    player.getY() - cameraY,
-                    player.getWidth(),
-                    player.getHeight(),
-                    player.isFacingRight()
-            );
+            if (player.getCurrentState() == SLIDE) {
+                view.drawCharacter(
+                        player.getSprite(),
+                        player.getX() - cameraX,
+                        player.getY() - cameraY + player.getYRenderOffset(),
+                        player.getWidth(),
+                        player.getHeight(),
+                        player.isFacingRight()
+                );
+            } else{
+                view.drawCharacter(
+                        player.getSprite(),
+                        player.getX() - cameraX,
+                        player.getY() - cameraY,
+                        player.getWidth(),
+                        player.getHeight(),
+                        player.isFacingRight()
+                );
+            }
 //DEBUG
 //            view.drawHitbox(
 //                    player.getX() - cameraX,
@@ -883,23 +896,23 @@ public class GameController {
 //                    javafx.scene.paint.Color.RED
 //            );
 
-//            double[] headHitbox = player.getHeadHitbox();
-//            view.drawHitbox(
-//                    headHitbox[0] - cameraX,
-//                    headHitbox[1] - cameraY,
-//                    headHitbox[2],
-//                    headHitbox[3],
-//                    javafx.scene.paint.Color.GREEN
-//            );
-//
-//            double[] legsHitbox = player.getLegsHitbox();
-//            view.drawHitbox(
-//                    legsHitbox[0] - cameraX,
-//                    legsHitbox[1] - cameraY,
-//                    legsHitbox[2],
-//                    legsHitbox[3],
-//                    javafx.scene.paint.Color.BLUE
-//            );
+            double[] headHitbox = player.getHeadHitbox();
+            view.drawHitbox(
+                    headHitbox[0] - cameraX,
+                    headHitbox[1] - cameraY,
+                    headHitbox[2],
+                    headHitbox[3],
+                    javafx.scene.paint.Color.GREEN
+            );
+
+            double[] legsHitbox = player.getLegsHitbox();
+            view.drawHitbox(
+                    legsHitbox[0] - cameraX,
+                    legsHitbox[1] - cameraY,
+                    legsHitbox[2],
+                    legsHitbox[3],
+                    javafx.scene.paint.Color.BLUE
+            );
 
         }
 

@@ -45,7 +45,7 @@ public class Player extends Creature {
     private int jumpCooldownCounter = 0;
     private static final int JUMP_COOLDOWN_FRAMES = 20;
 
-    private static final double SLIDE_Y_OFFSET = 5.0;
+    private static final double SLIDE_Y_OFFSET = 2.5;
 
     //Dual hitboxes
     private double headHitboxX;
@@ -624,4 +624,11 @@ public class Player extends Creature {
         return isSliding;
     }
 
+    public double getYRenderOffset() {
+        return isSliding ? SLIDE_Y_OFFSET : 0;
+    }
+
+    public PlayerState getCurrentState() {
+        return currentState;
+    }
 }
