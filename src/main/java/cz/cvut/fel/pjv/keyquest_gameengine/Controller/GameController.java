@@ -362,9 +362,35 @@ public class GameController {
     }
 
     private void checkGateOpening() {
-        if(true){
+        if(isPlayerOverGate()){
             openGate();
         }
+    }
+
+    private boolean isPlayerOverGate() {
+        Gate gate = model.getGate();
+        if (gate == null) {
+            return false;
+        }
+
+        double playerLeft = player.getX();
+        double playerRight = player.getX() + player.getWidth();
+        double playerTop = player.getY();
+        double playerBottom = player.getY() + player.getHeight();
+
+        double gateLeft = gate.getX();
+        double gateRight = gate.getX() + gate.getWidth();
+        double gateTop = gate.getY();
+        double gateBottom = gate.getY() + gate.getHeight();
+
+        double proximityThreshold = 25;
+        if (playerRight + proximityThreshold > gateLeft &&
+                        playerLeft - proximityThreshold < gateRight &&
+                        playerBottom + proximityThreshold > gateTop &&
+                        playerTop - proximityThreshold < gateBottom) {
+            return true;
+        }
+        return false;
     }
 
     private boolean isPlayerOverItem(Player player, Item item) {
@@ -839,7 +865,7 @@ public class GameController {
 //                    player.getHeight(),
 //                    javafx.scene.paint.Color.RED
 //            );
-//
+
 //            double[] headHitbox = player.getHeadHitbox();
 //            view.drawHitbox(
 //                    headHitbox[0] - cameraX,
