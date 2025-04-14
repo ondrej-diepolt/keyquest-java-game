@@ -80,6 +80,13 @@ public class GameView {
         gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
     }
 
+    public void renderDeathAnimation() {
+//        1. Close up
+//        2. Death Animation
+//        3.DeathScreen
+        renderDeathScreen();
+    }
+
     /**
      * Displays a death screen when the player loses all lives.
      */

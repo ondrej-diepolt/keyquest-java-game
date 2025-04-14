@@ -61,6 +61,14 @@
     "deadly": false,
     "image": "grass.png"
   },
+  "11": {
+    "name": "ice",
+    "imageFolder": "/fauna",
+    "solid": true,
+    "deadly": false,
+    "sliding": true,
+    "image": "ice.png"
+  },
   "30": {
     "name": "tree_L_DOWN_LOW",
     "solid": false,

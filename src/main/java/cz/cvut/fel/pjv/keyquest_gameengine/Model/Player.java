@@ -104,7 +104,8 @@ public class Player extends Creature {
         JUMPING,
         FALLING,
         CROUCHING,
-        HURT
+        HURT,
+        SLIDE
     }
 
     @Override
@@ -393,6 +394,12 @@ public class Player extends Creature {
             double targetWidth = 82;
             double targetHeight = 111;
 
+            double pickupWidth = 456;
+            double pickupHeight = 563;
+
+            double slideWidth = 507;
+            double slideHeight = 490;
+
             rightAnimations.put(PlayerState.IDLE, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Idle/idle_",
                     18, 2.5, targetWidth, targetHeight));
@@ -414,8 +421,12 @@ public class Player extends Creature {
                     12, 1, targetWidth, targetHeight));
 
             rightAnimations.put(PlayerState.CROUCHING, loadAnimation(
-                    "/character/Dark_Oracle_1/PNG/PNG/Crouch/crouch_",
-                    1, 0.5, targetWidth, targetHeight));
+                    "/character/Dark_Oracle_1/PNG/PNG/Pickup/pickup_",
+                    4, 1, pickupWidth, pickupHeight));
+
+            rightAnimations.put(PlayerState.SLIDE, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Sliding/slide_",
+                    6, 0.5, slideWidth, slideHeight));
 
 
 
@@ -436,12 +447,16 @@ public class Player extends Creature {
                     4, 1.5, targetWidth, targetHeight));
 
             leftAnimations.put(PlayerState.CROUCHING, loadAnimation(
-                    "/character/Dark_Oracle_1/PNG/PNG/Crouch/LEFT_crouch_",
-                    0, 0.5, targetWidth, targetHeight));
+                    "/character/Dark_Oracle_1/PNG/PNG/Pickup/LEFT_pickup_",
+                    4, 1, pickupWidth, pickupHeight));
 
             leftAnimations.put(PlayerState.HURT, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Hurt/LEFT_hurt_",
                     12, 1, targetWidth, targetHeight));
+
+            leftAnimations.put(PlayerState.SLIDE, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Sliding/LEFT_slide_",
+                    6, 0.5, slideWidth, slideHeight));
 
             currentAnimation = rightAnimations.get(PlayerState.IDLE);
 

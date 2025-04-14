@@ -20,7 +20,7 @@
   ],
   "worldObjects": [
     {"x": 1, "y": 23, "class": "Spike","id": "1", "image": "spike.png", "scale": 1},
-    {"x": 1, "y": 23, "class": "Gate","id": "2", "image": "gate.png", "scale": 1}
+    {"x": 65, "y": 20, "class": "Gate","id": "2", "image": "gate.png","openImage": "open_gate.png", "scale": 1}
   ],
   "playerStart": {"x": 3, "y": 23},
   "tiles": [

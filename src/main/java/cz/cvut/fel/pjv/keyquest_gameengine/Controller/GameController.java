@@ -471,13 +471,13 @@ public class GameController {
 
         if (player.isInvulnerable()){
             newState = Player.PlayerState.HURT;
-        }else if (player.isCrouching()) {
-            newState = Player.PlayerState.CROUCHING;
         } else if (player.isJumping()) {
             newState = Player.PlayerState.JUMPING;
         } else if (player.isFalling() && !player.isOnGround()) {
             newState = Player.PlayerState.FALLING;
-        } else if (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.RIGHT)){
+        } else if (player.isCrouching()) {
+            newState = Player.PlayerState.CROUCHING;
+        }else if (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.RIGHT)){
             newState = Player.PlayerState.RUNNING;
         } else {
             newState = Player.PlayerState.IDLE;

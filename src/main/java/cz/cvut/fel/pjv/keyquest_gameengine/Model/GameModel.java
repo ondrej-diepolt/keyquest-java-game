@@ -172,7 +172,19 @@ public class GameModel {
                             break;
 
                         case "Gate":
-                            worldObject = new Gate(pixelX, pixelY, "gate_" + objectID, image, scale);
+                            String secondImageFileName = objectData.getString("openImage");
+                            String secondImageName = "/worldObjects/" + imageFileName;
+
+                            URL secondImageUrl = getClass().getResource(secondImageName);
+                            Image secondImage;
+
+                            if (secondImageUrl != null) {
+                                secondImage = new Image(secondImageUrl.toExternalForm());
+                            } else {
+                                // Fall back to direct path if URL not found
+                                secondImage = new Image(secondImageName);
+                            }
+                            worldObject = new Gate(pixelX, pixelY, "gate_" + objectID, image, secondImage, scale);
                             break;
 
                         default:
