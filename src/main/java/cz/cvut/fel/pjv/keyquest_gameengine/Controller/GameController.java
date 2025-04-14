@@ -292,12 +292,6 @@ public class GameController {
 
                 if (canMove) {
                     player.moveLeft(deltaTime);
-                } else {
-                    double tileRightEdge = (playerLeftTileX) * tileWidth;
-
-//                if(player.getX() == tileRightEdge) {
-//
-//                }
                 }
             }
 
