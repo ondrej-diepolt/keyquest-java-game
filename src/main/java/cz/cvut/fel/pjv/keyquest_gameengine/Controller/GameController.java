@@ -469,7 +469,9 @@ public class GameController {
     private void updatePlayerAnimationState(Player player) {
         Player.PlayerState newState;
 
-        if (player.isCrouching()) {
+        if (player.isInvulnerable()){
+            newState = Player.PlayerState.HURT;
+        }else if (player.isCrouching()) {
             newState = Player.PlayerState.CROUCHING;
         } else if (player.isJumping()) {
             newState = Player.PlayerState.JUMPING;
@@ -822,24 +824,24 @@ public class GameController {
 //                    player.getHeight(),
 //                    javafx.scene.paint.Color.RED
 //            );
-
-            double[] headHitbox = player.getHeadHitbox();
-            view.drawHitbox(
-                    headHitbox[0] - cameraX,
-                    headHitbox[1] - cameraY,
-                    headHitbox[2],
-                    headHitbox[3],
-                    javafx.scene.paint.Color.GREEN
-            );
-
-            double[] legsHitbox = player.getLegsHitbox();
-            view.drawHitbox(
-                    legsHitbox[0] - cameraX,
-                    legsHitbox[1] - cameraY,
-                    legsHitbox[2],
-                    legsHitbox[3],
-                    javafx.scene.paint.Color.BLUE
-            );
+//
+//            double[] headHitbox = player.getHeadHitbox();
+//            view.drawHitbox(
+//                    headHitbox[0] - cameraX,
+//                    headHitbox[1] - cameraY,
+//                    headHitbox[2],
+//                    headHitbox[3],
+//                    javafx.scene.paint.Color.GREEN
+//            );
+//
+//            double[] legsHitbox = player.getLegsHitbox();
+//            view.drawHitbox(
+//                    legsHitbox[0] - cameraX,
+//                    legsHitbox[1] - cameraY,
+//                    legsHitbox[2],
+//                    legsHitbox[3],
+//                    javafx.scene.paint.Color.BLUE
+//            );
 
         }
 

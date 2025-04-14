@@ -85,7 +85,7 @@ public class Player extends Creature {
         this.isOnGround = false;
         this.isFalling = true;
 
-        this.heighReduction = 0.5;
+        this.heighReduction = 1;
 
         initializeAnimations();
 
@@ -103,7 +103,8 @@ public class Player extends Creature {
         RUNNING,
         JUMPING,
         FALLING,
-        CROUCHING
+        CROUCHING,
+        HURT
     }
 
     @Override
@@ -394,47 +395,53 @@ public class Player extends Creature {
 
             rightAnimations.put(PlayerState.IDLE, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Idle/idle_",
-                    18, 2.5, targetWidth, targetHeight, false));
+                    18, 2.5, targetWidth, targetHeight));
 
-            // Load running animation
             rightAnimations.put(PlayerState.RUNNING, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Run/run_",
-                    12, 0.7, targetWidth, targetHeight, false));
+                    12, 0.7, targetWidth, targetHeight));
 
-            // Load jumping animation
             rightAnimations.put(PlayerState.JUMPING, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Jump/jump_",
-                    12, 0.6, targetWidth, targetHeight, false));
+                    12, 0.6, targetWidth, targetHeight));
 
-            // Load falling animation
             rightAnimations.put(PlayerState.FALLING, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Fall/fall_",
-                    4, 0.75, targetWidth, targetHeight, false));
+                    4, 1.5, targetWidth, targetHeight));
 
-            // Load crouching animation
+            rightAnimations.put(PlayerState.HURT, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Hurt/hurt_",
+                    12, 1, targetWidth, targetHeight));
+
             rightAnimations.put(PlayerState.CROUCHING, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Crouch/crouch_",
-                    4, 0.5, targetWidth, targetHeight, false));
+                    1, 0.5, targetWidth, targetHeight));
+
+
 
             leftAnimations.put(PlayerState.IDLE, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Idle/LEFT_idle_",
-                    18, 2.5, targetWidth, targetHeight, false));
+                    18, 2.5, targetWidth, targetHeight));
 
             leftAnimations.put(PlayerState.RUNNING, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Run/LEFT_run_",
-                    12, 0.7, targetWidth, targetHeight, false));
+                    12, 0.7, targetWidth, targetHeight));
 
             leftAnimations.put(PlayerState.JUMPING, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Jump/LEFT_jump_",
-                    12, 0.6, targetWidth, targetHeight, false));
+                    12, 0.6, targetWidth, targetHeight));
 
             leftAnimations.put(PlayerState.FALLING, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Fall/LEFT_fall_",
-                    4, 0.75, targetWidth, targetHeight, false));
+                    4, 1.5, targetWidth, targetHeight));
 
             leftAnimations.put(PlayerState.CROUCHING, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Crouch/LEFT_crouch_",
-                    4, 0.5, targetWidth, targetHeight, false));
+                    0, 0.5, targetWidth, targetHeight));
+
+            leftAnimations.put(PlayerState.HURT, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Hurt/LEFT_hurt_",
+                    12, 1, targetWidth, targetHeight));
 
             currentAnimation = rightAnimations.get(PlayerState.IDLE);
 
@@ -453,7 +460,7 @@ public class Player extends Creature {
     }
 
     private Animation loadAnimation(String basePath, int frameCount, double duration,
-                                    double targetWidth, double targetHeight, boolean flipHorizontal) {
+                                    double targetWidth, double targetHeight) {
         Image[] frames = new Image[frameCount];
 
         for (int i = 0; i < frameCount; i++) {

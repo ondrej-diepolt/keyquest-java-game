@@ -171,6 +171,10 @@ public class GameModel {
                             worldObject = new Spike(pixelX, pixelY, "spike_" + objectID, image, scale);
                             break;
 
+                        case "Gate":
+                            worldObject = new Gate(pixelX, pixelY, "gate_" + objectID, image, scale);
+                            break;
+
                         default:
                             System.err.println("Unknown object class: " + className);
                             continue;
