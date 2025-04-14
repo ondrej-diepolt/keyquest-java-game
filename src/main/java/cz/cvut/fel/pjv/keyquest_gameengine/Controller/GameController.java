@@ -336,13 +336,14 @@ public class GameController {
             // TODO: Open inventory
         }
 
-        // Handle interaction
         if (pressedKeys.contains(KeyCode.E)) {
-            if (model.getKey().hasAllFragments()) {
+            if (model.getKey().hasAllFragments() && !player.hasCompleteKey()) {
                 if (player.isOnGround()){
                     model.craftKey();
                     System.out.println("crafting key");
                 }
+            } else if (player.hasCompleteKey()) {
+                checkGateOpening();
             }
         }
 
@@ -357,6 +358,12 @@ public class GameController {
                     }
                 }
             }
+        }
+    }
+
+    private void checkGateOpening() {
+        if(true){
+            openGate();
         }
     }
 
@@ -379,6 +386,10 @@ public class GameController {
         return false;
     }
 
+    private void openGate(){
+        model.getGate().openGate();
+    }
+
     private void pickupItem(Item item) {
         player.pickupItem(item);
         item.setVisible(false);
@@ -386,6 +397,10 @@ public class GameController {
 
         if (item instanceof KeyFragment) {
             checkKeyCompletion();
+        }
+
+        if (item instanceof Key) {
+            player.setHaveCompleteKey(true);
         }
     }
 

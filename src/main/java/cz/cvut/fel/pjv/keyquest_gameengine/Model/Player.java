@@ -316,6 +316,10 @@ public class Player extends Creature {
         return hasCompleteKey;
     }
 
+    public void setHaveCompleteKey(boolean hasKey) {
+        this.hasCompleteKey = hasKey;
+    }
+
     /**
      * Get inventory items
      *

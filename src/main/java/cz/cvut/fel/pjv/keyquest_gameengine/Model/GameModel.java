@@ -24,6 +24,7 @@ public class GameModel {
     private int[][] gameMap;
     private Key key;
     private List<Item> worldItem;
+    private Gate gate;
 
     private List<WorldObject> worldObjects;
     private List<NPC> worldNPC = new ArrayList<>();
@@ -173,7 +174,7 @@ public class GameModel {
 
                         case "Gate":
                             String secondImageFileName = objectData.getString("openImage");
-                            String secondImageName = "/worldObjects/" + imageFileName;
+                            String secondImageName = "/worldObjects/" + secondImageFileName;
 
                             URL secondImageUrl = getClass().getResource(secondImageName);
                             Image secondImage;
@@ -185,6 +186,7 @@ public class GameModel {
                                 secondImage = new Image(secondImageName);
                             }
                             worldObject = new Gate(pixelX, pixelY, "gate_" + objectID, image, secondImage, scale);
+                            this.gate = (Gate) worldObject;
                             break;
 
                         default:
@@ -519,6 +521,10 @@ public class GameModel {
             }
         }
         return fragments;
+    }
+
+    public Gate getGate() {
+        return this.gate;
     }
 
 }
