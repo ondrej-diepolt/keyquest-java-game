@@ -407,8 +407,16 @@ public class GameModel {
                         image = new Image(imageName);
                     }
 
-                    Tile newTile = new Tile(id, image, solid, deadly);
-                    tileDefinitions.put(id, newTile);
+                    Tile newTile;
+                    boolean sliding = false;
+                    if (tileData.has("sliding")) {
+                        sliding = tileData.getBoolean("sliding");
+                        newTile = new Tile(id, image, solid, deadly, sliding);
+                    } else {
+                        newTile = new Tile(id, image, solid, deadly);
+                    }
+
+                    tileDefinitions.put(id, newTile);  // Now newTile is in scope
                     System.out.println("Loaded tile ID " + id + " with image: " + imageName);
                 } catch (Exception e) {
                     System.err.println("Error loading tile ID " + key + ": " + e.getMessage());

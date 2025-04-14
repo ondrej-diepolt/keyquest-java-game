@@ -31,6 +31,9 @@ public class Player extends Creature {
 
     private int lives;
     private boolean isCrouching = false;
+    private boolean isSliding = false;
+    private double normalSpeed;  // Store normal speed when sliding
+    private static final double SLIDING_SPEED_MULTIPLIER = 1.5;
 
     private List<Item> inventory;
     private boolean hasCompleteKey = false;
@@ -41,6 +44,8 @@ public class Player extends Creature {
     private boolean canJump = true;
     private int jumpCooldownCounter = 0;
     private static final int JUMP_COOLDOWN_FRAMES = 20;
+
+    private static final double SLIDE_Y_OFFSET = 5.0;
 
     //Dual hitboxes
     private double headHitboxX;
@@ -63,6 +68,17 @@ public class Player extends Creature {
     private PlayerState currentState = PlayerState.IDLE;
     private Map<PlayerState, Animation> rightAnimations = new HashMap<>();
     private Map<PlayerState, Animation> leftAnimations = new HashMap<>();
+
+    public enum PlayerState {
+        IDLE,
+        RUNNING,
+        JUMPING,
+        FALLING,
+        CROUCHING,
+        HURT,
+        SLIDE,
+        DEATH
+    }
 
     /**
      * Creates a new player at the specified position
@@ -96,16 +112,6 @@ public class Player extends Creature {
         }
 
         updateHitboxes();
-    }
-
-    public enum PlayerState {
-        IDLE,
-        RUNNING,
-        JUMPING,
-        FALLING,
-        CROUCHING,
-        HURT,
-        SLIDE
     }
 
     @Override
@@ -432,6 +438,10 @@ public class Player extends Creature {
                     "/character/Dark_Oracle_1/PNG/PNG/Sliding/slide_",
                     6, 0.5, slideWidth, slideHeight));
 
+            rightAnimations.put(PlayerState.DEATH, loadAnimation(
+                    "/character/Dark_Oracle_1/PNG/PNG/Dying/die_",
+                    15, 4, targetWidth, targetHeight));
+
 
 
             leftAnimations.put(PlayerState.IDLE, loadAnimation(
@@ -594,4 +604,24 @@ public class Player extends Creature {
         super.setPosition(x, y);
         updateHitboxes();
     }
+
+    public void startSliding() {
+        if (isOnGround && !isSliding) {
+            isSliding = true;
+            normalSpeed = this.speed;
+            this.speed = this.speed * SLIDING_SPEED_MULTIPLIER;  // Increase speed while sliding
+        }
+    }
+
+    public void stopSliding() {
+        if (isSliding) {
+            isSliding = false;
+            this.speed = normalSpeed;  // Restore normal speed
+        }
+    }
+
+    public boolean isSliding() {
+        return isSliding;
+    }
+
 }

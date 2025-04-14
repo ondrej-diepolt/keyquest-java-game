@@ -149,4 +149,19 @@ public class TileMap {
     public int[][] getMapData() {
         return intMap;
     }
+
+    /**
+     * Checks if a tile is sliding at the specified position
+     *
+     * @param x X coordinate in tile units
+     * @param y Y coordinate in tile units
+     * @return True if the tile is sliding, false otherwise
+     */
+    public boolean isSlidingAt(int x, int y) {
+        Tile tile = getTileAt(x, y);
+        if (tile == null) {
+            return false;
+        }
+        return tile.isSliding();
+    }
 }

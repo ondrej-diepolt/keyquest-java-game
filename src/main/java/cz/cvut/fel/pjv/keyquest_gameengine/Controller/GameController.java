@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.keyquest_gameengine.Controller;
 
 import cz.cvut.fel.pjv.keyquest_gameengine.Model.*;
+import cz.cvut.fel.pjv.keyquest_gameengine.View.FontManager;
 import cz.cvut.fel.pjv.keyquest_gameengine.View.GameView;
 import cz.cvut.fel.pjv.keyquest_gameengine.View.HUDView;
 import cz.cvut.fel.pjv.keyquest_gameengine.View.MainMenu;
@@ -12,6 +13,7 @@ import javafx.stage.Stage;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
+
 
 public class GameController {
     private GameModel model;
@@ -33,11 +35,13 @@ public class GameController {
     private long gameStartTime = 0;
     private int elapsedSeconds = 0;
 
+
     public GameController(Stage stage) {
         this.stage = stage;
         this.model = new GameModel();
         this.view = new GameView(this.stage);
         this.mainMenuView = new MainMenu(this.stage);
+        FontManager.initialize();
 
         MainMenu.MenuCallback menuCallback = new MainMenu.MenuCallback() {
             @Override
@@ -69,7 +73,6 @@ public class GameController {
             }
         };
 
-        // Register the callback with the main menu
         this.mainMenuView.setMenuCallback(menuCallback);
 
     }
@@ -518,6 +521,8 @@ public class GameController {
             newState = Player.PlayerState.FALLING;
         } else if (player.isCrouching()) {
             newState = Player.PlayerState.CROUCHING;
+        } else if (player.isSliding() && (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.RIGHT))) {
+            newState = Player.PlayerState.SLIDE;
         }else if (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.RIGHT)){
             newState = Player.PlayerState.RUNNING;
         } else {
@@ -730,13 +735,26 @@ public class GameController {
         }
 
         boolean onGround = false;
+        boolean onSlidingTile = false;
         for (int col = leftTile; col <= rightTile; col++) {
             if (tileMap.isSolidAt(col, footTileY)) {
                 onGround = true;
                 if (creature.getVelocityY() > 0) {
                     creature.handleGroundCollision(footTileY * tileHeight - creature.getHeight());
                 }
+                if (tileMap.isSlidingAt(col, footTileY)) {
+                    onSlidingTile = true;
+                }
                 break;
+            }
+        }
+
+        if (creature instanceof Player) {
+            Player player = (Player) creature;
+            if (onGround && onSlidingTile) {
+                player.startSliding();
+            } else if (player.isSliding() && (!onGround || !onSlidingTile)) {
+                player.stopSliding();
             }
         }
 
@@ -805,7 +823,6 @@ public class GameController {
 
         // Clear the canvas
         view.getGraphicsContext().clearRect(0, 0, view.getScene().getWidth(), view.getScene().getHeight());
-
 
         // Draw background - still using full background for now
         view.drawBackground(model.getBackgroundImage());
@@ -896,6 +913,7 @@ public class GameController {
                 view.renderDeathScreen();
             }
         }
+
 
     }
 

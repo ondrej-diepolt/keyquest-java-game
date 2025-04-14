@@ -55,11 +55,11 @@ public class MainMenu {
 
         playButton.setPrefWidth(200);
         playButton.setPrefHeight(50);
-        playButton.setFont(Font.font(20));
+        playButton.setFont(FontManager.getFont(20));
 
         exitButton.setPrefWidth(200);
         exitButton.setPrefHeight(50);
-        exitButton.setFont(Font.font(20));
+        exitButton.setFont(FontManager.getFont(20));
 
         playButton.setOnAction(e -> {
             showLevelSelect();
@@ -96,19 +96,19 @@ public class MainMenu {
         // Style buttons
         level1Button.setPrefWidth(200);
         level1Button.setPrefHeight(50);
-        level1Button.setFont(Font.font(20));
+        level1Button.setFont(FontManager.getFont(20));
 
         level2Button.setPrefWidth(200);
         level2Button.setPrefHeight(50);
-        level2Button.setFont(Font.font(20));
+        level2Button.setFont(FontManager.getFont(20));
 
         level3Button.setPrefWidth(200);
         level3Button.setPrefHeight(50);
-        level3Button.setFont(Font.font(20));
+        level3Button.setFont(FontManager.getFont(20));
 
         backButton.setPrefWidth(200);
         backButton.setPrefHeight(50);
-        backButton.setFont(Font.font(20));
+        backButton.setFont(FontManager.getFont(20));
 
         // Set button actions
         level1Button.setOnAction(e -> {
@@ -154,22 +154,17 @@ public class MainMenu {
     }
 
     private void setBackground(VBox layout) {
-        BackgroundImage background = new BackgroundImage(
-                backgroundImage,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundPosition.CENTER,
-                new BackgroundSize(
-                        BackgroundSize.AUTO,
-                        BackgroundSize.AUTO,
-                        false,
-                        false,
-                        true,
-                        true
-                )
-        );
+        // Create a solid color background (dark blue)
+        javafx.scene.paint.Color backgroundColor = javafx.scene.paint.Color.web("#1A2238");
 
-        layout.setBackground(new Background(background));
+        // Apply the background fill
+        layout.setBackground(new Background(
+                new javafx.scene.layout.BackgroundFill(
+                        backgroundColor,
+                        javafx.scene.layout.CornerRadii.EMPTY,
+                        javafx.geometry.Insets.EMPTY
+                )
+        ));
     }
 
 

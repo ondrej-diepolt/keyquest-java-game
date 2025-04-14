@@ -8,7 +8,8 @@ import javafx.scene.image.Image;
 public class Tile {
     private final int id;
     private final boolean solid;      // Can the player walk through this tile?
-    private final boolean deadly;     // Does this tile cause damage?
+    private final boolean deadly;
+    private final boolean sliding;
 
     private final Image image;
 
@@ -25,6 +26,15 @@ public class Tile {
         this.image = image;
         this.solid = solid;
         this.deadly = deadly;
+        this.sliding = false;
+    }
+
+    public Tile(int id, Image image, boolean solid, boolean deadly, boolean sliding) {
+        this.id = id;
+        this.image = image;
+        this.solid = solid;
+        this.deadly = deadly;
+        this.sliding = sliding;
     }
 
     /**
@@ -53,5 +63,12 @@ public class Tile {
      */
     public boolean isDeadly() {
         return deadly;
+    }
+
+    /**
+     * @return Whether this tile causes sliding
+     */
+    public boolean isSliding() {
+        return sliding;
     }
 }
