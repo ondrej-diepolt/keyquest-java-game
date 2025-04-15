@@ -33,7 +33,8 @@ public class Player extends Creature {
     private boolean isCrouching = false;
     private boolean isSliding = false;
     private double normalSpeed;  // Store normal speed when sliding
-    private static final double SLIDING_SPEED_MULTIPLIER = 1.1;
+    private static final double SLIDING_SPEED_MULTIPLIER = 1.05;
+    private static final double SLIDING_ACCELERATION = 0.02;
 
     private List<Item> inventory;
     private boolean hasCompleteKey = false;
@@ -48,7 +49,7 @@ public class Player extends Creature {
 //    SLIDING
     private static final double SLIDE_Y_OFFSET = 2.5;
     private double horizontalMomentum = 0;
-    private static final double MOMENTUM_RETENTION = 2; // How much momentum is kept when jumping
+    private static final double MOMENTUM_RETENTION = 1.05; // How much momentum is kept when jumping
     private static final double DIRECTION_CHANGE_FACTOR = 0.3;
 
     //Dual hitboxes
@@ -129,8 +130,11 @@ public class Player extends Creature {
             coyoteTimeCounter = 0;
 
             if (isSliding) {
-                // Store sliding momentum for air control
-                horizontalMomentum *= MOMENTUM_RETENTION;
+                if (facingRight) {
+                    horizontalMomentum = Math.max(horizontalMomentum, speed) * MOMENTUM_RETENTION;
+                } else {
+                    horizontalMomentum = Math.min(horizontalMomentum, -speed) * MOMENTUM_RETENTION;
+                }
                 stopSliding();
             } else {
                 horizontalMomentum = 0;
@@ -145,9 +149,14 @@ public class Player extends Creature {
     @Override
     public void update(double deltaTime) {
         super.update(deltaTime);
-        if (isSliding) {
-            if (horizontalMomentum != 0) {
-                this.x += horizontalMomentum;
+
+        if (horizontalMomentum != 0) {
+            if (isSliding || !isOnGround) {
+                this.x += horizontalMomentum * deltaTime * 60;
+            }
+
+            if (!isOnGround && !isSliding) {
+                horizontalMomentum *= 0.95;
             }
         }
         updateHitboxes();
@@ -209,6 +218,7 @@ public class Player extends Creature {
         return currentFrame;
     }
 
+
     @Override
     public void moveRight(double deltaTime) {
         if (isSliding) {
@@ -217,11 +227,13 @@ public class Player extends Creature {
                 horizontalMomentum += 0.1;
             } else {
                 this.x += speed;
-                horizontalMomentum = speed;
+                horizontalMomentum = Math.min(horizontalMomentum + SLIDING_ACCELERATION * speed, speed);
             }
-        } else {
+        } else if (isOnGround) {
             this.x += speed;
             horizontalMomentum = 0;
+        } else {
+            this.x += speed;
         }
 
         this.isMovingLeft = false;
@@ -237,11 +249,13 @@ public class Player extends Creature {
                 horizontalMomentum -= 0.1;
             } else {
                 this.x -= speed;
-                horizontalMomentum = -speed;
+                horizontalMomentum = Math.max(horizontalMomentum - SLIDING_ACCELERATION * speed, -speed);
             }
-        } else {
+        } else if (isOnGround) {
             this.x -= speed;
             horizontalMomentum = 0;
+        } else {
+            this.x -= speed;
         }
 
         this.isMovingLeft = true;
@@ -252,9 +266,7 @@ public class Player extends Creature {
 
     @Override
     public void setOnGround(boolean set) {
-        // If player was on ground but is now leaving it
         if (isOnGround && !set) {
-            // Start coyote time only if player is falling (not jumping)
             if (!isJumping) {
                 coyoteTimeCounter = COYOTE_TIME_FRAMES;
             }
