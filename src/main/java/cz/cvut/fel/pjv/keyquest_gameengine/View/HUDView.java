@@ -93,19 +93,20 @@ public class HUDView {
             drawEmptySlot(slotX, slotY);
 
             // Check if player has this fragment
-            boolean hasFragment = false;
+            boolean hasVisibleFragment = false;
             for (Item item : playerInventory) {
                 if (item instanceof KeyFragment) {
                     KeyFragment playerFragment = (KeyFragment) item;
-                    if (playerFragment.getFragmentId().equals(fragment.getFragmentId())) {
-                        hasFragment = true;
+                    if (playerFragment.getFragmentId().equals(fragment.getFragmentId())
+                            && playerFragment.isVisible()) {
+                        hasVisibleFragment = true;
                         break;
                     }
                 }
             }
 
             // If player has the fragment, draw it in the slot
-            if (hasFragment && fragment.getSprite() != null) {
+            if (hasVisibleFragment && fragment.getSprite() != null) {
                 double itemSize = SLOT_SIZE - (2 * SLOT_PADDING);
                 drawItem(
                         fragment.getSprite(),

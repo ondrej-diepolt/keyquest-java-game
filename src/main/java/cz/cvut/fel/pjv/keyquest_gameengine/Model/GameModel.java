@@ -332,6 +332,12 @@ public class GameModel {
         if (key != null && key.hasAllFragments() && !key.isVisible()) {
             key.setVisible(true);
 
+            for (Item item : worldItem) {
+                if (item instanceof KeyFragment && item.isCollected()) {
+                    item.setVisible(false);
+                }
+            }
+
             double playerX = player.getX();
             double playerY = player.getY();
             key.setPosition(playerX, playerY);

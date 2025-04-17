@@ -417,7 +417,7 @@ public class GameController {
 
     private void pickupItem(Item item) {
         player.pickupItem(item);
-        item.setVisible(false);
+//        item.setVisible(false);
         item.setCollected(true);
 
         if (item instanceof KeyFragment) {
