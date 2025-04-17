@@ -541,4 +541,85 @@ public class GameModel {
         return this.gate;
     }
 
+    public JSONObject exportCurrentState() {
+        JSONObject state = new JSONObject();
+
+        state.put("width", tileMap.getWidth());
+        state.put("height", tileMap.getHeight());
+        state.put("tileSize", tileMap.getTileHeight()); // Assuming tile width = height
+
+        JSONObject playerState = new JSONObject();
+        playerState.put("x", player.getX() / tileMap.getTileWidth());
+        playerState.put("y", player.getY() / tileMap.getTileHeight());
+        playerState.put("lives", player.getLives());
+        playerState.put("hasCompleteKey", player.hasCompleteKey());
+        state.put("player", playerState);
+
+        // Key state
+        JSONObject keyState = new JSONObject();
+        keyState.put("id", key.getKeyId());
+        keyState.put("hasAllFragments", key.hasAllFragments());
+        keyState.put("visible", key.isVisible());
+        state.put("key", keyState);
+
+        // Key fragments
+        JSONArray keyFragmentsArray = new JSONArray();
+        for (Item item : worldItem) {
+            if (item instanceof KeyFragment) {
+                KeyFragment fragment = (KeyFragment) item;
+                if (!fragment.isCollected()) {
+                    JSONObject fragmentObj = new JSONObject();
+                    fragmentObj.put("x", fragment.getX() / tileMap.getTileWidth());
+                    fragmentObj.put("y", fragment.getY() / tileMap.getTileHeight());
+                    fragmentObj.put("id", fragment.getFragmentId());
+                    fragmentObj.put("image", fragment.getFragmentId() + ".png"); // Simplification
+                    keyFragmentsArray.put(fragmentObj);
+                }
+            }
+        }
+        state.put("keyFragments", keyFragmentsArray);
+
+        // NPCs
+        JSONArray npcArray = new JSONArray();
+        for (NPC npc : worldNPC) {
+            if (npc.isAlive()) {
+                JSONObject npcObj = new JSONObject();
+                npcObj.put("x", npc.getX() / tileMap.getTileWidth());
+                npcObj.put("y", npc.getY() / tileMap.getTileHeight());
+                npcObj.put("id", "NPC_" + npcArray.length());
+                npcObj.put("image", "zombie.png"); // Simplification
+                npcArray.put(npcObj);
+            }
+        }
+        state.put("NPC", npcArray);
+
+        // World objects (gate etc.)
+        JSONArray objectsArray = new JSONArray();
+        for (WorldObject obj : worldObjects) {
+            JSONObject objJson = new JSONObject();
+            objJson.put("x", obj.getX() / tileMap.getTileWidth());
+            objJson.put("y", obj.getY() / tileMap.getTileHeight());
+            objJson.put("id", obj.getId());
+
+            if (obj instanceof Gate) {
+                objJson.put("class", "Gate");
+                objJson.put("image", "gate.png");
+                objJson.put("openImage", "open_gate.png");
+                objJson.put("closed", ((Gate)obj).getClosed());
+            } else if (obj instanceof Spike) {
+                objJson.put("class", "Spike");
+                objJson.put("image", "spike.png");
+            }
+
+            objJson.put("scale", 1);
+            objectsArray.put(objJson);
+        }
+        state.put("worldObjects", objectsArray);
+
+        // Tiles array
+        state.put("tiles", new JSONArray(tileMap.getMapData()));
+
+        return state;
+    }
+
 }

@@ -1,5 +1,7 @@
 package cz.cvut.fel.pjv.keyquest_gameengine.Model;
 
+import org.json.JSONObject;
+
 /**
  * Stores the player's game progress, including which levels have been completed
  * and unlocked for future play sessions.
@@ -8,6 +10,7 @@ public class GameProgress {
     private boolean[] levelCompleted;
     private boolean[] levelUnlocked;
     private int lastPlayedLevel;
+    private JSONObject currentLevelState;
 
     public GameProgress() {
         this.levelCompleted = new boolean[3];
@@ -91,6 +94,14 @@ public class GameProgress {
 
     public boolean[] getLevelUnlocked() {
         return levelUnlocked.clone();
+    }
+
+    public JSONObject getCurrentLevelState() {
+        return currentLevelState;
+    }
+
+    public void setCurrentLevelState(JSONObject levelState) {
+        this.currentLevelState = levelState;
     }
 
 }
