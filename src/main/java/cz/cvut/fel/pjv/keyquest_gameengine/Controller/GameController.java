@@ -37,6 +37,9 @@ public class GameController {
     private long gameStartTime = 0;
     private int elapsedSeconds = 0;
 
+    private GameProgress gameProgress;
+    private int currentLevelIndex;
+
 
     public GameController(Stage stage) {
         this.stage = stage;
@@ -75,6 +78,8 @@ public class GameController {
             }
         };
 
+        loadGameProgress();
+
         this.mainMenuView.setMenuCallback(menuCallback);
 
     }
@@ -107,6 +112,19 @@ public class GameController {
         // Setup input and start game loop
         setupInput();
         startGameLoop();
+
+        view.setPauseMenuCallback(new GameView.PauseMenuCallback() {
+            @Override
+            public void onContinueClicked() {
+                resumeGameLoop();
+            }
+
+            @Override
+            public void onSaveGameClicked() {
+                SaveManager.saveGameProgress(gameProgress);
+                System.out.println("Game progress saved");
+            }
+        });
     }
 
     private void setupInput() {
@@ -928,14 +946,23 @@ public class GameController {
         if (gameLoop != null) {
             gameLoop.stop();
             gameStopped = true;
+            if (player.isAlive()) {
+                view.renderPauseMenu();
+            } else {
+                view.renderDeathScreen();
+            }
         }
     }
 
     public void resumeGameLoop() {
         if (gameLoop != null && player.isAlive()) {
-            renderGame();
-            gameLoop.start();
-            gameStopped = false;
+
+            javafx.application.Platform.runLater(() -> {
+                view.clearPauseMenu();
+
+                gameStopped = false;
+                gameLoop.start();
+            });
         }
     }
 
@@ -948,6 +975,11 @@ public class GameController {
         if (!player.isAlive() && !gameStopped) {
             stopGameLoop();
         }
+    }
+
+    private void loadGameProgress() {
+//        this.gameProgress = SaveManager.loadGameProgress();
+        this.currentLevelIndex = 0;
     }
 
 }

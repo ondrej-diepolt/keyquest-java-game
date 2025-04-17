@@ -3,8 +3,10 @@ package cz.cvut.fel.pjv.keyquest_gameengine.View;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class GameView {
@@ -12,6 +14,8 @@ public class GameView {
     private Canvas canvas;
     private GraphicsContext gc;
     private Scene scene;
+
+    private PauseMenuCallback pauseMenuCallback;
 
     public GameView(Stage stage) {
         this.stage = stage;
@@ -60,10 +64,22 @@ public class GameView {
         gc.drawImage(npcImage, x, y, width, height);
         gc.restore();
     }
-    /**
-     * Displays a simple pause text overlay when the game is paused.
-     */
+
+    public interface PauseMenuCallback {
+        void onContinueClicked();
+        void onSaveGameClicked();
+    }
+
+    // In GameView.java, replace the entire renderPauseMenu method with:
+
     public void renderPauseMenu() {
+        StackPane root = (StackPane) scene.getRoot();
+
+        while (root.getChildren().size() > 1) {
+            root.getChildren().remove(1);
+        }
+
+        // Draw the semi-transparent background
         double screenWidth = scene.getWidth();
         double screenHeight = scene.getHeight();
 
@@ -73,13 +89,36 @@ public class GameView {
         gc.setFill(javafx.scene.paint.Color.WHITE);
         gc.setFont(new javafx.scene.text.Font("Arial", 36));
         gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
-        gc.fillText("Game Paused", screenWidth / 2, screenHeight / 2 - 20);
-        gc.setFont(new javafx.scene.text.Font("Arial", 20));
-        gc.fillText("Press Esc to Resume", screenWidth / 2, screenHeight / 2 + 20);
+        gc.fillText("Game Paused", screenWidth / 2, screenHeight / 2 - 60);
 
-        gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
+        Button continueButton = new Button("Continue");
+        Button saveButton = new Button("Save Game");
+
+        continueButton.setPrefWidth(200);
+        continueButton.setPrefHeight(40);
+        saveButton.setPrefWidth(200);
+        saveButton.setPrefHeight(40);
+
+        VBox buttonBox = new VBox(10);
+        buttonBox.getChildren().addAll(continueButton, saveButton);
+        buttonBox.setAlignment(javafx.geometry.Pos.CENTER);
+
+        continueButton.setOnAction(e -> {
+            clearPauseMenu();
+
+            if (pauseMenuCallback != null) {
+                pauseMenuCallback.onContinueClicked();
+            }
+        });
+
+        saveButton.setOnAction(e -> {
+            if (pauseMenuCallback != null) {
+                pauseMenuCallback.onSaveGameClicked();
+            }
+        });
+
+        root.getChildren().add(buttonBox);
     }
-
     public void renderDeathAnimation() {
 //        1. Close up
 //        2. Death Animation
@@ -116,6 +155,17 @@ public class GameView {
         return scene;
     }
 
+    public void setPauseMenuCallback(PauseMenuCallback callback) {
+        this.pauseMenuCallback = callback;
+    }
+
+    public void clearPauseMenu() {
+        StackPane root = (StackPane) scene.getRoot();
+
+        while (root.getChildren().size() > 1) {
+            root.getChildren().remove(1);
+        }
+    }
     public void drawHitbox(double x, double y, double width, double height, javafx.scene.paint.Color color) {
         gc.save();
 
