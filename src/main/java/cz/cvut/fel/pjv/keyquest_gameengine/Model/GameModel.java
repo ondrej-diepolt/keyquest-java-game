@@ -544,6 +544,8 @@ public class GameModel {
     public JSONObject exportCurrentState() {
         JSONObject state = new JSONObject();
 
+        state.put("levelFileName", this.jsonLevelName);
+
         state.put("width", tileMap.getWidth());
         state.put("height", tileMap.getHeight());
         state.put("tileSize", tileMap.getTileHeight()); // Assuming tile width = height
@@ -553,6 +555,19 @@ public class GameModel {
         playerState.put("y", player.getY() / tileMap.getTileHeight());
         playerState.put("lives", player.getLives());
         playerState.put("hasCompleteKey", player.hasCompleteKey());
+        playerState.put("facingRight", player.isFacingRight());
+        playerState.put("isCrouching", player.isCrouching());
+        playerState.put("isSliding", player.isSliding());
+        playerState.put("isJumping", player.isJumping());
+        playerState.put("isFalling", player.isFalling());
+        state.put("player", playerState);
+
+        JSONArray inventoryArray = new JSONArray();
+        for (Item item : player.getInventory()) {
+            inventoryArray.put(item.getId());
+        }
+        playerState.put("inventory", inventoryArray);
+
         state.put("player", playerState);
 
         // Key state

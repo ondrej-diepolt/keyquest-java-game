@@ -15,6 +15,10 @@ public class SaveManager {
     private static final String SAVE_DIRECTORY = "saves";
     private static final String SAVE_FILE = "game_progress.json";
 
+
+    private static final String CURRENT_LEVEL_PREFIX = "current_level_";
+    private static final String CURRENT_LEVEL_SUFFIX = ".json";
+
     /**
      * Saves the player's game progress to a JSON file
      * @param progress The GameProgress object to save
@@ -52,5 +56,108 @@ public class SaveManager {
         } catch (java.io.IOException e) {
             return false;
         }
+    }
+
+    public static GameProgress loadGameProgress() {
+        try {
+            String savePath = SAVE_DIRECTORY + File.separator + SAVE_FILE;
+            File saveFile = new File(savePath);
+
+            if (!saveFile.exists()) {
+                return new GameProgress();
+            }
+
+            String content = new String(Files.readAllBytes(Paths.get(savePath)));
+            JSONObject saveData = new JSONObject(content);
+
+            GameProgress progress = new GameProgress();
+
+            // Load completed levels
+            if (saveData.has("levelCompleted")) {
+                JSONArray completedArray = saveData.getJSONArray("levelCompleted");
+                for (int i = 0; i < completedArray.length(); i++) {
+                    if (i < progress.getLevelCompleted().length) {
+                        progress.setLevelCompleted(i, completedArray.getBoolean(i));
+                    }
+                }
+            }
+
+            // Load unlocked levels
+            if (saveData.has("levelUnlocked")) {
+                JSONArray unlockedArray = saveData.getJSONArray("levelUnlocked");
+                for (int i = 0; i < unlockedArray.length(); i++) {
+                    if (i < progress.getLevelUnlocked().length) {
+                        progress.setLevelUnlocked(i, unlockedArray.getBoolean(i));
+                    }
+                }
+            }
+
+            // Load last played level
+            if (saveData.has("lastPlayedLevel")) {
+                progress.setLastPlayedLevel(saveData.getInt("lastPlayedLevel"));
+            }
+
+            return progress;
+
+        } catch (Exception e) {
+            System.err.println("Error loading game progress: " + e.getMessage());
+            e.printStackTrace();
+            return new GameProgress();
+        }
+    }
+
+    public static boolean saveCurrentLevelState(String levelFileName, JSONObject levelState) {
+        try {
+            File saveDir = new File(SAVE_DIRECTORY);
+            if (!saveDir.exists()) {
+                saveDir.mkdirs();
+            }
+
+            // Např. "test.json" se uloží jako "current_level_test.json"
+            String levelName = levelFileName.replace(".json", "");
+            String savePath = SAVE_DIRECTORY + File.separator +
+                    CURRENT_LEVEL_PREFIX + levelName + CURRENT_LEVEL_SUFFIX;
+
+            try (java.io.FileWriter file = new java.io.FileWriter(savePath)) {
+                file.write(levelState.toString(4));
+            }
+            return true;
+
+        } catch (java.io.IOException e) {
+            System.err.println("Error saving level state: " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public static JSONObject loadCurrentLevelState(String levelFileName) {
+        try {
+
+            String levelName = levelFileName.replace(".json", "");
+            String savePath = SAVE_DIRECTORY + File.separator +
+                    CURRENT_LEVEL_PREFIX + levelName + CURRENT_LEVEL_SUFFIX;
+
+            File saveFile = new File(savePath);
+            if (!saveFile.exists()) {
+                return null;
+            }
+
+            String content = new String(Files.readAllBytes(Paths.get(savePath)));
+            return new JSONObject(content);
+
+        } catch (Exception e) {
+            System.err.println("Error loading level state: " + e.getMessage());
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public static boolean hasCurrentLevelState(String levelFileName) {
+        String levelName = levelFileName.replace(".json", "");
+        String savePath = SAVE_DIRECTORY + File.separator +
+                CURRENT_LEVEL_PREFIX + levelName + CURRENT_LEVEL_SUFFIX;
+
+        File saveFile = new File(savePath);
+        return saveFile.exists();
     }
 }
