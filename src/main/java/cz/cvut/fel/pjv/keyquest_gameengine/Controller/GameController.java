@@ -9,6 +9,7 @@ import javafx.animation.AnimationTimer;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
+import org.json.JSONObject;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -89,6 +90,13 @@ public class GameController {
     }
 
     public void initGame() {
+        JSONObject savedState = determineLevelToLoad();
+
+        if (savedState != null) {
+            this.model = new GameModel(savedState);
+        } else {
+            this.model = new GameModel();
+        }
         // Set a fixed viewport size
         int viewportWidth = 800;
         int viewportHeight = 600;
@@ -109,7 +117,6 @@ public class GameController {
 
         hudView.initializeInventory(fragments, key);
 
-        // Setup input and start game loop
         setupInput();
         startGameLoop();
 
@@ -121,10 +128,47 @@ public class GameController {
 
             @Override
             public void onSaveGameClicked() {
-                SaveManager.saveGameProgress(gameProgress);
-                System.out.println("Game progress saved");
+                if (gameProgress != null) {
+                    gameProgress.setLastPlayedLevel(currentLevelIndex);
+                    SaveManager.saveGameProgress(gameProgress);
+                }
+                JSONObject currentState = model.exportCurrentState();
+
+                boolean saved = SaveManager.saveCurrentLevelState(model.getJsonLevelName(), currentState);
+
+                if (saved) {
+                    System.out.println("Game state saved successfully");
+
+                    stopGameLoop();
+
+                    mainMenuView.showMenu();
+                } else {
+                    System.err.println("Failed to save game state");
+                }
             }
         });
+    }
+
+    private JSONObject determineLevelToLoad() {
+        String levelFileName = "test.json";
+
+        if (gameProgress != null && gameProgress.getLastPlayedLevel() > 0) {
+            levelFileName = "level" + gameProgress.getLastPlayedLevel() + ".json";
+        }
+
+        if (SaveManager.hasCurrentLevelState(levelFileName)) {
+            JSONObject savedState = SaveManager.loadCurrentLevelState(levelFileName);
+            if (savedState != null) {
+                System.out.println("Loaded saved state for level: " + levelFileName);
+                return savedState;
+            } else {
+                System.out.println("Failed to load saved state, using default level");
+            }
+        } else {
+            System.out.println("No saved state found, starting new level");
+        }
+
+        return null;
     }
 
     private void setupInput() {
@@ -978,8 +1022,8 @@ public class GameController {
     }
 
     private void loadGameProgress() {
-//        this.gameProgress = SaveManager.loadGameProgress();
-        this.currentLevelIndex = 0;
+        this.gameProgress = SaveManager.loadGameProgress();
+        this.currentLevelIndex = this.gameProgress.getLastPlayedLevel();
     }
 
 }

@@ -113,6 +113,8 @@ public class SaveManager {
                 saveDir.mkdirs();
             }
 
+            deleteOtherLevelStates(levelFileName);
+
             // Např. "test.json" se uloží jako "current_level_test.json"
             String levelName = levelFileName.replace(".json", "");
             String savePath = SAVE_DIRECTORY + File.separator +
@@ -149,6 +151,29 @@ public class SaveManager {
             System.err.println("Error loading level state: " + e.getMessage());
             e.printStackTrace();
             return null;
+        }
+    }
+
+    private static void deleteOtherLevelStates(String levelFileName) {
+        String levelToKeep = levelFileName.replace(".json", "");
+        String pathToKeep = CURRENT_LEVEL_PREFIX + levelToKeep + CURRENT_LEVEL_SUFFIX;
+
+        File saveDir = new File(SAVE_DIRECTORY);
+        if (!saveDir.exists()) {
+            return;
+        }
+
+        File[] files = saveDir.listFiles();
+        if (files != null) {
+            for (File file : files) {
+                String fileName = file.getName();
+                if (fileName.startsWith(CURRENT_LEVEL_PREFIX) &&
+                        fileName.endsWith(CURRENT_LEVEL_SUFFIX) &&
+                        !fileName.equals(pathToKeep)) {
+                    file.delete();
+                    System.out.println("Deleted saved state: " + fileName);
+                }
+            }
         }
     }
 

@@ -696,4 +696,8 @@ public class Player extends Creature {
     public PlayerState getCurrentState() {
         return currentState;
     }
+
+    public void setLives(int currLives){
+        this.lives = currLives;
+    }
 }

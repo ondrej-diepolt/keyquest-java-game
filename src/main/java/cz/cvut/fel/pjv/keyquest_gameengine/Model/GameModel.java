@@ -47,6 +47,34 @@ public class GameModel {
 
     }
 
+    public GameModel(JSONObject savedState) {
+        // Inicializujeme základní atributy
+        this.worldItem = new ArrayList<>();
+        this.worldObjects = new ArrayList<>();
+        this.worldNPC = new ArrayList<>();
+
+        if (savedState.has("levelFileName")) {
+            this.jsonLevelName = savedState.getString("levelFileName");
+        } else {
+            this.jsonLevelName = "test.json";
+        }
+
+        this.jsonTilesName = "tiles.json";
+
+        this.gameMap = extractMap(savedState);
+        createFinalKey(savedState);
+        createPlayer(savedState);
+        extractItems(savedState);
+        extractObjects(savedState);
+        extractAllNPC(savedState);
+
+        this.tileMap = new TileMap(gameMap, 32, 32);
+        Map<Integer, Tile> tileDefinitions = loadTileDefinition(this.jsonTilesName);
+        this.tileMap.populateTileMap(tileDefinitions);
+
+        updateAdditionalStates(savedState);
+    }
+
     private void parseJsonLevel(String jsonLevelName) {
         JSONObject levelObject = new JSONObject(jsonLevel);
         this.gameMap = extractMap(levelObject);
@@ -548,11 +576,14 @@ public class GameModel {
 
         state.put("width", tileMap.getWidth());
         state.put("height", tileMap.getHeight());
-        state.put("tileSize", tileMap.getTileHeight()); // Assuming tile width = height
+        state.put("tileSize", tileMap.getTileHeight());
+
+        JSONObject playerStart = new JSONObject();
+        playerStart.put("x", (int)(player.getX() / tileMap.getTileWidth()));
+        playerStart.put("y", (int)(player.getY() / tileMap.getTileHeight()));
+        state.put("playerStart", playerStart);
 
         JSONObject playerState = new JSONObject();
-        playerState.put("x", player.getX() / tileMap.getTileWidth());
-        playerState.put("y", player.getY() / tileMap.getTileHeight());
         playerState.put("lives", player.getLives());
         playerState.put("hasCompleteKey", player.hasCompleteKey());
         playerState.put("facingRight", player.isFacingRight());
@@ -560,7 +591,6 @@ public class GameModel {
         playerState.put("isSliding", player.isSliding());
         playerState.put("isJumping", player.isJumping());
         playerState.put("isFalling", player.isFalling());
-        state.put("player", playerState);
 
         JSONArray inventoryArray = new JSONArray();
         for (Item item : player.getInventory()) {
@@ -570,51 +600,59 @@ public class GameModel {
 
         state.put("player", playerState);
 
-        // Key state
-        JSONObject keyState = new JSONObject();
-        keyState.put("id", key.getKeyId());
-        keyState.put("hasAllFragments", key.hasAllFragments());
-        keyState.put("visible", key.isVisible());
-        state.put("key", keyState);
+        // Stav klíče - strukturován jako v původním JSON
+        JSONObject keyObj = new JSONObject();
+        keyObj.put("id", key.getKeyId());
+        keyObj.put("image", key.getKeyId() + ".png"); // Předpokládáme, že obrázek je [id].png
 
-        // Key fragments
+        JSONArray requiredFragments = new JSONArray();
+        for (String fragmentId : key.getRequiredFragmentIds()) {
+            requiredFragments.put(fragmentId);
+        }
+        keyObj.put("requiredFragments", requiredFragments);
+        keyObj.put("hasAllFragments", key.hasAllFragments());
+        keyObj.put("visible", key.isVisible());
+
+        state.put("key", keyObj);
+
         JSONArray keyFragmentsArray = new JSONArray();
         for (Item item : worldItem) {
-            if (item instanceof KeyFragment) {
+            if (item instanceof KeyFragment && !item.isCollected()) {
                 KeyFragment fragment = (KeyFragment) item;
-                if (!fragment.isCollected()) {
-                    JSONObject fragmentObj = new JSONObject();
-                    fragmentObj.put("x", fragment.getX() / tileMap.getTileWidth());
-                    fragmentObj.put("y", fragment.getY() / tileMap.getTileHeight());
-                    fragmentObj.put("id", fragment.getFragmentId());
-                    fragmentObj.put("image", fragment.getFragmentId() + ".png"); // Simplification
-                    keyFragmentsArray.put(fragmentObj);
-                }
+                JSONObject fragmentObj = new JSONObject();
+                fragmentObj.put("x", (int)(fragment.getX() / tileMap.getTileWidth()));
+                fragmentObj.put("y", (int)(fragment.getY() / tileMap.getTileHeight()));
+                fragmentObj.put("id", fragment.getFragmentId());
+                fragmentObj.put("image", fragment.getFragmentId() + ".png");
+                keyFragmentsArray.put(fragmentObj);
             }
         }
         state.put("keyFragments", keyFragmentsArray);
 
-        // NPCs
         JSONArray npcArray = new JSONArray();
         for (NPC npc : worldNPC) {
             if (npc.isAlive()) {
                 JSONObject npcObj = new JSONObject();
-                npcObj.put("x", npc.getX() / tileMap.getTileWidth());
-                npcObj.put("y", npc.getY() / tileMap.getTileHeight());
+                npcObj.put("x", (int)(npc.getX() / tileMap.getTileWidth()));
+                npcObj.put("y", (int)(npc.getY() / tileMap.getTileHeight()));
                 npcObj.put("id", "NPC_" + npcArray.length());
-                npcObj.put("image", "zombie.png"); // Simplification
+                npcObj.put("image", "zombie.png");
+
+                npcObj.put("isMovingRight", npc.isMovingRight());
+
                 npcArray.put(npcObj);
             }
         }
         state.put("NPC", npcArray);
 
-        // World objects (gate etc.)
+        // Světové objekty - strukturováno jako v původním JSON
         JSONArray objectsArray = new JSONArray();
         for (WorldObject obj : worldObjects) {
             JSONObject objJson = new JSONObject();
-            objJson.put("x", obj.getX() / tileMap.getTileWidth());
-            objJson.put("y", obj.getY() / tileMap.getTileHeight());
-            objJson.put("id", obj.getId());
+            objJson.put("x", (int)(obj.getX() / tileMap.getTileWidth()));
+            objJson.put("y", (int)(obj.getY() / tileMap.getTileHeight()));
+            objJson.put("id", obj.getId().replace("spike_", "").replace("gate_", ""));
+            objJson.put("scale", 1);
 
             if (obj instanceof Gate) {
                 objJson.put("class", "Gate");
@@ -624,17 +662,78 @@ public class GameModel {
             } else if (obj instanceof Spike) {
                 objJson.put("class", "Spike");
                 objJson.put("image", "spike.png");
+                objJson.put("active", ((Spike)obj).isActive());
             }
 
-            objJson.put("scale", 1);
             objectsArray.put(objJson);
         }
         state.put("worldObjects", objectsArray);
 
-        // Tiles array
         state.put("tiles", new JSONArray(tileMap.getMapData()));
 
         return state;
+    }
+    public String getJsonLevelName() {
+        return this.jsonLevelName;
+    }
+
+    private void updateAdditionalStates(JSONObject savedState) {
+        if (savedState.has("player") && player != null) {
+            JSONObject playerState = savedState.getJSONObject("player");
+
+            if (playerState.has("lives")) {
+                player.setLives(playerState.getInt("lives"));
+            }
+
+            if (playerState.has("hasCompleteKey")) {
+                player.setHaveCompleteKey(playerState.getBoolean("hasCompleteKey"));
+            }
+
+            if (playerState.has("facingRight")) {
+                player.setFacingRight(playerState.getBoolean("facingRight"));
+            }
+        }
+
+        // Aktualizujeme stav klíče
+        if (savedState.has("key") && key != null) {
+            JSONObject keyData = savedState.getJSONObject("key");
+
+            if (keyData.has("hasAllFragments")) {
+                key.setHasAllFragments(keyData.getBoolean("hasAllFragments"));
+            }
+
+            if (keyData.has("visible")) {
+                key.setVisible(keyData.getBoolean("visible"));
+            }
+        }
+
+        // Aktualizujeme stav brány
+        for (WorldObject obj : worldObjects) {
+            if (obj instanceof Gate) {
+                Gate gate = (Gate) obj;
+                String gateId = obj.getId();
+
+                // Najdeme odpovídající bránu v savedState
+                if (savedState.has("worldObjects")) {
+                    JSONArray objects = savedState.getJSONArray("worldObjects");
+                    for (int i = 0; i < objects.length(); i++) {
+                        JSONObject objData = objects.getJSONObject(i);
+                        if (objData.has("class") && objData.getString("class").equals("Gate")
+                                && objData.has("id") && ("gate_" + objData.getString("id")).equals(gateId)) {
+                            if (objData.has("closed")) {
+                                boolean closed = objData.getBoolean("closed");
+                                if (!closed) {
+                                    gate.openGate();
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+
     }
 
 }
