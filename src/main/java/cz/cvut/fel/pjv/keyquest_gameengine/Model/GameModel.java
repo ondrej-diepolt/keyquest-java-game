@@ -29,6 +29,23 @@ public class GameModel {
     private List<WorldObject> worldObjects;
     private List<NPC> worldNPC = new ArrayList<>();
 
+    public GameModel(String levelFileName) {
+        this.jsonLevelName = levelFileName;
+        this.jsonTilesName = "tiles.json";
+
+        this.worldItem = new ArrayList<>();
+        this.worldObjects = new ArrayList<>();
+        this.worldNPC = new ArrayList<>();
+
+        loadJsonLevel(this.jsonLevelName);
+        parseJsonLevel(jsonLevelName);
+
+        // Create a tile map
+        this.tileMap = new TileMap(gameMap, 32, 32);
+        Map<Integer, Tile> tileDefinitions = loadTileDefinition(this.jsonTilesName);
+        this.tileMap.populateTileMap(tileDefinitions);
+    }
+
     public GameModel() {
         this.jsonLevelName = "test.json";
         this.jsonTilesName = "tiles.json";
@@ -136,7 +153,12 @@ public class GameModel {
                     String imageFileName = fragmentData.getString("image");
                     Image fragmentImage;
                     try {
-                        fragmentImage = new Image(imageFileName);
+                        URL imageUrl = getClass().getResource("/keyFragments/" + imageFileName);
+                        if (imageUrl != null) {
+                            fragmentImage = new Image(imageUrl.toExternalForm());
+                        } else {
+                            fragmentImage = new Image(imageFileName);
+                        }
                     } catch (Exception e) {
                         System.err.println("Failed to load image: " + imageFileName);
                         fragmentImage = null;
@@ -148,6 +170,10 @@ public class GameModel {
                     KeyFragment keyFragment = new KeyFragment(pixelX, pixelY, "fragment_" + i, fragmentId,
                             fragmentImage, 1.0, true
                     );
+
+                    if (fragmentData.has("collected")) {
+                        keyFragment.setCollected(fragmentData.getBoolean("collected"));
+                    }
 
                     worldItem.add(keyFragment);
                 }
@@ -317,7 +343,12 @@ public class GameModel {
             // Load the key image
             Image keyImage;
             try {
-                keyImage = new Image(keyImageName);
+                URL imageUrl = getClass().getResource("/keys/" + keyImageName);
+                if (imageUrl != null) {
+                    keyImage = new Image(imageUrl.toExternalForm());
+                } else {
+                    keyImage = new Image(keyImageName);
+                }
             } catch (Exception e) {
                 System.err.println("Error loading key image: " + e.getMessage());
                 keyImage = null;
@@ -360,8 +391,8 @@ public class GameModel {
         if (key != null && key.hasAllFragments() && !key.isVisible()) {
             key.setVisible(true);
 
-            for (Item item : worldItem) {
-                if (item instanceof KeyFragment && item.isCollected()) {
+            for (Item item : player.getInventory()) {
+                if (item instanceof KeyFragment) {
                     item.setVisible(false);
                 }
             }
@@ -603,7 +634,11 @@ public class GameModel {
         // Stav klíče - strukturován jako v původním JSON
         JSONObject keyObj = new JSONObject();
         keyObj.put("id", key.getKeyId());
-        keyObj.put("image", key.getKeyId() + ".png"); // Předpokládáme, že obrázek je [id].png
+        keyObj.put("image", "key_1.png");
+
+        keyObj.put("pixelX", key.getX());
+        keyObj.put("pixelY", key.getY());
+        keyObj.put("collected", key.isCollected());
 
         JSONArray requiredFragments = new JSONArray();
         for (String fragmentId : key.getRequiredFragmentIds()) {
@@ -612,18 +647,19 @@ public class GameModel {
         keyObj.put("requiredFragments", requiredFragments);
         keyObj.put("hasAllFragments", key.hasAllFragments());
         keyObj.put("visible", key.isVisible());
+        keyObj.put("crafted", key.hasAllFragments() && key.isVisible());
 
         state.put("key", keyObj);
 
         JSONArray keyFragmentsArray = new JSONArray();
         for (Item item : worldItem) {
-            if (item instanceof KeyFragment && !item.isCollected()) {
+            if (item instanceof KeyFragment) {
                 KeyFragment fragment = (KeyFragment) item;
                 JSONObject fragmentObj = new JSONObject();
                 fragmentObj.put("x", (int)(fragment.getX() / tileMap.getTileWidth()));
                 fragmentObj.put("y", (int)(fragment.getY() / tileMap.getTileHeight()));
                 fragmentObj.put("id", fragment.getFragmentId());
-                fragmentObj.put("image", fragment.getFragmentId() + ".png");
+                fragmentObj.put("image", "key_fragment_" + fragment.getFragmentId().replace("fragment", "") + ".png");
                 keyFragmentsArray.put(fragmentObj);
             }
         }
@@ -692,6 +728,39 @@ public class GameModel {
             if (playerState.has("facingRight")) {
                 player.setFacingRight(playerState.getBoolean("facingRight"));
             }
+
+            // V metodě updateAdditionalStates()
+            if (playerState.has("inventory")) {
+                JSONArray inventoryArray = playerState.getJSONArray("inventory");
+
+                for (int i = 0; i < inventoryArray.length(); i++) {
+                    String itemId = inventoryArray.getString(i);
+
+                    // Pro každý předmět v inventáři hráče
+                    for (Item item : worldItem) {
+                        if (item.getId().equals(itemId)) {
+                            player.pickupItem(item);
+                            item.setCollected(true);
+                            break;
+                        }
+                    }
+                }
+
+                // Zajisti, aby všechny fragmenty hráče byly správně označeny jako sebrané
+                for (Item inventoryItem : player.getInventory()) {
+                    if (inventoryItem instanceof KeyFragment) {
+                        KeyFragment playerFragment = (KeyFragment) inventoryItem;
+                        for (Item worldItem : this.worldItem) {
+                            if (worldItem instanceof KeyFragment) {
+                                KeyFragment worldFragment = (KeyFragment) worldItem;
+                                if (worldFragment.getFragmentId().equals(playerFragment.getFragmentId())) {
+                                    worldFragment.setCollected(true);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         // Aktualizujeme stav klíče
@@ -704,6 +773,30 @@ public class GameModel {
 
             if (keyData.has("visible")) {
                 key.setVisible(keyData.getBoolean("visible"));
+            }
+
+            boolean crafted = keyData.optBoolean("crafted", false);
+            if (crafted) {
+                for (Item item : player.getInventory()) {
+                    if (item instanceof KeyFragment) {
+                        item.setVisible(false);
+                    }
+                }
+
+                if (keyData.has("pixelX") && keyData.has("pixelY")) {
+                    double pixelX = keyData.getDouble("pixelX");
+                    double pixelY = keyData.getDouble("pixelY");
+                    key.setPosition(pixelX, pixelY);
+                }
+
+                boolean keyCollected = keyData.optBoolean("collected", false);
+                key.setCollected(keyCollected);
+
+                if (!worldItem.contains(key) && !keyCollected) {
+                    worldItem.add(key);
+                } else if (keyCollected) {
+                    player.pickupItem(key);
+                }
             }
         }
 
@@ -732,6 +825,10 @@ public class GameModel {
                 }
             }
         }
+
+
+
+
 
 
     }

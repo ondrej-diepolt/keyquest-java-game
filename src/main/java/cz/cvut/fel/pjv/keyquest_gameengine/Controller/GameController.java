@@ -62,20 +62,17 @@ public class GameController {
 
             @Override
             public void onLevel1Clicked() {
-                // Level 1 does what Play Game originally did
-                initGame();
+                initGame("level1.json");
             }
 
             @Override
             public void onLevel2Clicked() {
-                // Level 2 functionality will be implemented later
-                System.out.println("Level 2 clicked - not implemented yet");
+                initGame("level2.json");
             }
 
             @Override
             public void onLevel3Clicked() {
-                // Level 3 functionality will be implemented later
-                System.out.println("Level 3 clicked - not implemented yet");
+                initGame("level2.json");
             }
         };
 
@@ -89,14 +86,24 @@ public class GameController {
         this.mainMenuView.showMenu();
     }
 
-    public void initGame() {
-        JSONObject savedState = determineLevelToLoad();
-
-        if (savedState != null) {
-            this.model = new GameModel(savedState);
+    public void initGame(String levelFileName) {
+        if (SaveManager.hasCurrentLevelState(levelFileName)) {
+            JSONObject savedState = SaveManager.loadCurrentLevelState(levelFileName);
+            if (savedState != null) {
+                this.model = new GameModel(savedState);
+            } else {
+                this.model = new GameModel(levelFileName);
+            }
         } else {
-            this.model = new GameModel();
+            this.model = new GameModel(levelFileName);
         }
+
+//
+//        if (savedState != null) {
+//            this.model = new GameModel(savedState);
+//        } else {
+//            this.model = new GameModel();
+//        }
         // Set a fixed viewport size
         int viewportWidth = 800;
         int viewportHeight = 600;
@@ -147,6 +154,10 @@ public class GameController {
                 }
             }
         });
+    }
+
+    public void initGame() {
+        initGame("level1.json");
     }
 
     private JSONObject determineLevelToLoad() {
@@ -268,24 +279,29 @@ public class GameController {
     }
 
     private void restartGame() {
-        // Reset game status
         gameStopped = false;
 
-        // Create a new game model
-        this.model = new GameModel();
+        this.model = new GameModel(model.getJsonLevelName());
 
-        // Reinitialize the game using the existing initGame method
-        initGame();
 
-        // Reset game timer
+        player = model.getPlayer();
+        double screenWidth = view.getScene().getWidth();
+        double screenHeight = view.getScene().getHeight();
+        hudView = new HUDView(view.getGraphicsContext(), screenWidth, screenHeight);
+
+        List<KeyFragment> fragments = model.getKeyFragments();
+        Key key = model.getKey();
+
+        hudView.initializeInventory(fragments, key);
+
         gameStartTime = System.currentTimeMillis();
         elapsedSeconds = 0;
 
-        // Reset the camera
         cameraX = 0;
         cameraY = 0;
-    }
 
+        resumeGameLoop();
+    }
     /**
      * Renders the tile map
      */

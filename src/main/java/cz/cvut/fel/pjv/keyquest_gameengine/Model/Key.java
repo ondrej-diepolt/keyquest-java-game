@@ -8,6 +8,7 @@ public class Key extends Item {
     private String keyId;
     private List<String> requiredFragmentIds;
     private boolean hasAllFragments;
+    private boolean crafted = false;
 
     /**
      * Creates a new Key with the specified position, ID, and image
@@ -75,5 +76,13 @@ public class Key extends Item {
 
     public boolean hasAllFragments() {
         return hasAllFragments;
+    }
+
+    public boolean isCrafted() {
+        return crafted;
+    }
+
+    public void setCrafted(boolean crafted) {
+        this.crafted = crafted;
     }
 }

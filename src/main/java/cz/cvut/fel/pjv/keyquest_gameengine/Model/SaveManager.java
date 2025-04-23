@@ -134,19 +134,18 @@ public class SaveManager {
 
     public static JSONObject loadCurrentLevelState(String levelFileName) {
         try {
-
             String levelName = levelFileName.replace(".json", "");
-            String savePath = SAVE_DIRECTORY + File.separator +
-                    CURRENT_LEVEL_PREFIX + levelName + CURRENT_LEVEL_SUFFIX;
-
+            String savePath = SAVE_DIRECTORY + File.separator + CURRENT_LEVEL_PREFIX + levelName + CURRENT_LEVEL_SUFFIX;
             File saveFile = new File(savePath);
+
             if (!saveFile.exists()) {
+                System.out.println("Save file not found: " + savePath);
                 return null;
             }
 
             String content = new String(Files.readAllBytes(Paths.get(savePath)));
+            System.out.println("Loaded save content length: " + content.length());
             return new JSONObject(content);
-
         } catch (Exception e) {
             System.err.println("Error loading level state: " + e.getMessage());
             e.printStackTrace();
@@ -185,4 +184,6 @@ public class SaveManager {
         File saveFile = new File(savePath);
         return saveFile.exists();
     }
+
+
 }

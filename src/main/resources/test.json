@@ -4,13 +4,13 @@
   "tileSize": 32,
   "key": {
     "id": "level1_key",
-    "image": "key_mix.png",
+    "image": "key_1.png",
     "requiredFragments": ["fragment1", "fragment2", "fragment3"]
   },
   "keyFragments": [
-    {"x": 2, "y": 23, "id": "fragment1", "image": "key_yellow.png"},
-    {"x": 3, "y": 23, "id": "fragment2", "image": "key_blue.png"},
-    {"x": 1, "y": 23, "id": "fragment3", "image": "key_red.png"}
+    {"x": 2, "y": 23, "id": "fragment1", "image": "key_fragment_1.png"},
+    {"x": 3, "y": 23, "id": "fragment2", "image": "key_fragment_2.png"},
+    {"x": 1, "y": 23, "id": "fragment3", "image": "key_fragment_3.png"}
   ],
   "NPC": [
     {"x": 12, "y": 23, "id": "Zombie1", "image": "zombie.png"},
