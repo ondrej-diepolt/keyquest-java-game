@@ -33,5 +33,9 @@ public class Gate extends WorldObject{
         return closed;
     }
 
+    public boolean isOpen() {
+        return !closed;
+    }
+
 
 }

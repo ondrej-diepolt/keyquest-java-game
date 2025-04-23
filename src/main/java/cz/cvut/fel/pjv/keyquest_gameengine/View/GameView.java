@@ -147,6 +147,32 @@ public class GameView {
         gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
     }
 
+    // Přidejte tuto metodu do třídy GameView.java
+
+    public void renderWinScreen(int completionTime) {
+        double screenWidth = scene.getWidth();
+        double screenHeight = scene.getHeight();
+
+        gc.setFill(new javafx.scene.paint.Color(0, 0.73, 0, 0.7)); // Zelené pozadí
+        gc.fillRect(0, 0, screenWidth, screenHeight);
+
+        gc.setFill(javafx.scene.paint.Color.WHITE);
+        gc.setFont(new javafx.scene.text.Font("Arial", 36));
+        gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
+        gc.fillText("Level Complete!", screenWidth / 2, screenHeight / 2 - 50);
+
+        int minutes = completionTime / 60;
+        int seconds = completionTime % 60;
+        String timeText = String.format("Time: %02d:%02d", minutes, seconds);
+
+        gc.setFont(new javafx.scene.text.Font("Arial", 24));
+        gc.fillText(timeText, screenWidth / 2, screenHeight / 2);
+
+        gc.setFont(new javafx.scene.text.Font("Arial", 20));
+        gc.fillText("Press Space to Return to Main Menu", screenWidth / 2, screenHeight / 2 + 50);
+
+        gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
+    }
     public GraphicsContext getGraphicsContext() {
         return gc;
     }

@@ -41,6 +41,8 @@ public class GameController {
     private GameProgress gameProgress;
     private int currentLevelIndex;
 
+    private boolean levelCompleted = false;
+
 
     public GameController(Stage stage) {
         this.stage = stage;
@@ -87,6 +89,8 @@ public class GameController {
     }
 
     public void initGame(String levelFileName) {
+        levelCompleted = false;
+
         if (SaveManager.hasCurrentLevelState(levelFileName)) {
             JSONObject savedState = SaveManager.loadCurrentLevelState(levelFileName);
             if (savedState != null) {
@@ -123,6 +127,12 @@ public class GameController {
         Key key = model.getKey();
 
         hudView.initializeInventory(fragments, key);
+
+        gameStartTime = System.currentTimeMillis();
+        elapsedSeconds = 0;
+
+        cameraX = 0;
+        cameraY = 0;
 
         setupInput();
         startGameLoop();
@@ -199,8 +209,12 @@ public class GameController {
                 }
             }
 
-            if (code == KeyCode.SPACE && !player.isAlive()) {
-                restartGame();
+            if (code == KeyCode.SPACE && gameStopped) {
+                if (levelCompleted) {
+                    mainMenuView.showMenu();
+                } else {
+                    restartGame();
+                }
             }
 
             pressedKeys.add(e.getCode());
@@ -280,6 +294,7 @@ public class GameController {
 
     private void restartGame() {
         gameStopped = false;
+        levelCompleted = false;
 
         this.model = new GameModel(model.getJsonLevelName());
 
@@ -561,6 +576,7 @@ public class GameController {
         player.update(deltaTime);
         updatePlayerAnimationState(player);
         checkDeadlyTileCollision();
+        checkLevelCompletion();
 
         boolean onGround = handleCreatureGroundCollision(player);
 
@@ -992,7 +1008,9 @@ public class GameController {
         hudView.drawTimer(elapsedSeconds);
 
         if (gameStopped) {
-            if (player.isAlive()) {
+            if(levelCompleted) {
+                view.renderWinScreen(elapsedSeconds);
+            }else if (player.isAlive()) {
                 view.renderPauseMenu();
             } else {
                 view.renderDeathScreen();
@@ -1006,7 +1024,9 @@ public class GameController {
         if (gameLoop != null) {
             gameLoop.stop();
             gameStopped = true;
-            if (player.isAlive()) {
+            if (levelCompleted) {
+                view.renderWinScreen(elapsedSeconds);
+            } else if (player.isAlive()) {
                 view.renderPauseMenu();
             } else {
                 view.renderDeathScreen();
@@ -1040,6 +1060,41 @@ public class GameController {
     private void loadGameProgress() {
         this.gameProgress = SaveManager.loadGameProgress();
         this.currentLevelIndex = this.gameProgress.getLastPlayedLevel();
+    }
+
+    private void checkLevelCompletion() {
+        if (!levelCompleted && model.getGate() != null && !model.getGate().getClosed()) {
+            Gate gate = model.getGate();
+
+            // Kontrola, zda je hráč uvnitř otevřené brány
+            double playerCenterX = player.getX() + player.getWidth() / 2;
+            double playerCenterY = player.getY() + player.getHeight() / 2;
+
+            double gateCenterX = gate.getX() + gate.getWidth() / 2;
+            double gateWidth = gate.getWidth() / 2;
+
+            // Pokud hráč je uvnitř brány horizontálně a je na úrovni brány vertikálně
+            if (Math.abs(playerCenterX - gateCenterX) < gateWidth &&
+                    player.getY() + player.getHeight() >= gate.getY() &&
+                    player.getY() <= gate.getY() + gate.getHeight()) {
+
+                completedLevel();
+            }
+        }
+    }
+
+    private void completedLevel() {
+        levelCompleted = true;
+        stopGameLoop();
+        view.renderWinScreen(elapsedSeconds);
+
+        if (gameProgress != null) {
+            gameProgress.setLevelCompleted(currentLevelIndex, true);
+            if (currentLevelIndex + 1 < gameProgress.getLevelUnlocked().length) {
+                gameProgress.setLevelUnlocked(currentLevelIndex + 1, true);
+            }
+            SaveManager.saveGameProgress(gameProgress);
+        }
     }
 
 }
