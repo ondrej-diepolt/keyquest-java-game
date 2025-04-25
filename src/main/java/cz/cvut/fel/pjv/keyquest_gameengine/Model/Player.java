@@ -700,4 +700,5 @@ public class Player extends Creature {
     public void setLives(int currLives){
         this.lives = currLives;
     }
+
 }

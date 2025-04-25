@@ -1025,6 +1025,7 @@ public class GameController {
         if (gameLoop != null) {
             gameLoop.stop();
             gameStopped = true;
+            pressedKeys.clear();
             if (levelCompleted) {
                 view.renderWinScreen(elapsedSeconds);
             } else if (player.isAlive()) {
@@ -1044,6 +1045,7 @@ public class GameController {
                 gameStopped = false;
                 gameLoop.start();
             });
+
         }
     }
 
