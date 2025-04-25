@@ -35,7 +35,6 @@ public class MainMenu {
 
 
     public void showMenu() {
-        // Create main menu scene if not already created
         if (mainMenuScene == null) {
             createMainMenuScene();
         }
@@ -55,6 +54,9 @@ public class MainMenu {
         exitButton.setPrefWidth(200);
         exitButton.setPrefHeight(50);
         exitButton.setFont(FontManager.getFont(20));
+
+        applyButtonStyle(playButton);
+        applyButtonStyle(exitButton);
 
         playButton.setOnAction(e -> {
             showLevelSelect();
@@ -104,6 +106,11 @@ public class MainMenu {
         backButton.setPrefWidth(200);
         backButton.setPrefHeight(50);
         backButton.setFont(FontManager.getFont(20));
+
+        applyButtonStyle(level1Button);
+        applyButtonStyle(level2Button);
+        applyButtonStyle(level3Button);
+        applyButtonStyle(backButton);
 
         // Set button actions
         level1Button.setOnAction(e -> {
@@ -185,22 +192,70 @@ public class MainMenu {
     }
 
     private void updateButtonStyle(Button button, boolean available, boolean completed) {
-        String baseStyle;
-        String noFocusBorder = "-fx-focus-color: transparent; -fx-faint-focus-color: transparent;";
+        String baseStyle = getButtonBaseStyle();
+        String bgColor;
+        String textColor;
 
         if (!available) {
-            baseStyle = "-fx-background-color: #AAAAAA; -fx-text-fill: #555555;" + noFocusBorder;
+            bgColor = "#AAAAAA";
+            textColor = "#555555";
             button.setOpacity(0.7);
         } else if (completed) {
-            baseStyle = "-fx-background-color: #4CAF50; -fx-text-fill: white;" + noFocusBorder;
+            bgColor = "#4CAF50";
+            textColor = "white";
             button.setOpacity(1.0);
         } else {
-            baseStyle = "-fx-background-color: #555555; -fx-text-fill: white;" + noFocusBorder;
+            bgColor = "#555555";
+            textColor = "white";
             button.setOpacity(1.0);
         }
 
-        button.setStyle(baseStyle);
+        button.setStyle(baseStyle + "-fx-background-color: " + bgColor + "; -fx-text-fill: " + textColor + ";");
 
+        if (available) {
+            setupHoverEffect(button, bgColor, textColor);
+        }
+    }
+
+    private void applyButtonStyle(Button button) {
+        String baseStyle = getButtonBaseStyle();
+        String bgColor = "#555555";
+        String textColor = "white";
+
+        button.setStyle(baseStyle + "-fx-background-color: " + bgColor + "; -fx-text-fill: " + textColor + ";");
+
+        setupHoverEffect(button, bgColor, textColor);
+    }
+
+    private void setupHoverEffect(Button button, String bgColor, String textColor) {
+        button.setOnMouseEntered(null);
+        button.setOnMouseExited(null);
+
+        button.setOnMouseEntered(e -> {
+            String baseStyle = getButtonBaseStyle();
+            button.setStyle(baseStyle +
+                    "-fx-background-color: " + bgColor + "; " +
+                    "-fx-text-fill: " + textColor + "; " +
+                    "-fx-border-color: black;");
+        });
+
+        button.setOnMouseExited(e -> {
+            String baseStyle = getButtonBaseStyle();
+            button.setStyle(baseStyle +
+                    "-fx-background-color: " + bgColor + "; " +
+                    "-fx-text-fill: " + textColor + "; " +
+                    "-fx-border-color: transparent;");
+        });
+    }
+    private String getButtonBaseStyle() {
+        return "-fx-focus-color: transparent; " +
+                "-fx-faint-focus-color: transparent; " +
+                "-fx-border-color: transparent; " +
+                "-fx-border-width: 1px; " +
+                "-fx-border-radius: 3px; " +
+                "-fx-background-radius: 3px; " +
+                "-fx-cursor: hand; " +
+                "-fx-padding: 5px 15px; ";
     }
 
 
