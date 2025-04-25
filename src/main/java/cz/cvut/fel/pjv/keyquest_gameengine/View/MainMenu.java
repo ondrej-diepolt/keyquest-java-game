@@ -5,13 +5,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundImage;
-import javafx.scene.layout.BackgroundPosition;
-import javafx.scene.layout.BackgroundRepeat;
-import javafx.scene.layout.BackgroundSize;
 
 public class MainMenu {
     private final Stage stage;
@@ -145,7 +140,6 @@ public class MainMenu {
     }
 
     private void showLevelSelect() {
-        // Create level select scene if not already created
         if (levelSelectScene == null) {
             createLevelSelectScene();
         }
@@ -167,6 +161,47 @@ public class MainMenu {
         ));
     }
 
+    public void updateLevelAvailability(boolean level1Available, boolean level2Available, boolean level3Available,
+                                        boolean level1Completed, boolean level2Completed, boolean level3Completed) {
+
+        if (levelSelectScene == null) {
+            createLevelSelectScene();
+        }
+
+        VBox levelSelectLayout = (VBox) levelSelectScene.getRoot();
+        if (levelSelectLayout.getChildren().size() >= 4) {
+            Button level1Button = (Button) levelSelectLayout.getChildren().get(0);
+            Button level2Button = (Button) levelSelectLayout.getChildren().get(1);
+            Button level3Button = (Button) levelSelectLayout.getChildren().get(2);
+
+            level1Button.setDisable(!level1Available);
+            level2Button.setDisable(!level2Available);
+            level3Button.setDisable(!level3Available);
+
+            updateButtonStyle(level1Button, level1Available, level1Completed);
+            updateButtonStyle(level2Button, level2Available, level2Completed);
+            updateButtonStyle(level3Button, level3Available, level3Completed);
+        }
+    }
+
+    private void updateButtonStyle(Button button, boolean available, boolean completed) {
+        String baseStyle;
+        String noFocusBorder = "-fx-focus-color: transparent; -fx-faint-focus-color: transparent;";
+
+        if (!available) {
+            baseStyle = "-fx-background-color: #AAAAAA; -fx-text-fill: #555555;" + noFocusBorder;
+            button.setOpacity(0.7);
+        } else if (completed) {
+            baseStyle = "-fx-background-color: #4CAF50; -fx-text-fill: white;" + noFocusBorder;
+            button.setOpacity(1.0);
+        } else {
+            baseStyle = "-fx-background-color: #555555; -fx-text-fill: white;" + noFocusBorder;
+            button.setOpacity(1.0);
+        }
+
+        button.setStyle(baseStyle);
+
+    }
 
 
 }

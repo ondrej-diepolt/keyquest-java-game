@@ -82,6 +82,8 @@ public class GameController {
 
         this.mainMenuView.setMenuCallback(menuCallback);
 
+        updateMenuLevelAvailability();
+
     }
 
     public void start() {
@@ -1083,14 +1085,12 @@ public class GameController {
         if (!levelCompleted && model.getGate() != null && !model.getGate().getClosed()) {
             Gate gate = model.getGate();
 
-            // Kontrola, zda je hráč uvnitř otevřené brány
             double playerCenterX = player.getX() + player.getWidth() / 2;
             double playerCenterY = player.getY() + player.getHeight() / 2;
 
             double gateCenterX = gate.getX() + gate.getWidth() / 2;
             double gateWidth = gate.getWidth() / 2;
 
-            // Pokud hráč je uvnitř brány horizontálně a je na úrovni brány vertikálně
             if (Math.abs(playerCenterX - gateCenterX) < gateWidth &&
                     player.getY() + player.getHeight() >= gate.getY() &&
                     player.getY() <= gate.getY() + gate.getHeight()) {
@@ -1111,6 +1111,25 @@ public class GameController {
                 gameProgress.setLevelUnlocked(currentLevelIndex + 1, true);
             }
             SaveManager.saveGameProgress(gameProgress);
+        }
+
+        updateMenuLevelAvailability();
+    }
+
+    private void updateMenuLevelAvailability() {
+        if (gameProgress != null && mainMenuView != null) {
+            boolean level1Available = gameProgress.isLevelUnlocked(0);
+            boolean level2Available = gameProgress.isLevelUnlocked(1);
+            boolean level3Available = gameProgress.isLevelUnlocked(2);
+
+            boolean level1Completed = gameProgress.isLevelCompleted(0);
+            boolean level2Completed = gameProgress.isLevelCompleted(1);
+            boolean level3Completed = gameProgress.isLevelCompleted(2);
+
+            mainMenuView.updateLevelAvailability(
+                    level1Available, level2Available, level3Available,
+                    level1Completed, level2Completed, level3Completed
+            );
         }
     }
 
