@@ -132,6 +132,18 @@ public class SaveManager {
         }
     }
 
+    public static boolean deleteCurrentLevelState(String levelFileName) {
+        String levelName = levelFileName.replace(".json", "");
+        String savePath = SAVE_DIRECTORY + File.separator +
+                CURRENT_LEVEL_PREFIX + levelName + CURRENT_LEVEL_SUFFIX;
+
+        File saveFile = new File(savePath);
+        if (saveFile.exists()) {
+            return saveFile.delete();
+        }
+        return false;
+    }
+
     public static JSONObject loadCurrentLevelState(String levelFileName) {
         try {
             String levelName = levelFileName.replace(".json", "");

@@ -95,6 +95,7 @@ public class GameController {
             JSONObject savedState = SaveManager.loadCurrentLevelState(levelFileName);
             if (savedState != null) {
                 this.model = new GameModel(savedState);
+                SaveManager.deleteCurrentLevelState(levelFileName);
             } else {
                 this.model = new GameModel(levelFileName);
             }
