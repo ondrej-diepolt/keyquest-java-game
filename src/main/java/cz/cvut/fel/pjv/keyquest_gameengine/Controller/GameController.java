@@ -95,12 +95,25 @@ public class GameController {
             JSONObject savedState = SaveManager.loadCurrentLevelState(levelFileName);
             if (savedState != null) {
                 this.model = new GameModel(savedState);
+
+                if (savedState.has("elapsedSeconds")) {
+                    this.elapsedSeconds = savedState.getInt("elapsedSeconds");
+                    this.gameStartTime = System.currentTimeMillis() - (elapsedSeconds * 1000);
+                } else {
+                    gameStartTime = System.currentTimeMillis();
+                    elapsedSeconds = 0;
+                }
+
                 SaveManager.deleteCurrentLevelState(levelFileName);
             } else {
                 this.model = new GameModel(levelFileName);
+                gameStartTime = System.currentTimeMillis();
+                elapsedSeconds = 0;
             }
         } else {
             this.model = new GameModel(levelFileName);
+            gameStartTime = System.currentTimeMillis();
+            elapsedSeconds = 0;
         }
 
 //
@@ -129,8 +142,8 @@ public class GameController {
 
         hudView.initializeInventory(fragments, key);
 
-        gameStartTime = System.currentTimeMillis();
-        elapsedSeconds = 0;
+//        gameStartTime = System.currentTimeMillis();
+//        elapsedSeconds = 0;
 
         cameraX = 0;
         cameraY = 0;
@@ -150,7 +163,7 @@ public class GameController {
                     gameProgress.setLastPlayedLevel(currentLevelIndex);
                     SaveManager.saveGameProgress(gameProgress);
                 }
-                JSONObject currentState = model.exportCurrentState();
+                JSONObject currentState = model.exportCurrentState(elapsedSeconds);
 
                 boolean saved = SaveManager.saveCurrentLevelState(model.getJsonLevelName(), currentState);
 
@@ -263,8 +276,9 @@ public class GameController {
     }
 
     private void startGameLoop() {
-        gameStartTime = System.currentTimeMillis();
-
+        if (gameStartTime == 0) {
+            gameStartTime = System.currentTimeMillis();
+        }
         gameLoop = new AnimationTimer() {
             @Override
             public void handle(long now) {

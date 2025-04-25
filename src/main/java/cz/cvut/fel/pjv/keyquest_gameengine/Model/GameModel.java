@@ -600,7 +600,7 @@ public class GameModel {
         return this.gate;
     }
 
-    public JSONObject exportCurrentState() {
+    public JSONObject exportCurrentState(int elapsedSeconds) {
         JSONObject state = new JSONObject();
 
         state.put("levelFileName", this.jsonLevelName);
@@ -608,6 +608,7 @@ public class GameModel {
         state.put("width", tileMap.getWidth());
         state.put("height", tileMap.getHeight());
         state.put("tileSize", tileMap.getTileHeight());
+        state.put("elapsedSeconds", elapsedSeconds);
 
         JSONObject playerStart = new JSONObject();
         playerStart.put("x", (int)(player.getX() / tileMap.getTileWidth()));
