@@ -70,8 +70,6 @@ public class GameView {
         void onSaveGameClicked();
     }
 
-    // In GameView.java, replace the entire renderPauseMenu method with:
-
     public void renderPauseMenu() {
         StackPane root = (StackPane) scene.getRoot();
 
@@ -79,7 +77,6 @@ public class GameView {
             root.getChildren().remove(1);
         }
 
-        // Draw the semi-transparent background
         double screenWidth = scene.getWidth();
         double screenHeight = scene.getHeight();
 
@@ -87,19 +84,25 @@ public class GameView {
         gc.fillRect(0, 0, screenWidth, screenHeight);
 
         gc.setFill(javafx.scene.paint.Color.WHITE);
-        gc.setFont(new javafx.scene.text.Font("Arial", 36));
+        gc.setFont(FontManager.getBoldFont(36));
         gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
-        gc.fillText("Game Paused", screenWidth / 2, screenHeight / 2 - 60);
+        gc.fillText("Game Paused", screenWidth / 2, screenHeight / 2 - 100);
 
         Button continueButton = new Button("Continue");
         Button saveButton = new Button("Save Game");
 
         continueButton.setPrefWidth(200);
-        continueButton.setPrefHeight(40);
-        saveButton.setPrefWidth(200);
-        saveButton.setPrefHeight(40);
+        continueButton.setPrefHeight(50);
+        continueButton.setFont(FontManager.getFont(20));
 
-        VBox buttonBox = new VBox(10);
+        saveButton.setPrefWidth(200);
+        saveButton.setPrefHeight(50);
+        saveButton.setFont(FontManager.getFont(20));
+
+        applyButtonStyle(continueButton);
+        applyButtonStyle(saveButton);
+
+        VBox buttonBox = new VBox(20); // Stejný spacing jako v MainMenu
         buttonBox.getChildren().addAll(continueButton, saveButton);
         buttonBox.setAlignment(javafx.geometry.Pos.CENTER);
 
@@ -119,6 +122,50 @@ public class GameView {
 
         root.getChildren().add(buttonBox);
     }
+
+    private void applyButtonStyle(Button button) {
+        String baseStyle = getButtonBaseStyle();
+        String bgColor = "#555555";
+        String textColor = "white";
+
+        button.setStyle(baseStyle + "-fx-background-color: " + bgColor + "; -fx-text-fill: " + textColor + ";");
+
+        setupHoverEffect(button, bgColor, textColor);
+    }
+
+    private void setupHoverEffect(Button button, String bgColor, String textColor) {
+        button.setOnMouseEntered(null);
+        button.setOnMouseExited(null);
+
+        button.setOnMouseEntered(e -> {
+            String baseStyle = getButtonBaseStyle();
+            button.setStyle(baseStyle +
+                    "-fx-background-color: " + bgColor + "; " +
+                    "-fx-text-fill: " + textColor + "; " +
+                    "-fx-border-color: black;");
+        });
+
+        button.setOnMouseExited(e -> {
+            String baseStyle = getButtonBaseStyle();
+            button.setStyle(baseStyle +
+                    "-fx-background-color: " + bgColor + "; " +
+                    "-fx-text-fill: " + textColor + "; " +
+                    "-fx-border-color: transparent;");
+        });
+    }
+
+    // Přidaná metoda pro základní styl tlačítek (zkopírováno z MainMenu)
+    private String getButtonBaseStyle() {
+        return "-fx-focus-color: transparent; " +
+                "-fx-faint-focus-color: transparent; " +
+                "-fx-border-color: transparent; " +
+                "-fx-border-width: 1px; " +
+                "-fx-border-radius: 3px; " +
+                "-fx-background-radius: 3px; " +
+                "-fx-cursor: hand; " +
+                "-fx-padding: 5px 15px; ";
+    }
+
     public void renderDeathAnimation() {
 //        1. Close up
 //        2. Death Animation
@@ -137,17 +184,15 @@ public class GameView {
         gc.fillRect(0, 0, screenWidth, screenHeight);
 
         gc.setFill(javafx.scene.paint.Color.WHITE);
-        gc.setFont(new javafx.scene.text.Font("Arial", 36));
+        gc.setFont(FontManager.getBoldFont(36));
         gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
         gc.fillText("You Died!", screenWidth / 2, screenHeight / 2 - 20);
 
-        gc.setFont(new javafx.scene.text.Font("Arial", 20));
+        gc.setFont(FontManager.getFont(20));
         gc.fillText("Press Space to Restart", screenWidth / 2, screenHeight / 2 + 20);
 
         gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
     }
-
-    // Přidejte tuto metodu do třídy GameView.java
 
     public void renderWinScreen(int completionTime) {
         double screenWidth = scene.getWidth();
@@ -157,7 +202,7 @@ public class GameView {
         gc.fillRect(0, 0, screenWidth, screenHeight);
 
         gc.setFill(javafx.scene.paint.Color.WHITE);
-        gc.setFont(new javafx.scene.text.Font("Arial", 36));
+        gc.setFont(FontManager.getBoldFont(36));
         gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
         gc.fillText("Level Complete!", screenWidth / 2, screenHeight / 2 - 50);
 
@@ -165,14 +210,15 @@ public class GameView {
         int seconds = completionTime % 60;
         String timeText = String.format("Time: %02d:%02d", minutes, seconds);
 
-        gc.setFont(new javafx.scene.text.Font("Arial", 24));
+        gc.setFont(FontManager.getFont(24));
         gc.fillText(timeText, screenWidth / 2, screenHeight / 2);
 
-        gc.setFont(new javafx.scene.text.Font("Arial", 20));
+        gc.setFont(FontManager.getFont(20));
         gc.fillText("Press Space to Return to Main Menu", screenWidth / 2, screenHeight / 2 + 50);
 
         gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
     }
+
     public GraphicsContext getGraphicsContext() {
         return gc;
     }
@@ -192,13 +238,14 @@ public class GameView {
             root.getChildren().remove(1);
         }
     }
+
     public void drawHitbox(double x, double y, double width, double height, javafx.scene.paint.Color color) {
         gc.save();
 
         // Set the stroke color and style
         gc.setStroke(color);
         gc.setLineWidth(2);
-        gc.setLineDashes(4, 4); // Optional: makes a dashed line for better visibility
+        gc.setLineDashes(4, 4);
 
         // Draw the rectangle outline
         gc.strokeRect(x, y, width, height);
