@@ -13,6 +13,7 @@ public class MainMenu {
     private final Image backgroundImage;
     private Scene mainMenuScene;
     private Scene levelSelectScene;
+    private Scene helpScene;
 
     private MenuCallback callback;
 
@@ -45,6 +46,7 @@ public class MainMenu {
 
     private void createMainMenuScene() {
         Button playButton = new Button("Play Game");
+        Button helpButton = new Button("Help");
         Button exitButton = new Button("Exit");
 
         playButton.setPrefWidth(200);
@@ -55,11 +57,20 @@ public class MainMenu {
         exitButton.setPrefHeight(50);
         exitButton.setFont(FontManager.getFont(20));
 
+        helpButton.setPrefWidth(200);
+        helpButton.setPrefHeight(50);
+        helpButton.setFont(FontManager.getFont(20));
+
         applyButtonStyle(playButton);
+        applyButtonStyle(helpButton);
         applyButtonStyle(exitButton);
 
         playButton.setOnAction(e -> {
             showLevelSelect();
+        });
+
+        helpButton.setOnAction(e -> {
+            showHelpScreen();
         });
 
         exitButton.setOnAction(e -> {
@@ -70,7 +81,7 @@ public class MainMenu {
 
         VBox menuLayout = new VBox(20);
         menuLayout.setAlignment(Pos.CENTER);
-        menuLayout.getChildren().addAll(playButton, exitButton);
+        menuLayout.getChildren().addAll(playButton, helpButton, exitButton);
 
         // Set background
         setBackground(menuLayout);
@@ -83,6 +94,89 @@ public class MainMenu {
         stage.setResizable(false);
     }
 
+    private void showHelpScreen() {
+        if (helpScene == null) {
+            createHelpScene();
+        }
+
+        stage.setScene(helpScene);
+    }
+
+    private void createHelpScene() {
+        javafx.scene.text.Text titleText = new javafx.scene.text.Text("Game Help");
+        titleText.setFont(FontManager.getBoldFont(32));
+        titleText.setFill(javafx.scene.paint.Color.WHITE);
+
+        javafx.scene.text.Text goalTitle = new javafx.scene.text.Text("Game Goal");
+        goalTitle.setFont(FontManager.getBoldFont(18));
+        goalTitle.setFill(javafx.scene.paint.Color.WHITE);
+
+        javafx.scene.text.Text goalText = new javafx.scene.text.Text(
+                "Find all key fragments in the level, craft them into a complete key,\n" +
+                        "and use it to open the gate to finish the level."
+        );
+        goalText.setFont(FontManager.getFont(14));
+        goalText.setFill(javafx.scene.paint.Color.WHITE);
+
+        javafx.scene.text.Text howToTitle = new javafx.scene.text.Text("How to Play");
+        howToTitle.setFont(FontManager.getBoldFont(18));
+        howToTitle.setFill(javafx.scene.paint.Color.WHITE);
+
+        javafx.scene.text.Text howToText = new javafx.scene.text.Text(
+                "1. Move through the level by running and jumping on platforms\n" +
+                        "2. Collect all key fragments (press Down when standing over them)\n" +
+                        "3. Craft the complete key when you have all fragments (press E)\n" +
+                        "4. Find the gate and open it with your key (press E)\n" +
+                        "5. Avoid or eliminate enemies by jumping on their heads\n" +
+                        "6. Watch out for spikes and other hazards"
+        );
+        howToText.setFont(FontManager.getFont(14));
+        howToText.setFill(javafx.scene.paint.Color.WHITE);
+
+        javafx.scene.text.Text controlsTitle = new javafx.scene.text.Text("Controls");
+        controlsTitle.setFont(FontManager.getBoldFont(18));
+        controlsTitle.setFill(javafx.scene.paint.Color.WHITE);
+
+        javafx.scene.text.Text controlsText = new javafx.scene.text.Text(
+                "Arrow Left/Right - Move left/right\n" +
+                        "Spacebar or Up Arrow - Jump\n" +
+                        "Down Arrow - Pick-up Item\n" +
+                        "E - Craft key/Open gate\n" +
+                        "Esc - Pause game/Save game"
+        );
+        controlsText.setFont(FontManager.getFont(14));
+        controlsText.setFill(javafx.scene.paint.Color.WHITE);
+
+        // Create a back button to return to the main menu
+        Button backButton = new Button("Back to Menu");
+        backButton.setPrefWidth(160);
+        backButton.setPrefHeight(40);
+        backButton.setFont(FontManager.getFont(18));
+        applyButtonStyle(backButton);
+
+        backButton.setOnAction(e -> {
+            showMenu();
+        });
+
+        VBox helpLayout = new VBox(20);
+        helpLayout.setAlignment(Pos.CENTER);
+        helpLayout.getChildren().addAll(
+                titleText,
+                goalTitle,
+                goalText,
+                howToTitle,
+                howToText,
+                controlsTitle,
+                controlsText,
+                backButton
+        );
+
+        helpLayout.setPadding(new javafx.geometry.Insets(30, 50, 30, 50));
+
+        setBackground(helpLayout);
+
+        helpScene = new Scene(helpLayout, 800, 600);
+    }
     private void createLevelSelectScene() {
         // Create level buttons
         Button level1Button = new Button("Level 1");
@@ -257,6 +351,4 @@ public class MainMenu {
                 "-fx-cursor: hand; " +
                 "-fx-padding: 5px 15px; ";
     }
-
-
 }

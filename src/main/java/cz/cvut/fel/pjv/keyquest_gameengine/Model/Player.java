@@ -507,8 +507,6 @@ public class Player extends Creature {
                     "/character/Dark_Oracle_1/PNG/PNG/Dying/die_",
                     15, 4, targetWidth, targetHeight));
 
-
-
             leftAnimations.put(PlayerState.IDLE, loadAnimation(
                     "/character/Dark_Oracle_1/PNG/PNG/Idle/LEFT_idle_",
                     18, 2.5, targetWidth, targetHeight));
