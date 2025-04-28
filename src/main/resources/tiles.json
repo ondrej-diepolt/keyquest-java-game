@@ -165,5 +165,12 @@
     "deadly": false,
     "imageFolder": "/TREE",
     "image": "dark.png"
+  },
+  "44": {
+    "name": "iceRIGHT",
+    "solid": true,
+    "deadly": false,
+    "sliding": true,
+    "image": "iceRIGHT.png"
   }
 }
