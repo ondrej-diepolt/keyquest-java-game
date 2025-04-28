@@ -699,4 +699,11 @@ public class Player extends Creature {
         this.lives = currLives;
     }
 
+     public void setJumping(boolean jumping) {
+         this.isJumping = jumping;
+         if (!jumping) {
+             this.coyoteTimeCounter = 0;
+         }
+     }
+
 }

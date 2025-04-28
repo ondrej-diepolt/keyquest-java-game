@@ -37,6 +37,7 @@ public class GameController {
 
     private long gameStartTime = 0;
     private int elapsedSeconds = 0;
+    private long pauseStartTime = 0;
 
     private GameProgress gameProgress;
     private int currentLevelIndex;
@@ -92,6 +93,8 @@ public class GameController {
 
     public void initGame(String levelFileName) {
         levelCompleted = false;
+
+        pressedKeys.clear();
 
         if (SaveManager.hasCurrentLevelState(levelFileName)) {
             JSONObject savedState = SaveManager.loadCurrentLevelState(levelFileName);
@@ -150,6 +153,7 @@ public class GameController {
         cameraX = 0;
         cameraY = 0;
 
+        pressedKeys.clear();
         setupInput();
         startGameLoop();
 
@@ -278,9 +282,6 @@ public class GameController {
     }
 
     private void startGameLoop() {
-        if (gameStartTime == 0) {
-            gameStartTime = System.currentTimeMillis();
-        }
         gameLoop = new AnimationTimer() {
             @Override
             public void handle(long now) {
@@ -292,6 +293,7 @@ public class GameController {
                 }
 
                 lastUpdateTime = now;
+
 
                 elapsedSeconds = (int)((System.currentTimeMillis() - gameStartTime) / 1000);
 
@@ -331,6 +333,9 @@ public class GameController {
 
         cameraX = 0;
         cameraY = 0;
+
+        pressedKeys.clear();
+        resetPlayerJumpState();
 
         resumeGameLoop();
     }
@@ -1036,6 +1041,7 @@ public class GameController {
         if (gameLoop != null) {
             gameLoop.stop();
             gameStopped = true;
+            pauseStartTime = System.currentTimeMillis();
             pressedKeys.clear();
             if (levelCompleted) {
                 view.renderWinScreen(elapsedSeconds);
@@ -1052,6 +1058,14 @@ public class GameController {
 
             javafx.application.Platform.runLater(() -> {
                 view.clearPauseMenu();
+
+                if (pauseStartTime > 0) {
+                    long pauseDuration = System.currentTimeMillis() - pauseStartTime;
+                    gameStartTime += pauseDuration;
+                    pauseStartTime = 0;
+                }
+
+                pressedKeys.clear();
 
                 gameStopped = false;
                 gameLoop.start();
@@ -1125,6 +1139,12 @@ public class GameController {
                     level1Available, level2Available, level3Available,
                     level1Completed, level2Completed, level3Completed
             );
+        }
+    }
+
+    private void resetPlayerJumpState() {
+        if (player != null) {
+            player.setJumping(false);
         }
     }
 
