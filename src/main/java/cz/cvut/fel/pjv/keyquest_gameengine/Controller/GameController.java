@@ -241,7 +241,7 @@ public class GameController {
             pressedKeys.remove(e.getCode());
 
             // Handle crouch release
-            if (e.getCode() == KeyCode.DOWN) {
+            if (e.getCode() == KeyCode.DOWN || e.getCode() == KeyCode.S) {
                 player.standUp();
             }
         });
@@ -378,15 +378,15 @@ public class GameController {
         int tileWidth = tileMap.getTileWidth();
         int tileHeight = tileMap.getTileHeight();
 
-        if (pressedKeys.contains(KeyCode.LEFT)) {
+        if (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.A)) {
             player.setFacingRight(false);
-        } else if (pressedKeys.contains(KeyCode.RIGHT)) {
+        } else if (pressedKeys.contains(KeyCode.RIGHT) || pressedKeys.contains(KeyCode.D)) {
             player.setFacingRight(true);
         }
 
         if (!player.isCrouching() && !player.isMovementFrozen()){
 
-            if (pressedKeys.contains(KeyCode.LEFT)) {
+            if (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.A)) {
                 int playerLeftTileX = (int) Math.floor((player.getX() - 1.61) / tileWidth);
 
                 int playerTopTileY = (int) Math.floor(player.getY() / tileHeight);
@@ -405,7 +405,7 @@ public class GameController {
                 }
             }
 
-            if (pressedKeys.contains(KeyCode.RIGHT)) {
+            if (pressedKeys.contains(KeyCode.RIGHT) || pressedKeys.contains(KeyCode.D)) {
                 int playerRightTileX = (int) Math.floor((player.getX() + player.getWidth()) / tileWidth);
 
                 int playerTopTileY = (int) Math.floor(player.getY() / tileHeight);
@@ -430,19 +430,14 @@ public class GameController {
             }
         }
 
-        if (pressedKeys.contains(KeyCode.SPACE) || pressedKeys.contains(KeyCode.UP)) {
+        if (pressedKeys.contains(KeyCode.SPACE) || pressedKeys.contains(KeyCode.UP) || pressedKeys.contains(KeyCode.W)) {
             player.jump();
         }
         // Handle crouch
-        if (pressedKeys.contains(KeyCode.DOWN)) {
+        if (pressedKeys.contains(KeyCode.DOWN) || pressedKeys.contains(KeyCode.S)) {
             player.crouch();
             checkItemPickup();
 
-        }
-
-        // Handle inventory
-        if (pressedKeys.contains(KeyCode.I)) {
-            // TODO: Open inventory
         }
 
         if (pressedKeys.contains(KeyCode.E)) {
@@ -628,9 +623,9 @@ public class GameController {
             newState = Player.PlayerState.FALLING;
         } else if (player.isCrouching()) {
             newState = Player.PlayerState.CROUCHING;
-        } else if (player.isSliding() && (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.RIGHT))) {
+        } else if (player.isSliding() && (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.RIGHT) || pressedKeys.contains(KeyCode.A) || pressedKeys.contains(KeyCode.D))) {
             newState = SLIDE;
-        }else if (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.RIGHT)){
+        }else if (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.RIGHT) || pressedKeys.contains(KeyCode.A) || pressedKeys.contains(KeyCode.D)){
             newState = Player.PlayerState.RUNNING;
         } else {
             newState = Player.PlayerState.IDLE;

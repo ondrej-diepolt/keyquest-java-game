@@ -124,7 +124,7 @@ public class MainMenu {
 
         javafx.scene.text.Text howToText = new javafx.scene.text.Text(
                 "1. Move through the level by running and jumping on platforms\n" +
-                        "2. Collect all key fragments (press Down when standing over them)\n" +
+                        "2. Collect all key fragments (press Down/S when standing over them)\n" +
                         "3. Craft the complete key when you have all fragments (press E)\n" +
                         "4. Find the gate and open it with your key (press E)\n" +
                         "5. Avoid or eliminate enemies by jumping on their heads\n" +
@@ -138,9 +138,9 @@ public class MainMenu {
         controlsTitle.setFill(javafx.scene.paint.Color.WHITE);
 
         javafx.scene.text.Text controlsText = new javafx.scene.text.Text(
-                "Arrow Left/Right - Move left/right\n" +
-                        "Spacebar or Up Arrow - Jump\n" +
-                        "Down Arrow - Pick-up Item\n" +
+                "Arrow Left/Right or A/D- Move left/right\n" +
+                        "Spacebar or Up Arrow or W - Jump\n" +
+                        "Down Arrow or S - Pick-up Item\n" +
                         "E - Craft key/Open gate\n" +
                         "Esc - Pause game/Save game"
         );

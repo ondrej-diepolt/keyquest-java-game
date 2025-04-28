@@ -172,5 +172,11 @@
     "deadly": false,
     "sliding": true,
     "image": "iceRIGHT.png"
+  },
+  "45": {
+    "name": "stone",
+    "solid": true,
+    "deadly": false,
+    "image": "stone.png"
   }
 }
