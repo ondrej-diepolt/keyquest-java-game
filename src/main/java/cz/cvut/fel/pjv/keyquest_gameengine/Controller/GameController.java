@@ -228,7 +228,7 @@ public class GameController {
                 if (!gameStopped) {
                     stopGameLoop();
                 } else {
-                    if (player.isAlive()){
+                    if (player.isAlive() && !levelCompleted){
                         resumeGameLoop();
                     }
                 }
@@ -335,6 +335,7 @@ public class GameController {
 
         gameStartTime = System.currentTimeMillis();
         elapsedSeconds = 0;
+        pauseStartTime = 0;
 
         cameraX = 0;
         cameraY = 0;
@@ -777,8 +778,11 @@ public class GameController {
         double[] headHitbox = player.getHeadHitbox();
         double[] legsHitbox = player.getLegsHitbox();
 
-        double npcLeft = npc.getX();
-        double npcRight = npc.getX() + npc.getWidth();
+        double npcWidth = npc.getWidth() * 0.7;
+        double npcXOffset = npc.getWidth() * 0.15;
+
+        double npcLeft = npc.getX() + npcXOffset;
+        double npcRight = npc.getX() + npcWidth;
         double npcTop = npc.getY();
         double npcBottom = npc.getY() + npc.getHeight();
 
