@@ -67,6 +67,7 @@ public class GameView {
 
     public interface PauseMenuCallback {
         void onContinueClicked();
+        void onRestartClicked();
         void onSaveGameClicked();
     }
 
@@ -86,14 +87,19 @@ public class GameView {
         gc.setFill(javafx.scene.paint.Color.WHITE);
         gc.setFont(FontManager.getBoldFont(36));
         gc.setTextAlign(javafx.scene.text.TextAlignment.CENTER);
-        gc.fillText("Game Paused", screenWidth / 2, screenHeight / 2 - 100);
+        gc.fillText("Game Paused", screenWidth / 2, screenHeight / 2 - 120);
 
         Button continueButton = new Button("Continue");
+        Button restartButton = new Button("Restart");
         Button saveButton = new Button("Save Game");
 
         continueButton.setPrefWidth(200);
         continueButton.setPrefHeight(50);
         continueButton.setFont(FontManager.getFont(20));
+
+        restartButton.setPrefWidth(200);
+        restartButton.setPrefHeight(50);
+        restartButton.setFont(FontManager.getFont(20));
 
         saveButton.setPrefWidth(200);
         saveButton.setPrefHeight(50);
@@ -101,9 +107,10 @@ public class GameView {
 
         applyButtonStyle(continueButton);
         applyButtonStyle(saveButton);
+        applyButtonStyle(restartButton);
 
-        VBox buttonBox = new VBox(20); // Stejný spacing jako v MainMenu
-        buttonBox.getChildren().addAll(continueButton, saveButton);
+        VBox buttonBox = new VBox(20);
+        buttonBox.getChildren().addAll(continueButton, restartButton, saveButton);
         buttonBox.setAlignment(javafx.geometry.Pos.CENTER);
 
         continueButton.setOnAction(e -> {
@@ -111,6 +118,14 @@ public class GameView {
 
             if (pauseMenuCallback != null) {
                 pauseMenuCallback.onContinueClicked();
+            }
+        });
+
+        restartButton.setOnAction(e -> {
+            clearPauseMenu();
+
+            if (pauseMenuCallback != null) {
+                pauseMenuCallback.onRestartClicked();
             }
         });
 

@@ -164,6 +164,11 @@ public class GameController {
             }
 
             @Override
+            public void onRestartClicked() {
+                restartGame();
+            }
+
+            @Override
             public void onSaveGameClicked() {
                 if (gameProgress != null) {
                     gameProgress.setLastPlayedLevel(currentLevelIndex);
