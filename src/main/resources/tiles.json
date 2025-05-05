@@ -178,5 +178,343 @@
     "solid": true,
     "deadly": false,
     "image": "stone.png"
+  },
+
+
+  "46": {
+    "name": "treeHead11",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "1_1.png"
+  },
+  "47": {
+    "name": "treeHead12",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "1_2.png"
+  },
+  "48": {
+    "name": "treeHead13",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "1_3.png"
+  },
+  "49": {
+    "name": "treeHead14",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "1_4.png"
+  },
+  "50": {
+    "name": "treeHead15",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "1_5.png"
+  },
+  "51": {
+    "name": "treeHead16",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "1_6.png"
+  },
+  "52": {
+    "name": "treeHead17",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "1_7.png"
+  },
+  "53": {
+    "name": "treeHead18",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "1_8.png"
+  },
+  "54": {
+    "name": "treeHead21",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "2_1.png"
+  },
+  "55": {
+    "name": "treeHead22",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "2_2.png"
+  },
+  "56": {
+    "name": "treeHead23",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "2_3.png"
+  },
+  "57": {
+    "name": "treeHead24",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "2_4.png"
+  },
+  "58": {
+    "name": "treeHead25",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "2_5.png"
+  },
+  "59": {
+    "name": "treeHead26",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "2_6.png"
+  },
+  "60": {
+    "name": "treeHead27",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "2_7.png"
+  },
+  "61": {
+    "name": "treeHead28",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "2_8.png"
+  },"62": {
+  "name": "treeHead31",
+  "solid": false,
+  "deadly": false,
+  "imageFolder": "/TREE",
+  "image": "3_1.png"
+},
+  "63": {
+    "name": "treeHead32",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "3_2.png"
+  },
+  "64": {
+    "name": "treeHead33",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "3_3.png"
+  },
+  "65": {
+    "name": "treeHead34",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "3_4.png"
+  },
+  "66": {
+    "name": "treeHead35",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "3_5.png"
+  },
+  "67": {
+    "name": "treeHead36",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "3_6.png"
+  },
+  "68": {
+    "name": "treeHead37",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "3_7.png"
+  },
+  "69": {
+    "name": "treeHead38",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "3_8.png"
+  },
+  "70": {
+    "name": "treeHead41",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "4_1.png"
+  },
+  "71": {
+    "name": "treeHead42",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "4_2.png"
+  },
+  "72": {
+    "name": "treeHead43",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "4_3.png"
+  },
+  "73": {
+    "name": "treeHead44",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "4_4.png"
+  },
+  "74": {
+    "name": "treeHead45",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "4_5.png"
+  },
+  "75": {
+    "name": "treeHead46",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "4_6.png"
+  },
+  "76": {
+    "name": "treeHead47",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "4_7.png"
+  },
+  "77": {
+    "name": "treeHead48",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "4_8.png"
+  },
+  "78": {
+    "name": "treeHead51",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "5_1.png"
+  },
+  "79": {
+    "name": "treeHead52",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "5_2.png"
+  },
+  "80": {
+    "name": "treeHead53",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "5_3.png"
+  },
+  "81": {
+    "name": "treeHead54",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "5_4.png"
+  },
+  "82": {
+    "name": "treeHead55",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "5_5.png"
+  },
+  "83": {
+    "name": "treeHead56",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "5_6.png"
+  },
+  "84": {
+    "name": "treeHead57",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "5_7.png"
+  },
+  "85": {
+    "name": "treeHead58",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "5_8.png"
+  },
+  "86": {
+    "name": "treeHead61",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "6_1.png"
+  },
+  "87": {
+    "name": "treeHead62",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "6_2.png"
+  },
+  "88": {
+    "name": "treeHead63",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "6_3.png"
+  },
+  "89": {
+    "name": "treeHead64",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "6_4.png"
+  },
+  "90": {
+    "name": "treeHead65",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "6_5.png"
+  },
+  "91": {
+    "name": "treeHead66",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "6_6.png"
+  },
+  "92": {
+    "name": "treeHead67",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "6_7.png"
+  },
+  "93": {
+    "name": "treeHead68",
+    "solid": false,
+    "deadly": false,
+    "imageFolder": "/TREE",
+    "image": "6_8.png"
   }
+
 }

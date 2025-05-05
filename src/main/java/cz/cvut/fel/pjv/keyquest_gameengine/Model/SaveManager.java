@@ -9,18 +9,21 @@ import java.nio.file.Paths;
 import java.util.logging.Logger;
 
 /**
- * Handles saving and loading game progress to/from disk
+ * Handles saving and loading game progress to/from disk.
+ * This utility class provides methods for persis
+ *
+ *
+ * ting game state between play sessions.
  */
 public class SaveManager {
     private static final String SAVE_DIRECTORY = "saves";
     private static final String SAVE_FILE = "game_progress.json";
-
-
     private static final String CURRENT_LEVEL_PREFIX = "current_level_";
     private static final String CURRENT_LEVEL_SUFFIX = ".json";
 
     /**
-     * Saves the player's game progress to a JSON file
+     * Saves the player's game progress to a JSON file.
+     *
      * @param progress The GameProgress object to save
      * @return true if the save was successful
      */
@@ -58,6 +61,12 @@ public class SaveManager {
         }
     }
 
+    /**
+     * Loads the player's game progress from a JSON file.
+     * If no save file exists, returns a new GameProgress with default values.
+     *
+     * @return The loaded GameProgress object
+     */
     public static GameProgress loadGameProgress() {
         try {
             String savePath = SAVE_DIRECTORY + File.separator + SAVE_FILE;
@@ -106,6 +115,14 @@ public class SaveManager {
         }
     }
 
+    /**
+     * Saves the current level state to a JSON file.
+     * Deletes any other level state files to ensure only one level is saved at a time.
+     *
+     * @param levelFileName The name of the level file
+     * @param levelState JSONObject containing the current level state
+     * @return true if the save was successful
+     */
     public static boolean saveCurrentLevelState(String levelFileName, JSONObject levelState) {
         try {
             File saveDir = new File(SAVE_DIRECTORY);
@@ -115,7 +132,7 @@ public class SaveManager {
 
             deleteOtherLevelStates(levelFileName);
 
-            // Např. "test.json" se uloží jako "current_level_test.json"
+            // E.g., "test.json" is saved as "current_level_test.json"
             String levelName = levelFileName.replace(".json", "");
             String savePath = SAVE_DIRECTORY + File.separator +
                     CURRENT_LEVEL_PREFIX + levelName + CURRENT_LEVEL_SUFFIX;
@@ -132,6 +149,12 @@ public class SaveManager {
         }
     }
 
+    /**
+     * Deletes the saved state for a specific level.
+     *
+     * @param levelFileName The name of the level file
+     * @return true if the file was deleted or didn't exist
+     */
     public static boolean deleteCurrentLevelState(String levelFileName) {
         String levelName = levelFileName.replace(".json", "");
         String savePath = SAVE_DIRECTORY + File.separator +
@@ -144,6 +167,12 @@ public class SaveManager {
         return false;
     }
 
+    /**
+     * Loads the current level state from a JSON file.
+     *
+     * @param levelFileName The name of the level file
+     * @return JSONObject containing the level state, or null if no save exists
+     */
     public static JSONObject loadCurrentLevelState(String levelFileName) {
         try {
             String levelName = levelFileName.replace(".json", "");
@@ -165,6 +194,12 @@ public class SaveManager {
         }
     }
 
+    /**
+     * Deletes all saved level states except for the specified level.
+     * Used to ensure only one level state is saved at a time.
+     *
+     * @param levelFileName The name of the level file to keep
+     */
     private static void deleteOtherLevelStates(String levelFileName) {
         String levelToKeep = levelFileName.replace(".json", "");
         String pathToKeep = CURRENT_LEVEL_PREFIX + levelToKeep + CURRENT_LEVEL_SUFFIX;
@@ -188,6 +223,12 @@ public class SaveManager {
         }
     }
 
+    /**
+     * Checks if a saved state exists for the specified level.
+     *
+     * @param levelFileName The name of the level file
+     * @return true if a saved state exists, false otherwise
+     */
     public static boolean hasCurrentLevelState(String levelFileName) {
         String levelName = levelFileName.replace(".json", "");
         String savePath = SAVE_DIRECTORY + File.separator +
@@ -196,6 +237,4 @@ public class SaveManager {
         File saveFile = new File(savePath);
         return saveFile.exists();
     }
-
-
 }

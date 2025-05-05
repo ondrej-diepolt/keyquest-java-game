@@ -4,6 +4,11 @@ import javafx.scene.image.Image;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents a key that can be crafted from fragments and used to open gates.
+ * A key is a special item that requires the player to collect specific fragments
+ * before it can be crafted and used to complete a level.
+ */
 public class Key extends Item {
     private String keyId;
     private List<String> requiredFragmentIds;
@@ -11,7 +16,7 @@ public class Key extends Item {
     private boolean crafted = false;
 
     /**
-     * Creates a new Key with the specified position, ID, and image
+     * Creates a new Key with the specified position, ID, and image.
      *
      * @param x Initial X position
      * @param y Initial Y position
@@ -19,6 +24,7 @@ public class Key extends Item {
      * @param keyId The unique identifier for this key type
      * @param sprite The image to use for this key
      * @param scale Scale factor for the sprite
+     * @param visible Whether the key should be visible initially
      */
     public Key(double x, double y, String id, String keyId, Image sprite, double scale, boolean visible) {
         super(x, y, id, sprite, scale, visible);
@@ -28,7 +34,8 @@ public class Key extends Item {
     }
 
     /**
-     * Default constructor for a key with no position
+     * Default constructor for a key with no position.
+     * Creates a key at position (0,0) with a default ID.
      */
     public Key() {
         super(0, 0, "default_key", null, 1.0, false);
@@ -37,7 +44,8 @@ public class Key extends Item {
     }
 
     /**
-     * Get the key ID
+     * Gets the key ID.
+     *
      * @return The unique identifier for this key type
      */
     public String getKeyId() {
@@ -45,7 +53,8 @@ public class Key extends Item {
     }
 
     /**
-     * Get the list of required fragment IDs
+     * Gets the list of required fragment IDs.
+     *
      * @return List of fragment IDs needed to craft this key
      */
     public List<String> getRequiredFragmentIds() {
@@ -53,7 +62,8 @@ public class Key extends Item {
     }
 
     /**
-     * Add a required fragment ID
+     * Adds a required fragment ID.
+     *
      * @param fragmentId The ID of the fragment to add
      */
     public void addRequiredFragment(String fragmentId) {
@@ -63,25 +73,46 @@ public class Key extends Item {
     }
 
     /**
-     * Set multiple required fragments at once
+     * Sets multiple required fragments at once.
+     *
      * @param fragmentIds List of fragment IDs required
      */
     public void setRequiredFragments(List<String> fragmentIds) {
         this.requiredFragmentIds = new ArrayList<>(fragmentIds);
     }
 
+    /**
+     * Sets whether all fragments have been collected.
+     *
+     * @param hasAllFragments True if all required fragments are collected
+     */
     public void setHasAllFragments(boolean hasAllFragments) {
         this.hasAllFragments = hasAllFragments;
     }
 
+    /**
+     * Checks if all required fragments have been collected.
+     *
+     * @return True if all fragments are collected, false otherwise
+     */
     public boolean hasAllFragments() {
         return hasAllFragments;
     }
 
+    /**
+     * Checks if the key has been crafted from its fragments.
+     *
+     * @return True if the key has been crafted, false otherwise
+     */
     public boolean isCrafted() {
         return crafted;
     }
 
+    /**
+     * Sets the crafted state of the key.
+     *
+     * @param crafted True if the key is crafted, false otherwise
+     */
     public void setCrafted(boolean crafted) {
         this.crafted = crafted;
     }

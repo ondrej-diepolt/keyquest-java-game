@@ -3,14 +3,16 @@ package cz.cvut.fel.pjv.keyquest_gameengine.Model;
 import javafx.scene.image.Image;
 
 /**
- * Represents a key fragment that the player can collect to craft a complete key
+ * Represents a key fragment that the player can collect to craft a complete key.
+ * Key fragments are scattered throughout levels and must be collected
+ * to craft a complete key to finish a level.
  */
 public class KeyFragment extends Item {
     private String fragmentId;
     private String keyId;
 
     /**
-     * Creates a new key fragment at the specified position
+     * Creates a new key fragment at the specified position.
      *
      * @param x Initial X position
      * @param y Initial Y position
@@ -18,6 +20,7 @@ public class KeyFragment extends Item {
      * @param fragmentId The type of fragment (e.g., "keyFragment1")
      * @param sprite The image to use for this fragment
      * @param scale Scale factor for the sprite
+     * @param visible Whether the fragment should be visible initially
      */
     public KeyFragment(double x, double y, String id, String fragmentId, Image sprite, double scale, boolean visible) {
         super(x, y, id, sprite, scale, visible);
@@ -25,11 +28,11 @@ public class KeyFragment extends Item {
     }
 
     /**
-     * Get the fragmentId
+     * Gets the fragment ID.
+     *
      * @return The type of this key fragment
      */
     public String getFragmentId() {
         return fragmentId;
     }
-
 }

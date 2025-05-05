@@ -8,6 +8,10 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.scene.layout.Background;
 
+/**
+ * Main menu screen for the game.
+ * Displays play options, help screen, and level selection.
+ */
 public class MainMenu {
     private final Stage stage;
     private final Image backgroundImage;
@@ -17,24 +21,58 @@ public class MainMenu {
 
     private MenuCallback callback;
 
+    /**
+     * Creates a new main menu.
+     *
+     * @param stage The JavaFX stage to render to
+     */
     public MainMenu(Stage stage) {
         this.stage = stage;
         this.backgroundImage = new Image("BGR.png");
     }
 
+    /**
+     * Interface for menu button callbacks.
+     */
     public interface MenuCallback {
+        /**
+         * Called when the Play button is clicked.
+         */
         void onPlayClicked();
+
+        /**
+         * Called when the Exit button is clicked.
+         */
         void onExitClicked();
+
+        /**
+         * Called when Level 1 is selected.
+         */
         void onLevel1Clicked();
+
+        /**
+         * Called when Level 2 is selected.
+         */
         void onLevel2Clicked();
+
+        /**
+         * Called when Level 3 is selected.
+         */
         void onLevel3Clicked();
     }
 
+    /**
+     * Sets the callback for menu button actions.
+     *
+     * @param callback The MenuCallback implementation
+     */
     public void setMenuCallback(MenuCallback callback) {
         this.callback = callback;
     }
 
-
+    /**
+     * Shows the main menu screen.
+     */
     public void showMenu() {
         if (mainMenuScene == null) {
             createMainMenuScene();
@@ -44,6 +82,9 @@ public class MainMenu {
         stage.show();
     }
 
+    /**
+     * Creates the main menu scene with buttons.
+     */
     private void createMainMenuScene() {
         Button playButton = new Button("Play Game");
         Button helpButton = new Button("Help");
@@ -94,6 +135,9 @@ public class MainMenu {
         stage.setResizable(false);
     }
 
+    /**
+     * Shows the help screen with game instructions.
+     */
     private void showHelpScreen() {
         if (helpScene == null) {
             createHelpScene();
@@ -102,6 +146,9 @@ public class MainMenu {
         stage.setScene(helpScene);
     }
 
+    /**
+     * Creates the help screen with game instructions.
+     */
     private void createHelpScene() {
         javafx.scene.text.Text titleText = new javafx.scene.text.Text("Game Help");
         titleText.setFont(FontManager.getBoldFont(32));
@@ -177,6 +224,10 @@ public class MainMenu {
 
         helpScene = new Scene(helpLayout, 800, 600);
     }
+
+    /**
+     * Creates the level selection screen.
+     */
     private void createLevelSelectScene() {
         // Create level buttons
         Button level1Button = new Button("Level 1");
@@ -240,6 +291,9 @@ public class MainMenu {
         levelSelectScene = new Scene(levelSelectLayout, 800, 600);
     }
 
+    /**
+     * Shows the level selection screen.
+     */
     private void showLevelSelect() {
         if (levelSelectScene == null) {
             createLevelSelectScene();
@@ -248,6 +302,11 @@ public class MainMenu {
         stage.setScene(levelSelectScene);
     }
 
+    /**
+     * Sets the background color for a layout.
+     *
+     * @param layout The layout to set background for
+     */
     private void setBackground(VBox layout) {
         // Create a solid color background (dark blue)
         javafx.scene.paint.Color backgroundColor = javafx.scene.paint.Color.web("#1A2238");
@@ -262,6 +321,16 @@ public class MainMenu {
         ));
     }
 
+    /**
+     * Updates which levels are available based on game progress.
+     *
+     * @param level1Available True if level 1 is available
+     * @param level2Available True if level 2 is available
+     * @param level3Available True if level 3 is available
+     * @param level1Completed True if level 1 is completed
+     * @param level2Completed True if level 2 is completed
+     * @param level3Completed True if level 3 is completed
+     */
     public void updateLevelAvailability(boolean level1Available, boolean level2Available, boolean level3Available,
                                         boolean level1Completed, boolean level2Completed, boolean level3Completed) {
 
@@ -285,6 +354,13 @@ public class MainMenu {
         }
     }
 
+    /**
+     * Updates a button's style based on availability and completion status.
+     *
+     * @param button The button to update
+     * @param available True if the level is available
+     * @param completed True if the level is completed
+     */
     private void updateButtonStyle(Button button, boolean available, boolean completed) {
         String baseStyle = getButtonBaseStyle();
         String bgColor;
@@ -311,6 +387,11 @@ public class MainMenu {
         }
     }
 
+    /**
+     * Applies default style to a button.
+     *
+     * @param button The button to style
+     */
     private void applyButtonStyle(Button button) {
         String baseStyle = getButtonBaseStyle();
         String bgColor = "#555555";
@@ -321,6 +402,13 @@ public class MainMenu {
         setupHoverEffect(button, bgColor, textColor);
     }
 
+    /**
+     * Sets up hover effects for a button.
+     *
+     * @param button The button to add hover effects to
+     * @param bgColor Background color
+     * @param textColor Text color
+     */
     private void setupHoverEffect(Button button, String bgColor, String textColor) {
         button.setOnMouseEntered(null);
         button.setOnMouseExited(null);
@@ -341,6 +429,12 @@ public class MainMenu {
                     "-fx-border-color: transparent;");
         });
     }
+
+    /**
+     * Gets base CSS style for buttons.
+     *
+     * @return CSS style string
+     */
     private String getButtonBaseStyle() {
         return "-fx-focus-color: transparent; " +
                 "-fx-faint-focus-color: transparent; " +

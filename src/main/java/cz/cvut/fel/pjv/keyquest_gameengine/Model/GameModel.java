@@ -1,4 +1,3 @@
-
 package cz.cvut.fel.pjv.keyquest_gameengine.Model;
 
 import javafx.scene.image.Image;
@@ -9,9 +8,22 @@ import java.net.URL;
 import java.io.InputStream;
 import java.util.*;
 
+/**
+ * The central class managing the game state and logic.
+ *
+ * GameModel contains and coordinates all game elements including:
+ * <ul>
+ *   <li>The player character</li>
+ *   <li>The tile map (level layout)</li>
+ *   <li>Items and key fragments</li>
+ *   <li>NPCs and other world objects</li>
+ * </ul>
+ *
+ * It handles loading level data from JSON files, parsing tile definitions,
+ * managing object interactions, and providing access to the game state.
+ */
 public class GameModel {
     private final Image backgroundImage = new Image("background_test.png");
-//    private final Image characterImage = new Image("idle_1.png");
     private final double characterScale = 0.4;
     private TileMap tileMap;
     private Player player;
@@ -29,6 +41,12 @@ public class GameModel {
     private List<WorldObject> worldObjects;
     private List<NPC> worldNPC = new ArrayList<>();
 
+    /**
+     * Creates a new GameModel from the specified level file.
+     * Loads and initializes all game elements based on the level data.
+     *
+     * @param levelFileName Name of the JSON level file to load
+     */
     public GameModel(String levelFileName) {
         this.jsonLevelName = levelFileName;
         this.jsonTilesName = "tiles.json";
@@ -46,6 +64,9 @@ public class GameModel {
         this.tileMap.populateTileMap(tileDefinitions);
     }
 
+    /**
+     * Creates a new GameModel with the default level (test.json).
+     */
     public GameModel() {
         this.jsonLevelName = "test.json";
         this.jsonTilesName = "tiles.json";
@@ -61,11 +82,16 @@ public class GameModel {
         this.tileMap = new TileMap(gameMap, 32, 32);
         Map<Integer, Tile> tileDefinitions = loadTileDefinition(this.jsonTilesName);
         this.tileMap.populateTileMap(tileDefinitions);
-
     }
 
+    /**
+     * Creates a new GameModel from a saved game state.
+     * Restores the complete game state from the provided JSON object.
+     *
+     * @param savedState JSON object containing the saved game state
+     */
     public GameModel(JSONObject savedState) {
-        // Inicializujeme základní atributy
+        // Initialize basic attributes
         this.worldItem = new ArrayList<>();
         this.worldObjects = new ArrayList<>();
         this.worldNPC = new ArrayList<>();
@@ -92,6 +118,11 @@ public class GameModel {
         updateAdditionalStates(savedState);
     }
 
+    /**
+     * Parses the JSON level data to extract game elements.
+     *
+     * @param jsonLevelName The name of the level file to parse
+     */
     private void parseJsonLevel(String jsonLevelName) {
         JSONObject levelObject = new JSONObject(jsonLevel);
         this.gameMap = extractMap(levelObject);
@@ -100,9 +131,13 @@ public class GameModel {
         extractItems(levelObject);
         extractObjects(levelObject);
         extractAllNPC(levelObject);
-
     }
 
+    /**
+     * Creates the player character from level data.
+     *
+     * @param levelObject JSON object containing level data
+     */
     private void createPlayer(JSONObject levelObject) {
         int x = 3;
         int y = 3;
@@ -133,6 +168,11 @@ public class GameModel {
         }
     }
 
+    /**
+     * Extracts key fragment items from level data.
+     *
+     * @param levelObject JSON object containing level data
+     */
     private void extractItems(JSONObject levelObject) {
         try {
             List<String> requiredFragments = new ArrayList<>();
@@ -188,6 +228,11 @@ public class GameModel {
         }
     }
 
+    /**
+     * Extracts world objects (spikes, gates, etc.) from level data.
+     *
+     * @param levelObject JSON object containing level data
+     */
     private void extractObjects(JSONObject levelObject) {
         try {
             List<WorldObject> allObjects = new ArrayList<>();
@@ -252,10 +297,7 @@ public class GameModel {
                         worldObjects.add(worldObject);
                         System.out.println("Added " + className + " at position (" + pixelX + "," + pixelY + ")");
                     }
-
-
                 }
-
             }
         } catch (Exception e) {
             System.err.println("Error loading world objects: " + e.getMessage());
@@ -263,6 +305,11 @@ public class GameModel {
         }
     }
 
+    /**
+     * Extracts NPC characters from level data.
+     *
+     * @param levelObject JSON object containing level data
+     */
     private void extractAllNPC(JSONObject levelObject) {
         try {
             // Check if NPC array exists in the JSON
@@ -308,7 +355,7 @@ public class GameModel {
     }
 
     /**
-     * Extracts key data from the level JSON and creates the key object
+     * Extracts key data from the level JSON and creates the key object.
      *
      * @param levelObject The JSON object containing the level data
      */
@@ -356,8 +403,6 @@ public class GameModel {
 
             // Create the key with basic properties
             this.key = new Key(x, y, "key_" + keyId, keyId, keyImage, 1.0, false);
-
-
         } catch (Exception e) {
             System.err.println("Error creating final key: " + e.getMessage());
             e.printStackTrace();
@@ -365,6 +410,12 @@ public class GameModel {
         }
     }
 
+    /**
+     * Extracts the map data from the level JSON.
+     *
+     * @param levelObject The JSON object containing the level data
+     * @return 2D array representing the tile map
+     */
     private int[][] extractMap(JSONObject levelObject) {
         int[][] gameMap;
         try {
@@ -387,6 +438,10 @@ public class GameModel {
         }
     }
 
+    /**
+     * Crafts a key from collected fragments.
+     * Makes the key visible and adds it to the world items if all fragments are collected.
+     */
     public void craftKey() {
         if (key != null && key.hasAllFragments() && !key.isVisible()) {
             key.setVisible(true);
@@ -412,6 +467,11 @@ public class GameModel {
         }
     }
 
+    /**
+     * Loads the level data from a JSON file.
+     *
+     * @param levelFileName Name of the level file to load
+     */
     private void loadJsonLevel(String levelFileName) {
         try {
             InputStream inputStream = getClass().getClassLoader().getResourceAsStream(levelFileName);
@@ -426,11 +486,12 @@ public class GameModel {
         } catch (Exception e) {
             e.printStackTrace();
         }
-
     }
 
     /**
-     * Creates tile definitions from file
+     * Creates tile definitions from a JSON file.
+     *
+     * @param tileFileName Name of the tile definition file
      * @return A map of tile IDs to Tile objects
      */
     private Map<Integer, Tile> loadTileDefinition(String tileFileName) {
@@ -481,7 +542,7 @@ public class GameModel {
                         newTile = new Tile(id, image, solid, deadly);
                     }
 
-                    tileDefinitions.put(id, newTile);  // Now newTile is in scope
+                    tileDefinitions.put(id, newTile);
                     System.out.println("Loaded tile ID " + id + " with image: " + imageName);
                 } catch (Exception e) {
                     System.err.println("Error loading tile ID " + key + ": " + e.getMessage());
@@ -498,8 +559,9 @@ public class GameModel {
     }
 
     /**
-     * Creates default tile definitions
-     * @return A map of tile IDs to Tile objects
+     * Creates default tile definitions when tile file cannot be loaded.
+     *
+     * @return A map of tile IDs to default Tile objects
      */
     private Map<Integer, Tile> loadDefaultTileDefinition() {
         Map<Integer, Tile> tileDefinitions = new HashMap<>();
@@ -515,52 +577,75 @@ public class GameModel {
         tileDefinitions.put(1, Tile2);
         tileDefinitions.put(2, Tile3);
 
-
         return tileDefinitions;
     }
 
+    /**
+     * Gets the tile map.
+     *
+     * @return The current TileMap object
+     */
     public TileMap getTileMap() {
         return tileMap;
     }
 
+    /**
+     * Gets the player character.
+     *
+     * @return The player object
+     */
     public Player getPlayer() {
         return player;
     }
 
+    /**
+     * Gets the background image.
+     *
+     * @return The background image
+     */
     public Image getBackgroundImage() {
         return backgroundImage;
     }
 
-//    public Image getCharacterImage() {
-//        return characterImage;
-//    }
-
+    /**
+     * Gets the player character scale.
+     *
+     * @return The character scale factor
+     */
     public double getCharacterScale() {
         return characterScale;
     }
 
+    /**
+     * Gets the background width.
+     *
+     * @return Width of the background image
+     */
     public double getBackgroundWidth() {
         return backgroundImage.getWidth();
     }
 
+    /**
+     * Gets the background height.
+     *
+     * @return Height of the background image
+     */
     public double getBackgroundHeight() {
         return backgroundImage.getHeight();
     }
 
-//    public double getCharacterWidth() {
-//        return characterImage.getWidth() * characterScale;
-//    }
-//
-//    public double getCharacterHeight() {
-//        return characterImage.getHeight() * characterScale;
-//    }
-
+    /**
+     * Gets the key object.
+     *
+     * @return The current key
+     */
     public Key getKey() {
         return key;
     }
 
     /**
-     * Get the list of required fragment IDs to craft the key
+     * Gets the list of required fragment IDs to craft the key.
+     *
      * @return List of fragment IDs required for the key
      */
     public List<String> getRequiredKeyFragments() {
@@ -570,21 +655,37 @@ public class GameModel {
         return new ArrayList<>();
     }
 
+    /**
+     * Gets all items in the world.
+     *
+     * @return List of all items
+     */
     public List<Item> getWorldItem() {
         return new ArrayList<>(worldItem);
     }
 
+    /**
+     * Gets all world objects.
+     *
+     * @return List of all world objects
+     */
     public List<WorldObject> getWorldObjects() {
         return new ArrayList<>(worldObjects);
     }
 
+    /**
+     * Gets all NPCs in the world.
+     *
+     * @return List of all NPCs
+     */
     public List<NPC> getWorldNPC() {
         return new ArrayList<>(worldNPC);
     }
 
     /**
-     * Get all KeyFragment objects from the world items
-     * @return List of all key fragments in the level
+     * Gets all key fragments from the world items.
+     *
+     * @return List of all key fragments
      */
     public List<KeyFragment> getKeyFragments() {
         List<KeyFragment> fragments = new ArrayList<>();
@@ -596,10 +697,21 @@ public class GameModel {
         return fragments;
     }
 
+    /**
+     * Gets the gate object.
+     *
+     * @return The level's gate
+     */
     public Gate getGate() {
         return this.gate;
     }
 
+    /**
+     * Exports the current game state to a JSON object.
+     *
+     * @param elapsedSeconds The elapsed game time in seconds
+     * @return JSON object containing the complete game state
+     */
     public JSONObject exportCurrentState(int elapsedSeconds) {
         JSONObject state = new JSONObject();
 
@@ -632,7 +744,7 @@ public class GameModel {
 
         state.put("player", playerState);
 
-        // Stav klíče - strukturován jako v původním JSON
+        // Key state - structured like the original JSON
         JSONObject keyObj = new JSONObject();
         keyObj.put("id", key.getKeyId());
         keyObj.put("image", "key_1.png");
@@ -652,6 +764,7 @@ public class GameModel {
 
         state.put("key", keyObj);
 
+        // Export key fragments
         JSONArray keyFragmentsArray = new JSONArray();
         for (Item item : worldItem) {
             if (item instanceof KeyFragment) {
@@ -661,11 +774,13 @@ public class GameModel {
                 fragmentObj.put("y", (int)(fragment.getY() / tileMap.getTileHeight()));
                 fragmentObj.put("id", fragment.getFragmentId());
                 fragmentObj.put("image", "key_fragment_" + fragment.getFragmentId().replace("fragment", "") + ".png");
+                fragmentObj.put("collected", fragment.isCollected());
                 keyFragmentsArray.put(fragmentObj);
             }
         }
         state.put("keyFragments", keyFragmentsArray);
 
+        // Export NPCs
         JSONArray npcArray = new JSONArray();
         for (NPC npc : worldNPC) {
             if (npc.isAlive()) {
@@ -674,15 +789,13 @@ public class GameModel {
                 npcObj.put("y", (int)(npc.getY() / tileMap.getTileHeight()));
                 npcObj.put("id", "NPC_" + npcArray.length());
                 npcObj.put("image", "zombie.png");
-
                 npcObj.put("isMovingRight", npc.isMovingRight());
-
                 npcArray.put(npcObj);
             }
         }
         state.put("NPC", npcArray);
 
-        // Světové objekty - strukturováno jako v původním JSON
+        // Export world objects
         JSONArray objectsArray = new JSONArray();
         for (WorldObject obj : worldObjects) {
             JSONObject objJson = new JSONObject();
@@ -706,14 +819,27 @@ public class GameModel {
         }
         state.put("worldObjects", objectsArray);
 
+        // Export the tile map
         state.put("tiles", new JSONArray(tileMap.getMapData()));
 
         return state;
     }
+
+    /**
+     * Gets the level file name.
+     *
+     * @return Name of the current level file
+     */
     public String getJsonLevelName() {
         return this.jsonLevelName;
     }
 
+    /**
+     * Updates additional game state from a saved state object.
+     * Applies saved states to player, items, gate, etc.
+     *
+     * @param savedState The saved game state to apply
+     */
     private void updateAdditionalStates(JSONObject savedState) {
         if (savedState.has("player") && player != null) {
             JSONObject playerState = savedState.getJSONObject("player");
@@ -730,14 +856,14 @@ public class GameModel {
                 player.setFacingRight(playerState.getBoolean("facingRight"));
             }
 
-            // V metodě updateAdditionalStates()
+            // In updateAdditionalStates method
             if (playerState.has("inventory")) {
                 JSONArray inventoryArray = playerState.getJSONArray("inventory");
 
                 for (int i = 0; i < inventoryArray.length(); i++) {
                     String itemId = inventoryArray.getString(i);
 
-                    // Pro každý předmět v inventáři hráče
+                    // For each item in the player's inventory
                     for (Item item : worldItem) {
                         if (item.getId().equals(itemId)) {
                             player.pickupItem(item);
@@ -747,7 +873,7 @@ public class GameModel {
                     }
                 }
 
-                // Zajisti, aby všechny fragmenty hráče byly správně označeny jako sebrané
+                // Ensure all player fragments are properly marked as collected
                 for (Item inventoryItem : player.getInventory()) {
                     if (inventoryItem instanceof KeyFragment) {
                         KeyFragment playerFragment = (KeyFragment) inventoryItem;
@@ -764,7 +890,7 @@ public class GameModel {
             }
         }
 
-        // Aktualizujeme stav klíče
+        // Update key state
         if (savedState.has("key") && key != null) {
             JSONObject keyData = savedState.getJSONObject("key");
 
@@ -801,13 +927,13 @@ public class GameModel {
             }
         }
 
-        // Aktualizujeme stav brány
+        // Update gate state
         for (WorldObject obj : worldObjects) {
             if (obj instanceof Gate) {
                 Gate gate = (Gate) obj;
                 String gateId = obj.getId();
 
-                // Najdeme odpovídající bránu v savedState
+                // Find the corresponding gate in savedState
                 if (savedState.has("worldObjects")) {
                     JSONArray objects = savedState.getJSONArray("worldObjects");
                     for (int i = 0; i < objects.length(); i++) {
@@ -826,12 +952,5 @@ public class GameModel {
                 }
             }
         }
-
-
-
-
-
-
     }
-
 }

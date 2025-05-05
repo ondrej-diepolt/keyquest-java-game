@@ -12,6 +12,10 @@ public class GameProgress {
     private int lastPlayedLevel;
     private JSONObject currentLevelState;
 
+    /**
+     * Creates a new GameProgress object with default values.
+     * The first level is unlocked by default.
+     */
     public GameProgress() {
         this.levelCompleted = new boolean[3];
         this.levelUnlocked = new boolean[3];
@@ -21,7 +25,8 @@ public class GameProgress {
     }
 
     /**
-     * Returns whether a specific level has been completed
+     * Returns whether a specific level has been completed.
+     *
      * @param levelIndex The level to check (0-based index)
      * @return true if the level has been completed
      */
@@ -33,7 +38,9 @@ public class GameProgress {
     }
 
     /**
-     * Sets the completion status of a level
+     * Sets the completion status of a level.
+     * If a level is marked as completed, the next level is automatically unlocked.
+     *
      * @param levelIndex The level to update (0-based index)
      * @param completed Whether the level is completed
      */
@@ -48,7 +55,8 @@ public class GameProgress {
     }
 
     /**
-     * Returns whether a specific level has been unlocked
+     * Returns whether a specific level has been unlocked.
+     *
      * @param levelIndex The level to check (0-based index)
      * @return true if the level has been unlocked
      */
@@ -60,7 +68,8 @@ public class GameProgress {
     }
 
     /**
-     * Sets the unlock status of a level
+     * Sets the unlock status of a level.
+     *
      * @param levelIndex The level to update (0-based index)
      * @param unlocked Whether the level is unlocked
      */
@@ -71,7 +80,8 @@ public class GameProgress {
     }
 
     /**
-     * Gets the index of the last played level
+     * Gets the index of the last played level.
+     *
      * @return The index of the last played level
      */
     public int getLastPlayedLevel() {
@@ -79,7 +89,8 @@ public class GameProgress {
     }
 
     /**
-     * Sets the last played level
+     * Sets the last played level.
+     *
      * @param levelIndex The index of the last played level
      */
     public void setLastPlayedLevel(int levelIndex) {
@@ -88,20 +99,39 @@ public class GameProgress {
         }
     }
 
+    /**
+     * Gets a copy of the level completion status array.
+     *
+     * @return Array indicating which levels are completed
+     */
     public boolean[] getLevelCompleted() {
         return levelCompleted.clone();
     }
 
+    /**
+     * Gets a copy of the level unlock status array.
+     *
+     * @return Array indicating which levels are unlocked
+     */
     public boolean[] getLevelUnlocked() {
         return levelUnlocked.clone();
     }
 
+    /**
+     * Gets the stored state of the current level.
+     *
+     * @return JSONObject containing the current level state
+     */
     public JSONObject getCurrentLevelState() {
         return currentLevelState;
     }
 
+    /**
+     * Sets the current level state.
+     *
+     * @param levelState JSONObject representing the level state to save
+     */
     public void setCurrentLevelState(JSONObject levelState) {
         this.currentLevelState = levelState;
     }
-
 }

@@ -3,7 +3,8 @@ package cz.cvut.fel.pjv.keyquest_gameengine.Model;
 import javafx.scene.image.Image;
 
 /**
- * Base class for all collectible items in the game
+ * Base class for all collectible items in the game.
+ * Items have position, dimensions, and can be collected by the player.
  */
 public class Item {
     // Position
@@ -24,7 +25,7 @@ public class Item {
     protected boolean visible;
 
     /**
-     * Creates a new item at the specified position
+     * Creates a new item at the specified position.
      *
      * @param x Initial X position
      * @param y Initial Y position
@@ -49,7 +50,8 @@ public class Item {
     }
 
     /**
-     * Get the X position
+     * Gets the X position.
+     *
      * @return Current X position
      */
     public double getX() {
@@ -57,7 +59,8 @@ public class Item {
     }
 
     /**
-     * Get the Y position
+     * Gets the Y position.
+     *
      * @return Current Y position
      */
     public double getY() {
@@ -65,7 +68,8 @@ public class Item {
     }
 
     /**
-     * Get the width
+     * Gets the width of the item.
+     *
      * @return Width of the item
      */
     public double getWidth() {
@@ -73,7 +77,8 @@ public class Item {
     }
 
     /**
-     * Get the height
+     * Gets the height of the item.
+     *
      * @return Height of the item
      */
     public double getHeight() {
@@ -81,7 +86,8 @@ public class Item {
     }
 
     /**
-     * Get the sprite
+     * Gets the sprite image for rendering.
+     *
      * @return The current sprite image
      */
     public Image getSprite() {
@@ -89,7 +95,8 @@ public class Item {
     }
 
     /**
-     * Get the item ID
+     * Gets the item's unique identifier.
+     *
      * @return The unique identifier for this item
      */
     public String getId() {
@@ -97,7 +104,8 @@ public class Item {
     }
 
     /**
-     * Check if the item has been collected
+     * Checks if the item has been collected.
+     *
      * @return true if the item has been collected
      */
     public boolean isCollected() {
@@ -105,7 +113,8 @@ public class Item {
     }
 
     /**
-     * Set the collected state of this item
+     * Sets the collected state of this item.
+     *
      * @param collected New collected state
      */
     public void setCollected(boolean collected) {
@@ -113,7 +122,8 @@ public class Item {
     }
 
     /**
-     * Check if the item is visible in the game world
+     * Checks if the item is visible in the game world.
+     *
      * @return true if the item should be rendered
      */
     public boolean isVisible() {
@@ -121,13 +131,20 @@ public class Item {
     }
 
     /**
-     * Set the visibility state of this item
+     * Sets the visibility state of this item.
+     *
      * @param visible New visibility state
      */
     public void setVisible(boolean visible) {
         this.visible = visible;
     }
 
+    /**
+     * Sets the position of the item in the game world.
+     *
+     * @param x New X position
+     * @param y New Y position
+     */
     public void setPosition(double x, double y) {
         this.x = x;
         this.y = y;

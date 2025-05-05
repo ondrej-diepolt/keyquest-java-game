@@ -46,7 +46,7 @@ public class Player extends Creature {
     private int jumpCooldownCounter = 0;
     private static final int JUMP_COOLDOWN_FRAMES = 20;
 
-//    SLIDING
+    //    SLIDING
     private static final double SLIDE_Y_OFFSET = 2.5;
     private double horizontalMomentum = 0;
     private static final double MOMENTUM_RETENTION = 1.05; // How much momentum is kept when jumping
@@ -62,10 +62,10 @@ public class Player extends Creature {
     private double legsHitboxWidth;
     private double legsHitboxHeight;
 
-//    Animations
+    //    Animations
     private boolean facingRight = true;
     private Animation currentAnimation;
-    
+
 
     private Animation idleAnimation;
     private Animation idleLeftAnimation;
@@ -699,11 +699,11 @@ public class Player extends Creature {
         this.lives = currLives;
     }
 
-     public void setJumping(boolean jumping) {
-         this.isJumping = jumping;
-         if (!jumping) {
-             this.coyoteTimeCounter = 0;
-         }
-     }
+    public void setJumping(boolean jumping) {
+        this.isJumping = jumping;
+        if (!jumping) {
+            this.coyoteTimeCounter = 0;
+        }
+    }
 
 }

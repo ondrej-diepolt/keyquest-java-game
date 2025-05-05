@@ -65,17 +65,20 @@ public class GameController {
 
             @Override
             public void onLevel1Clicked() {
+                currentLevelIndex = 0;
                 initGame("level1.json");
             }
 
             @Override
             public void onLevel2Clicked() {
+                currentLevelIndex = 1;
                 initGame("level2.json");
             }
 
             @Override
             public void onLevel3Clicked() {
-                initGame("level2.json");
+                currentLevelIndex = 2;
+                initGame("level3.json");
             }
         };
 
@@ -500,9 +503,9 @@ public class GameController {
 
         double proximityThreshold = 25;
         if (playerRight + proximityThreshold > gateLeft &&
-                        playerLeft - proximityThreshold < gateRight &&
-                        playerBottom + proximityThreshold > gateTop &&
-                        playerTop - proximityThreshold < gateBottom) {
+                playerLeft - proximityThreshold < gateRight &&
+                playerBottom + proximityThreshold > gateTop &&
+                playerTop - proximityThreshold < gateBottom) {
             return true;
         }
         return false;
