@@ -7,13 +7,11 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.logging.Logger;
+import cz.cvut.fel.pjv.keyquest_gameengine.Logging.GameLogger;
 
 /**
  * Handles saving and loading game progress to/from disk.
- * This utility class provides methods for persis
- *
- *
- * ting game state between play sessions.
+ * This utility class provides methods for persisting game state between play sessions.
  */
 public class SaveManager {
     private static final String SAVE_DIRECTORY = "saves";
@@ -28,6 +26,7 @@ public class SaveManager {
      * @return true if the save was successful
      */
     public static boolean saveGameProgress(GameProgress progress) {
+        GameLogger.info("Attempting to save game progress");
         try {
             File saveDir = new File(SAVE_DIRECTORY);
             if (!saveDir.exists()) {
@@ -54,9 +53,11 @@ public class SaveManager {
             try (java.io.FileWriter file = new java.io.FileWriter(savePath)) {
                 file.write(saveData.toString(4));
             }
+            GameLogger.info("Game progress saved successfully to: " + savePath);
             return true;
 
         } catch (java.io.IOException e) {
+            GameLogger.error("Failed to save game progress: " + e.getMessage());
             return false;
         }
     }
@@ -68,11 +69,13 @@ public class SaveManager {
      * @return The loaded GameProgress object
      */
     public static GameProgress loadGameProgress() {
+        GameLogger.info("Attempting to load game progress");
         try {
             String savePath = SAVE_DIRECTORY + File.separator + SAVE_FILE;
             File saveFile = new File(savePath);
 
             if (!saveFile.exists()) {
+                GameLogger.info("No save file found, creating new game progress");
                 return new GameProgress();
             }
 
@@ -109,8 +112,7 @@ public class SaveManager {
             return progress;
 
         } catch (Exception e) {
-            System.err.println("Error loading game progress: " + e.getMessage());
-            e.printStackTrace();
+            GameLogger.exception("Error loading game progress", e);
             return new GameProgress();
         }
     }
@@ -124,6 +126,7 @@ public class SaveManager {
      * @return true if the save was successful
      */
     public static boolean saveCurrentLevelState(String levelFileName, JSONObject levelState) {
+        GameLogger.info("Attempting to save current level state for: " + levelFileName);
         try {
             File saveDir = new File(SAVE_DIRECTORY);
             if (!saveDir.exists()) {
@@ -140,11 +143,11 @@ public class SaveManager {
             try (java.io.FileWriter file = new java.io.FileWriter(savePath)) {
                 file.write(levelState.toString(4));
             }
+            GameLogger.info("Level state saved successfully to: " + savePath);
             return true;
 
         } catch (java.io.IOException e) {
-            System.err.println("Error saving level state: " + e.getMessage());
-            e.printStackTrace();
+            GameLogger.exception("Error saving level state for " + levelFileName, e);
             return false;
         }
     }
@@ -156,14 +159,19 @@ public class SaveManager {
      * @return true if the file was deleted or didn't exist
      */
     public static boolean deleteCurrentLevelState(String levelFileName) {
+        GameLogger.info("Attempting to delete current level state for: " + levelFileName);
         String levelName = levelFileName.replace(".json", "");
         String savePath = SAVE_DIRECTORY + File.separator +
                 CURRENT_LEVEL_PREFIX + levelName + CURRENT_LEVEL_SUFFIX;
 
         File saveFile = new File(savePath);
         if (saveFile.exists()) {
-            return saveFile.delete();
+            boolean deleted = saveFile.delete();
+            GameLogger.info("Level state " + (deleted ? "deleted successfully" : "could not be deleted") + ": " + savePath);
+            return deleted;
         }
+
+        GameLogger.info("No save file found to delete for level: " + levelFileName);
         return false;
     }
 
@@ -174,22 +182,22 @@ public class SaveManager {
      * @return JSONObject containing the level state, or null if no save exists
      */
     public static JSONObject loadCurrentLevelState(String levelFileName) {
+        GameLogger.info("Attempting to load current level state for: " + levelFileName);
         try {
             String levelName = levelFileName.replace(".json", "");
             String savePath = SAVE_DIRECTORY + File.separator + CURRENT_LEVEL_PREFIX + levelName + CURRENT_LEVEL_SUFFIX;
             File saveFile = new File(savePath);
 
             if (!saveFile.exists()) {
-                System.out.println("Save file not found: " + savePath);
+                GameLogger.info("Save file not found: " + savePath);
                 return null;
             }
 
             String content = new String(Files.readAllBytes(Paths.get(savePath)));
-            System.out.println("Loaded save content length: " + content.length());
+            GameLogger.info("Loaded save content length: " + content.length());
             return new JSONObject(content);
         } catch (Exception e) {
-            System.err.println("Error loading level state: " + e.getMessage());
-            e.printStackTrace();
+            GameLogger.exception("Error loading level state for " + levelFileName, e);
             return null;
         }
     }
@@ -201,6 +209,7 @@ public class SaveManager {
      * @param levelFileName The name of the level file to keep
      */
     private static void deleteOtherLevelStates(String levelFileName) {
+        GameLogger.info("Cleaning up other level states, keeping only: " + levelFileName);
         String levelToKeep = levelFileName.replace(".json", "");
         String pathToKeep = CURRENT_LEVEL_PREFIX + levelToKeep + CURRENT_LEVEL_SUFFIX;
 
@@ -217,7 +226,7 @@ public class SaveManager {
                         fileName.endsWith(CURRENT_LEVEL_SUFFIX) &&
                         !fileName.equals(pathToKeep)) {
                     file.delete();
-                    System.out.println("Deleted saved state: " + fileName);
+                    GameLogger.info("Deleted saved state: " + fileName);
                 }
             }
         }
@@ -235,6 +244,8 @@ public class SaveManager {
                 CURRENT_LEVEL_PREFIX + levelName + CURRENT_LEVEL_SUFFIX;
 
         File saveFile = new File(savePath);
-        return saveFile.exists();
+        boolean exists = saveFile.exists();
+        GameLogger.info("Checking for saved state for level " + levelFileName + ": " + (exists ? "found" : "not found"));
+        return exists;
     }
 }

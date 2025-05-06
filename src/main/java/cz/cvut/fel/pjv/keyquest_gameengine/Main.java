@@ -15,11 +15,20 @@ public class Main extends Application {
                 params.getUnnamed().contains("--logging") ||
                 params.getUnnamed().contains("-l")) {
             GameLogger.setLoggingEnabled(true);
+            GameLogger.setFileLoggingEnabled(true); // Přidejte tento řádek
             GameLogger.info("Logging enabled via command line parameter");
         }
 
         GameController gameController = new GameController(stage);
         gameController.start();
+    }
+
+    @Override
+    public void stop() throws Exception {
+        // Automatically called
+        GameLogger.info("Application shutting down");
+        GameLogger.shutdown();
+        super.stop();
     }
 
     public static void main(String[] args) {

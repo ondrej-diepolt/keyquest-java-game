@@ -7,6 +7,7 @@ import java.net.URL;
 
 import java.io.InputStream;
 import java.util.*;
+import cz.cvut.fel.pjv.keyquest_gameengine.Logging.GameLogger;
 
 /**
  * The central class managing the game state and logic.
@@ -48,6 +49,7 @@ public class GameModel {
      * @param levelFileName Name of the JSON level file to load
      */
     public GameModel(String levelFileName) {
+        GameLogger.info("Creating GameModel from level file: " + levelFileName);
         this.jsonLevelName = levelFileName;
         this.jsonTilesName = "tiles.json";
 
@@ -68,6 +70,7 @@ public class GameModel {
      * Creates a new GameModel with the default level (test.json).
      */
     public GameModel() {
+        GameLogger.info("Creating GameModel with default level");
         this.jsonLevelName = "test.json";
         this.jsonTilesName = "tiles.json";
 
@@ -91,6 +94,7 @@ public class GameModel {
      * @param savedState JSON object containing the saved game state
      */
     public GameModel(JSONObject savedState) {
+        GameLogger.info("Creating GameModel from saved state");
         // Initialize basic attributes
         this.worldItem = new ArrayList<>();
         this.worldObjects = new ArrayList<>();
@@ -158,8 +162,7 @@ public class GameModel {
                 setXY = true;
             }
         } catch (Exception e) {
-            System.err.println("Error reading player start position: " + e.getMessage());
-            e.printStackTrace();
+            GameLogger.exception("Error reading player start position", e);
         }
 
         if (setXY) {
@@ -168,9 +171,11 @@ public class GameModel {
             double pixelX = x * 32;
             double pixelY = y * 32;
             this.player = new Player(pixelX, pixelY, characterScale);
+            GameLogger.info("Player created at position: (" + pixelX + "," + pixelY + ")");
         } else {
             // Default fallback position if no valid start position found
             this.player = new Player(120, 60, characterScale);
+            GameLogger.warning("Using default player position (120,60) due to missing or invalid start position");
         }
     }
 
@@ -186,6 +191,7 @@ public class GameModel {
             // Check if keyFragments array exists in the JSON
             if (levelObject.has("keyFragments")) {
                 JSONArray fragments = levelObject.getJSONArray("keyFragments");
+                GameLogger.info("Found " + fragments.length() + " key fragments in level data");
 
                 // Process each key fragment and add to the world
                 for (int i = 0; i < fragments.length(); i++) {
@@ -210,7 +216,7 @@ public class GameModel {
                             fragmentImage = new Image(imageFileName);
                         }
                     } catch (Exception e) {
-                        System.err.println("Failed to load image: " + imageFileName);
+                        GameLogger.error("Failed to load image: " + imageFileName);
                         fragmentImage = null;
                     }
 
@@ -227,17 +233,19 @@ public class GameModel {
                     }
 
                     worldItem.add(keyFragment);
+                    GameLogger.info("Added key fragment " + fragmentId + " at position (" + pixelX + "," + pixelY + ")");
                 }
             }
             // Connect the required fragments to the key object
             // This defines which fragments need to be collected to craft the key
             if (this.key != null) {
                 this.key.setRequiredFragments(requiredFragments);
+                GameLogger.info("Set " + requiredFragments.size() + " required fragments for key: " +
+                        String.join(", ", requiredFragments));
             }
 
         } catch (Exception e) {
-            System.err.println("Error loading key fragments: " + e.getMessage());
-            e.printStackTrace();
+            GameLogger.exception("Error loading key fragments", e);
         }
     }
 
@@ -252,6 +260,7 @@ public class GameModel {
 
             if (levelObject.has("worldObjects")){
                 JSONArray objects = levelObject.getJSONArray("worldObjects");
+                GameLogger.info("Found " + objects.length() + " world objects in level data");
 
                 for (int i = 0; i < objects.length(); i++) {
                     JSONObject objectData = objects.getJSONObject(i);
@@ -306,19 +315,18 @@ public class GameModel {
                             break;
 
                         default:
-                            System.err.println("Unknown object class: " + className);
+                            GameLogger.warning("Unknown object class: " + className);
                             continue;
                     }
 
                     if (worldObject != null) {
                         worldObjects.add(worldObject);
-                        System.out.println("Added " + className + " at position (" + pixelX + "," + pixelY + ")");
+                        GameLogger.info("Added " + className + " at position (" + pixelX + "," + pixelY + ")");
                     }
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error loading world objects: " + e.getMessage());
-            e.printStackTrace();
+            GameLogger.exception("Error loading world objects", e);
         }
     }
 
@@ -332,6 +340,7 @@ public class GameModel {
             // Check if NPC array exists in the JSON
             if (levelObject.has("NPC")) {
                 JSONArray npcs = levelObject.getJSONArray("NPC");
+                GameLogger.info("Found " + npcs.length() + " NPCs in level data");
 
                 // Process each NPC in the array and add to the world
                 for (int i = 0; i < npcs.length(); i++) {
@@ -362,12 +371,11 @@ public class GameModel {
                     // Create a new NPC and add it to the world
                     NPC npc = new NPC(pixelX, pixelY, npcImage, 1.0, true);
                     worldNPC.add(npc);
-                    System.out.println("Added NPC " + npcId + " at position (" + pixelX + "," + pixelY + ")");
+                    GameLogger.info("Added NPC " + npcId + " at position (" + pixelX + "," + pixelY + ")");
                 }
             }
         } catch (Exception e) {
-            System.err.println("Error loading NPCs: " + e.getMessage());
-            e.printStackTrace();
+            GameLogger.exception("Error loading NPCs", e);
         }
     }
 
@@ -414,15 +422,15 @@ public class GameModel {
                     keyImage = new Image(keyImageName);
                 }
             } catch (Exception e) {
-                System.err.println("Error loading key image: " + e.getMessage());
+                GameLogger.error("Error loading key image: " + e.getMessage());
                 keyImage = null;
             }
 
             // Create the key with basic properties
             this.key = new Key(x, y, "key_" + keyId, keyId, keyImage, 1.0, false);
+            GameLogger.info("Created key with ID: " + keyId);
         } catch (Exception e) {
-            System.err.println("Error creating final key: " + e.getMessage());
-            e.printStackTrace();
+            GameLogger.exception("Error creating final key", e);
             this.key = new Key();
         }
     }
@@ -450,10 +458,10 @@ public class GameModel {
                     gameMap[i][j] = rowArray.getInt(j);
                 }
             }
+            GameLogger.info("Extracted map data: " + rows + "x" + cols + " tiles");
             return gameMap;
         } catch (Exception e) {
-            System.err.println("Error parsing map data: " + e.getMessage());
-            e.printStackTrace();
+            GameLogger.exception("Error parsing map data", e);
             // Return small empty map as fallback in case of error
             return new int[10][10];
         }
@@ -481,16 +489,16 @@ public class GameModel {
             double playerY = player.getY();
             key.setPosition(playerX, playerY);
 
-            System.out.println("Key crafted");
+            GameLogger.info("Key crafted successfully");
 
             // Add key to world items if not already present
             // This makes it available for pickup
             if (!worldItem.contains(key)) {
                 worldItem.add(key);
-                System.out.println("Key added to world items list");
+                GameLogger.info("Key added to world items list");
             }
         } else {
-            System.out.println("Key not crafted");
+            GameLogger.info("Key not crafted - missing conditions");
         }
     }
 
@@ -501,17 +509,19 @@ public class GameModel {
      */
     private void loadJsonLevel(String levelFileName) {
         try {
+            GameLogger.info("Loading level file: " + levelFileName);
             InputStream inputStream = getClass().getClassLoader().getResourceAsStream(levelFileName);
 
             if (inputStream == null) {
-                System.err.println("level1.json not found");
+                GameLogger.error("Level file not found: " + levelFileName);
                 return;
             }
 
             Scanner scanner = new Scanner(inputStream).useDelimiter("\\A");
             this.jsonLevel = scanner.hasNext() ? scanner.next() : "";
+            GameLogger.info("Level file loaded successfully: " + levelFileName);
         } catch (Exception e) {
-            e.printStackTrace();
+            GameLogger.exception("Error loading level file: " + levelFileName, e);
         }
     }
 
@@ -525,9 +535,11 @@ public class GameModel {
         Map<Integer, Tile> tileDefinitions = new HashMap<>();
 
         try {
+            GameLogger.info("Loading tile definitions from: " + tileFileName);
             InputStream inputStream = getClass().getClassLoader().getResourceAsStream(tileFileName);
 
             if (inputStream == null) {
+                GameLogger.warning("Tile definition file not found: " + tileFileName + ", using default definitions");
                 return loadDefaultTileDefinition();
             }
 
@@ -574,15 +586,16 @@ public class GameModel {
                     }
 
                     tileDefinitions.put(id, newTile);
-                    System.out.println("Loaded tile ID " + id + " with image: " + imageName);
+                    GameLogger.info("Loaded tile ID " + id + " with image: " + imageName);
                 } catch (Exception e) {
-                    System.err.println("Error loading tile ID " + key + ": " + e.getMessage());
+                    GameLogger.error("Error loading tile ID " + key + ": " + e.getMessage());
                 }
             }
             scanner.close();
+            GameLogger.info("Loaded " + tileDefinitions.size() + " tile definitions");
 
         } catch (Exception e) {
-            e.printStackTrace();
+            GameLogger.exception("Error loading tile definitions", e);
             return loadDefaultTileDefinition();
         }
 
@@ -595,6 +608,7 @@ public class GameModel {
      * @return A map of tile IDs to default Tile objects
      */
     private Map<Integer, Tile> loadDefaultTileDefinition() {
+        GameLogger.warning("Using default tile definitions");
         Map<Integer, Tile> tileDefinitions = new HashMap<>();
         Image image1 = new Image("grass.png");
         Image image2 = new Image("dirt.png");
@@ -744,6 +758,7 @@ public class GameModel {
      * @return JSON object containing the complete game state
      */
     public JSONObject exportCurrentState(int elapsedSeconds) {
+        GameLogger.info("Exporting current game state");
         JSONObject state = new JSONObject();
 
         // Store level file name for later loading
@@ -859,6 +874,7 @@ public class GameModel {
         // Export the complete tile map
         state.put("tiles", new JSONArray(tileMap.getMapData()));
 
+        GameLogger.info("Game state exported successfully");
         return state;
     }
 
@@ -878,6 +894,7 @@ public class GameModel {
      * @param savedState The saved game state to apply
      */
     private void updateAdditionalStates(JSONObject savedState) {
+        GameLogger.info("Updating additional game states from saved state");
         if (savedState.has("player") && player != null) {
             JSONObject playerState = savedState.getJSONObject("player");
 
@@ -896,6 +913,7 @@ public class GameModel {
             // In updateAdditionalStates method
             if (playerState.has("inventory")) {
                 JSONArray inventoryArray = playerState.getJSONArray("inventory");
+                GameLogger.info("Restoring " + inventoryArray.length() + " inventory items");
 
                 for (int i = 0; i < inventoryArray.length(); i++) {
                     String itemId = inventoryArray.getString(i);
@@ -930,6 +948,7 @@ public class GameModel {
         // Update key state
         if (savedState.has("key") && key != null) {
             JSONObject keyData = savedState.getJSONObject("key");
+            GameLogger.info("Restoring key state");
 
             if (keyData.has("hasAllFragments")) {
                 key.setHasAllFragments(keyData.getBoolean("hasAllFragments"));
@@ -981,6 +1000,7 @@ public class GameModel {
                                 boolean closed = objData.getBoolean("closed");
                                 if (!closed) {
                                     gate.openGate();
+                                    GameLogger.info("Gate " + gateId + " restored to open state");
                                 }
                             }
                             break;
@@ -989,5 +1009,6 @@ public class GameModel {
                 }
             }
         }
+        GameLogger.info("Game state restoration completed successfully");
     }
 }

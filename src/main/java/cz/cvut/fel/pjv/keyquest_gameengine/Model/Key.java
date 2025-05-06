@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.keyquest_gameengine.Model;
 
+import cz.cvut.fel.pjv.keyquest_gameengine.Logging.GameLogger;
 import javafx.scene.image.Image;
 import java.util.ArrayList;
 import java.util.List;
@@ -87,7 +88,12 @@ public class Key extends Item {
      * @param hasAllFragments True if all required fragments are collected
      */
     public void setHasAllFragments(boolean hasAllFragments) {
+        boolean changed = this.hasAllFragments != hasAllFragments;
         this.hasAllFragments = hasAllFragments;
+
+        if (changed && hasAllFragments) {
+            GameLogger.info("Key '" + keyId + "' has all fragments collected");
+        }
     }
 
     /**
@@ -109,11 +115,31 @@ public class Key extends Item {
     }
 
     /**
+     * Sets the visibility of the key.
+     *
+     * @param visible True to make the key visible, false to hide it
+     */
+    @Override
+    public void setVisible(boolean visible) {
+        boolean changed = this.visible != visible;
+        super.setVisible(visible);
+
+        if (changed) {
+            GameLogger.info("Key '" + keyId + "' visibility set to: " + visible);
+        }
+    }
+
+    /**
      * Sets the crafted state of the key.
      *
      * @param crafted True if the key is crafted, false otherwise
      */
     public void setCrafted(boolean crafted) {
+        boolean changed = this.crafted != crafted;
         this.crafted = crafted;
+
+        if (changed && crafted) {
+            GameLogger.info("Key '" + keyId + "' has been crafted");
+        }
     }
 }

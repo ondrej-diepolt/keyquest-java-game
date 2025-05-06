@@ -78,30 +78,36 @@ public class GameController {
         this.mainMenuView = new MainMenu(this.stage);
         FontManager.initialize();
 
+
         MainMenu.MenuCallback menuCallback = new MainMenu.MenuCallback() {
             @Override
             public void onPlayClicked() {
+                GameLogger.info("User clicked Play Game button");
             }
 
             @Override
             public void onExitClicked() {
+                GameLogger.info("User clicked Exit button");
                 stage.close();
             }
 
             @Override
             public void onLevel1Clicked() {
+                GameLogger.info("User selected Level 1");
                 currentLevelIndex = 0;
                 initGame("level1.json");
             }
 
             @Override
             public void onLevel2Clicked() {
+                GameLogger.info("User selected Level 2");
                 currentLevelIndex = 1;
                 initGame("level2.json");
             }
 
             @Override
             public void onLevel3Clicked() {
+                GameLogger.info("User selected Level 3");
                 currentLevelIndex = 2;
                 initGame("level3.json");
             }
@@ -211,13 +217,13 @@ public class GameController {
                 boolean saved = SaveManager.saveCurrentLevelState(model.getJsonLevelName(), currentState);
 
                 if (saved) {
-                    System.out.println("Game state saved successfully");
+                    GameLogger.info("Game state saved successfully");
 
                     stopGameLoop();
 
                     mainMenuView.showMenu();
                 } else {
-                    System.err.println("Failed to save game state");
+                    GameLogger.info("Failed to save game state");
                 }
             }
         });
@@ -781,7 +787,8 @@ public class GameController {
                 if (tileMap.isDeadlyAt(col, row)) {
                     // Apply damage to player
                     damagePlayer();
-                    System.out.println("Player hit deadly tile! Lives remaining: " + player.getLives());
+
+                    GameLogger.info("Player collided with deadly tile at [" + col + "," + row + "]");
                     return;
                 }
             }
@@ -801,6 +808,7 @@ public class GameController {
                 Spike spike = (Spike) obj;
                 if (isPlayerCollidingWithSpike(player, spike)) {
                     damagePlayer();
+                    GameLogger.info("Player collided with spike at (" + spike.getX() + "," + spike.getY() + ")");
                     return;
                 }
             }
@@ -822,10 +830,12 @@ public class GameController {
 
                 if (collisionType == 1) {
                     damagePlayer();
+                    GameLogger.info("Player took damage from NPC collision at (" + npc.getX() + "," + npc.getY() + ")");
                     return;
                 } else if (collisionType == 2) {
                     killNPC(npc);
                     player.setVelocityY(-7.0);
+                    GameLogger.info("Player eliminated NPC by jumping on its head at (" + npc.getX() + "," + npc.getY() + ")");
                     return;
                 }
             }
@@ -1240,7 +1250,7 @@ public class GameController {
      */
     private void killNPC(NPC npc) {
         npc.setDead(true);
-        System.out.println("NPC killed!");
+        GameLogger.info("NPC killed!");
     }
 
     /**

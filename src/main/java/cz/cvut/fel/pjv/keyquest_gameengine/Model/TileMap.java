@@ -1,6 +1,8 @@
 package cz.cvut.fel.pjv.keyquest_gameengine.Model;
 
 
+import cz.cvut.fel.pjv.keyquest_gameengine.Logging.GameLogger;
+
 /**
  * Represents a 2D grid of tiles for the game world
  */
@@ -49,6 +51,7 @@ public class TileMap {
      */
     public void populateTileMap(java.util.Map<Integer, Tile> tileDefinitions) {
         if (intMap == null || tileDefinitions == null) {
+            GameLogger.warning("Cannot populate tile map - null map data or tile definitions");
             return;
         }
 
@@ -65,6 +68,9 @@ public class TileMap {
                 tileMap[y][x] = tileDef;
             }
         }
+
+
+        GameLogger.info("Tile map populated: " + width + "x" + height + " tiles");
     }
 
 

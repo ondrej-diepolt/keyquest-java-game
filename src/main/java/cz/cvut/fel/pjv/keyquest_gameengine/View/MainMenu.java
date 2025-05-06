@@ -81,6 +81,7 @@ public class MainMenu {
 
         stage.setScene(mainMenuScene);
         stage.show();
+        GameLogger.info("Main menu displayed");
     }
 
     /**
@@ -131,9 +132,11 @@ public class MainMenu {
             boolean newState = !GameLogger.isLoggingEnabled();
             if (newState) {
                 GameLogger.setLoggingEnabled(true);
+                GameLogger.setFileLoggingEnabled(true);
                 GameLogger.info("Logging enabled via UI");
             } else {
                 GameLogger.info("Logging disabled via UI");
+                GameLogger.setFileLoggingEnabled(false);
                 GameLogger.setLoggingEnabled(false);
             }
             loggingToggleButton.setText("Logging: " + (newState ? "ON" : "OFF"));
@@ -320,6 +323,7 @@ public class MainMenu {
         }
 
         stage.setScene(levelSelectScene);
+        GameLogger.info("Level selection screen displayed");
     }
 
     /**
@@ -343,13 +347,6 @@ public class MainMenu {
 
     /**
      * Updates which levels are available based on game progress.
-     *
-     * @param level1Available True if level 1 is available
-     * @param level2Available True if level 2 is available
-     * @param level3Available True if level 3 is available
-     * @param level1Completed True if level 1 is completed
-     * @param level2Completed True if level 2 is completed
-     * @param level3Completed True if level 3 is completed
      */
     public void updateLevelAvailability(boolean level1Available, boolean level2Available, boolean level3Available,
                                         boolean level1Completed, boolean level2Completed, boolean level3Completed) {
@@ -372,6 +369,13 @@ public class MainMenu {
             updateButtonStyle(level2Button, level2Available, level2Completed);
             updateButtonStyle(level3Button, level3Available, level3Completed);
         }
+
+        GameLogger.info("Level availability updated: L1=" + (level1Available ? "available" : "locked") +
+                (level1Completed ? "/completed" : "") +
+                ", L2=" + (level2Available ? "available" : "locked") +
+                (level2Completed ? "/completed" : "") +
+                ", L3=" + (level3Available ? "available" : "locked") +
+                (level3Completed ? "/completed" : ""));
     }
 
     /**

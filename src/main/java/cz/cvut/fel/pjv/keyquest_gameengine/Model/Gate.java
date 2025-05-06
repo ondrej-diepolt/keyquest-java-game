@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.keyquest_gameengine.Model;
 
+import cz.cvut.fel.pjv.keyquest_gameengine.Logging.GameLogger;
 import javafx.scene.image.Image;
 
 /**
@@ -32,14 +33,24 @@ public class Gate extends WorldObject {
      * Closes the gate, preventing the player from passing through.
      */
     public void closeGate() {
+        boolean wasAlreadyClosed = closed;
         closed = true;
+
+        if (!wasAlreadyClosed) {
+            GameLogger.info("Gate '" + getId() + "' has been closed");
+        }
     }
 
     /**
      * Opens the gate, allowing the player to pass through and complete the level.
      */
     public void openGate() {
+        boolean wasAlreadyOpen = !closed;
         closed = false;
+
+        if (!wasAlreadyOpen) {
+            GameLogger.info("Gate '" + getId() + "' has been opened");
+        }
     }
 
     /**

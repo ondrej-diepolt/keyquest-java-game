@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.keyquest_gameengine.Model;
 
 import javafx.scene.image.Image;
+import cz.cvut.fel.pjv.keyquest_gameengine.Logging.GameLogger;
 
 import java.net.URL;
 import java.util.ArrayList;
@@ -117,6 +118,7 @@ public class Player extends Creature {
         }
 
         updateHitboxes();
+        GameLogger.info("Player initialized with " + lives + " lives");
     }
 
     @Override
@@ -150,6 +152,7 @@ public class Player extends Creature {
             jumpCooldownCounter = JUMP_COOLDOWN_FRAMES;
         }
     }
+
     @Override
     public void update(double deltaTime) {
         super.update(deltaTime);
@@ -259,6 +262,7 @@ public class Player extends Creature {
         this.isMovingRight = true;
         facingRight = true;
     }
+
     @Override
     public void moveLeft(double deltaTime) {
         if (isSliding) {
@@ -327,6 +331,16 @@ public class Player extends Creature {
      */
     public void pickupItem(Item item) {
         inventory.add(item);
+
+        // Log different item types appropriately
+        if (item instanceof KeyFragment) {
+            GameLogger.info("Player collected key fragment: " + ((KeyFragment)item).getFragmentId());
+        } else if (item instanceof Key) {
+            GameLogger.info("Player collected the complete key");
+            setHaveCompleteKey(true);
+        } else {
+            GameLogger.info("Player collected item: " + item.getId());
+        }
     }
 
     /**
@@ -349,8 +363,32 @@ public class Player extends Creature {
         return false;
     }
 
+    /**
+     * Applies damage to the player and handles invulnerability
+     */
+    public void takeDamage() {
+        if (!isInvulnerable && lives > 0) {
+            lives--;
+            GameLogger.info("Player took damage. Lives remaining: " + lives);
 
+            // Make player temporarily invulnerable to prevent multiple rapid damage
+            isInvulnerable = true;
+            invulnerabilityCounter = INVULNERABILITY_FRAMES;
 
+            // Start visual flashing effect to indicate invulnerability period
+            isFlashing = true;
+            flashCounter = 0;
+            flashVisibility = true;
+
+            // Apply "knockback" effect after taking damage
+            bounce();
+
+            // Log player death as a critical event
+            if (lives <= 0) {
+                GameLogger.warning("Player has died");
+            }
+        }
+    }
 
     /**
      * Check if player is currently invulnerable
@@ -394,7 +432,12 @@ public class Player extends Creature {
     }
 
     public void setHaveCompleteKey(boolean hasKey) {
+        boolean changed = this.hasCompleteKey != hasKey;
         this.hasCompleteKey = hasKey;
+
+        if (changed && hasKey) {
+            GameLogger.info("Player now has the complete key");
+        }
     }
 
     /**
@@ -436,23 +479,6 @@ public class Player extends Creature {
         return isMovingRight;
     }
 
-    public void takeDamage() {
-        if (!isInvulnerable && lives > 0) {
-            lives--;
-            // Make player temporarily invulnerable to prevent multiple rapid damage
-            isInvulnerable = true;
-            invulnerabilityCounter = INVULNERABILITY_FRAMES;
-
-            // Start visual flashing effect to indicate invulnerability period
-            isFlashing = true;
-            flashCounter = 0;
-            flashVisibility = true;
-
-            // Apply "knockback" effect after taking damage
-            bounce();
-        }
-    }
-
     /**
      * Makes the player bounce slightly when hit
      */
@@ -492,6 +518,7 @@ public class Player extends Creature {
 
     private void initializeAnimations() {
         try {
+            GameLogger.debug("Initializing player animations");
             double targetWidth = 82;
             double targetHeight = 111;
 
@@ -572,12 +599,9 @@ public class Player extends Creature {
             }
 
         } catch (Exception e) {
-            System.err.println("Failed to initialize animation: " + e.getMessage());
-            e.printStackTrace();
+            GameLogger.exception("Failed to initialize player animations", e);
         }
     }
-
-
 
     private Animation loadAnimation(String basePath, int frameCount, double duration,
                                     double targetWidth, double targetHeight) {
@@ -638,6 +662,7 @@ public class Player extends Creature {
                 }
                 if (currentAnimation != null) {
                     currentAnimation.reset();
+                    GameLogger.debug("Missing animation for state: " + newState + ", falling back to IDLE");
                 }
             }
         }
@@ -654,6 +679,7 @@ public class Player extends Creature {
                         false);
             } else {
                 // Fallback to direct path
+                GameLogger.warning("Image resource not found: " + path);
                 return new Image(path,
                         targetWidth,
                         targetHeight,
@@ -661,8 +687,7 @@ public class Player extends Creature {
                         false);
             }
         } catch (Exception e) {
-            System.err.println("Failed to load image: " + path);
-            e.printStackTrace();
+            GameLogger.exception("Failed to load image: " + path, e);
             return null;
         }
     }
@@ -707,8 +732,16 @@ public class Player extends Creature {
 
     @Override
     public void setPosition(double x, double y) {
+        // Detect large position changes that might indicate teleportation
+        double oldX = this.x;
+        double oldY = this.y;
         super.setPosition(x, y);
         updateHitboxes();
+
+        // Log significant teleportation (for respawning or checkpoints)
+        if (Math.abs(oldX - x) > 100 || Math.abs(oldY - y) > 100) {
+            GameLogger.info("Player teleported to position (" + x + ", " + y + ")");
+        }
     }
 
     public void startSliding() {
@@ -739,7 +772,17 @@ public class Player extends Creature {
     }
 
     public void setLives(int currLives){
+        int oldLives = this.lives;
         this.lives = currLives;
+
+        // Log significant life changes
+        if (currLives <= 0 && oldLives > 0) {
+            GameLogger.warning("Player died - lives reduced to zero");
+        } else if (currLives > oldLives) {
+            GameLogger.info("Player gained " + (currLives - oldLives) + " lives. Total lives: " + currLives);
+        } else if (currLives < oldLives) {
+            GameLogger.info("Player lost " + (oldLives - currLives) + " lives. Remaining lives: " + currLives);
+        }
     }
 
     public void setJumping(boolean jumping) {
@@ -748,5 +791,4 @@ public class Player extends Creature {
             this.coyoteTimeCounter = 0;
         }
     }
-
 }

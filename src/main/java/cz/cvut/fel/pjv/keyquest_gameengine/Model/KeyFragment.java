@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.keyquest_gameengine.Model;
 
+import cz.cvut.fel.pjv.keyquest_gameengine.Logging.GameLogger;
 import javafx.scene.image.Image;
 
 /**
@@ -34,5 +35,20 @@ public class KeyFragment extends Item {
      */
     public String getFragmentId() {
         return fragmentId;
+    }
+
+    /**
+     * Sets whether this fragment has been collected.
+     *
+     * @param collected True if the fragment has been collected
+     */
+    @Override
+    public void setCollected(boolean collected) {
+        boolean changed = this.collected != collected;
+        super.setCollected(collected);
+
+        if (changed && collected) {
+            GameLogger.info("Key fragment '" + fragmentId + "' has been collected");
+        }
     }
 }
