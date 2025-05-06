@@ -13,6 +13,19 @@ import javafx.scene.text.FontWeight;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Renders the Heads-Up Display (HUD) elements of the game.
+ *
+ * This class is responsible for drawing the player's UI elements including:
+ * <ul>
+ *   <li>Health display (hearts)</li>
+ *   <li>Inventory panel with collected items</li>
+ *   <li>Game timer</li>
+ * </ul>
+ *
+ * The HUD remains fixed on screen and is rendered on top of the game world.
+ * It provides visual feedback about the player's status and collected items.
+ */
 public class HUDView {
     private GraphicsContext gc;
     private Image heartImage;
@@ -34,6 +47,13 @@ public class HUDView {
     private final Color panelBackgroundColor = new Color(0.3, 0.3, 0.3, 1.0);
     private final Color panelBorderColor = new Color(0.8, 0.8, 0.8, 1.0);
 
+    /**
+     * Creates a new HUD view with the specified dimensions.
+     *
+     * @param gc The graphics context to draw on
+     * @param screenWidth Width of the game screen in pixels
+     * @param screenHeight Height of the game screen in pixels
+     */
     public HUDView(GraphicsContext gc, double screenWidth, double screenHeight) {
         this.gc = gc;
         this.panelWidth = screenWidth;
@@ -42,19 +62,32 @@ public class HUDView {
     }
 
     /**
-     * Initialize inventory slots with references to the actual items
+     * Initializes the inventory display with the specified items.
+     * Sets up references to key fragments and the complete key.
+     *
+     * @param fragments List of key fragments available in the level
+     * @param key The complete key object
      */
     public void initializeInventory(List<KeyFragment> fragments, Key key) {
         this.keyFragments = new ArrayList<>(fragments);
         this.key = key;
     }
 
+    /**
+     * Renders all HUD elements based on the player's current state.
+     * Draws the panel background, health, inventory, and other UI elements.
+     *
+     * @param player The player character
+     */
     public void render(Player player) {
         drawPanel();
         drawHearts(player.getLives(), Player.getINITIAL_LIVES());
         drawInventorySlots(player);
     }
 
+    /**
+     * Draws the main panel background and border.
+     */
     public void drawPanel() {
         gc.setFill(panelBackgroundColor);
         gc.fillRect(0, panelY, panelWidth, panelHeight);
@@ -65,6 +98,12 @@ public class HUDView {
         gc.strokeRect(0, panelY, panelWidth, panelHeight);
     }
 
+    /**
+     * Draws the player's health as a series of heart icons.
+     *
+     * @param lives Current number of player lives
+     * @param maxLives Maximum number of lives possible
+     */
     private void drawHearts(int lives, int maxLives) {
         for (int i = 0; i < maxLives; i++) {
             if (i < lives) {
@@ -74,7 +113,10 @@ public class HUDView {
     }
 
     /**
-     * Draw inventory slots with items if they're collected
+     * Draws the player's inventory slots with collected items.
+     * Shows key fragments and the complete key if collected.
+     *
+     * @param player The player character with inventory
      */
     private void drawInventorySlots(Player player) {
         int totalSlots = keyFragments.size() + 1; // +1 for key
@@ -142,7 +184,10 @@ public class HUDView {
     }
 
     /**
-     * Draw an empty inventory slot
+     * Draws an empty inventory slot.
+     *
+     * @param x X-coordinate of the slot
+     * @param y Y-coordinate of the slot
      */
     private void drawEmptySlot(double x, double y) {
         gc.setFill(EMPTY_SLOT_COLOR);
@@ -155,7 +200,10 @@ public class HUDView {
     }
 
     /**
-     * Draw an empty key slot (slightly different style)
+     * Draws an empty key slot with a special gold border.
+     *
+     * @param x X-coordinate of the slot
+     * @param y Y-coordinate of the slot
      */
     private void drawEmptyKeySlot(double x, double y) {
         gc.setFill(EMPTY_SLOT_COLOR);
@@ -167,7 +215,13 @@ public class HUDView {
     }
 
     /**
-     * Draw an item at a specific position
+     * Draws an item image in a specified location.
+     *
+     * @param itemImage The image to draw
+     * @param x X-coordinate for drawing
+     * @param y Y-coordinate for drawing
+     * @param width Width of the item in pixels
+     * @param height Height of the item in pixels
      */
     public void drawItem(Image itemImage, double x, double y, double width, double height) {
         gc.setImageSmoothing(false);
@@ -175,7 +229,8 @@ public class HUDView {
     }
 
     /**
-     * Draws the timer on the right side of the panel
+     * Draws the game timer displaying elapsed time.
+     *
      * @param elapsedSeconds Total elapsed time in seconds
      */
     public void drawTimer(int elapsedSeconds) {
@@ -193,16 +248,18 @@ public class HUDView {
     }
 
     /**
-     * Gets the panel height
-     * @return Height of the bottom panel
+     * Gets the height of the HUD panel.
+     *
+     * @return Height of the bottom panel in pixels
      */
     public double getPanelHeight() {
         return panelHeight;
     }
 
     /**
-     * Gets the Y position of the panel
-     * @return Y coordinate of the top of the panel
+     * Gets the Y position of the HUD panel.
+     *
+     * @return Y-coordinate of the top of the panel
      */
     public double getPanelY() {
         return panelY;

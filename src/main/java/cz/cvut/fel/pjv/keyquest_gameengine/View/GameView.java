@@ -9,6 +9,18 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+/**
+ * Handles rendering of the game's graphical elements.
+ *
+ * This class is responsible for drawing all visual components including the game world,
+ * characters, items, and UI overlays. It manages the JavaFX stage and scene,
+ * providing methods to render game elements with proper positioning and scaling.
+ * It also handles the rendering of special screens like pause menu, death screen,
+ * and win screen.
+ *
+ * The GameView forms part of the MVC pattern, serving as the View component
+ * that translates the game model into visible elements for the player.
+ */
 public class GameView {
     private final Stage stage;
     private Canvas canvas;
@@ -17,10 +29,22 @@ public class GameView {
 
     private PauseMenuCallback pauseMenuCallback;
 
+    /**
+     * Creates a new GameView attached to the specified stage.
+     *
+     * @param stage The JavaFX stage to render the game on
+     */
     public GameView(Stage stage) {
         this.stage = stage;
     }
 
+    /**
+     * Initializes the game scene with specified dimensions.
+     * Creates a canvas and graphics context for rendering.
+     *
+     * @param width Width of the game viewport in pixels
+     * @param height Height of the game viewport in pixels
+     */
     public void initializeScene(double width, double height) {
         canvas = new Canvas(width, height);
         gc = canvas.getGraphicsContext2D();
@@ -34,21 +58,55 @@ public class GameView {
         stage.show();
     }
 
+    /**
+     * Draws the background image.
+     *
+     * @param backgroundImage Image to use as the background
+     */
     public void drawBackground(Image backgroundImage) {
         gc.drawImage(backgroundImage, 0, 0);
     }
 
+    /**
+     * Draws the player character with proper orientation.
+     *
+     * @param characterImage The sprite image to draw
+     * @param x X-coordinate for drawing
+     * @param y Y-coordinate for drawing
+     * @param width Width of the character in pixels
+     * @param height Height of the character in pixels
+     * @param facingRight True if character should face right, false if left
+     */
     public void drawCharacter(Image characterImage, double x, double y, double width, double height, boolean facingRight) {
         gc.setImageSmoothing(false);
         gc.drawImage(characterImage, x, y, width, height);
         gc.restore();
     }
 
+    /**
+     * Draws an item in the game world.
+     *
+     * @param itemImage The sprite image to draw
+     * @param x X-coordinate for drawing
+     * @param y Y-coordinate for drawing
+     * @param width Width of the item in pixels
+     * @param height Height of the item in pixels
+     */
     public void drawItem(Image itemImage, double x, double y, double width, double height) {
         gc.setImageSmoothing(false);
         gc.drawImage(itemImage, x, y, width, height);
     }
 
+    /**
+     * Draws a single tile of the level map.
+     * Ensures pixel-perfect positioning for tile-based rendering.
+     *
+     * @param tileImage The tile image to draw
+     * @param x X-coordinate for drawing
+     * @param y Y-coordinate for drawing
+     * @param width Width of the tile in pixels
+     * @param height Height of the tile in pixels
+     */
     public void drawTile(Image tileImage, double x, double y, double width, double height) {
         if (tileImage != null) {
             // Cast to int to ensure pixel-perfect positioning
@@ -59,18 +117,47 @@ public class GameView {
         }
     }
 
+    /**
+     * Draws an NPC character in the game world.
+     *
+     * @param npcImage The sprite image to draw
+     * @param x X-coordinate for drawing
+     * @param y Y-coordinate for drawing
+     * @param width Width of the NPC in pixels
+     * @param height Height of the NPC in pixels
+     */
     public void drawNPC(Image npcImage, double x, double y, double width, double height) {
         gc.setImageSmoothing(false);
         gc.drawImage(npcImage, x, y, width, height);
         gc.restore();
     }
 
+    /**
+     * Interface for pause menu button callbacks.
+     * Allows the controller to handle button click events.
+     */
     public interface PauseMenuCallback {
+        /**
+         * Called when the Continue button is clicked.
+         */
         void onContinueClicked();
+
+        /**
+         * Called when the Restart button is clicked.
+         */
         void onRestartClicked();
+
+        /**
+         * Called when the Save Game button is clicked.
+         */
         void onSaveGameClicked();
     }
 
+    /**
+     * Renders the pause menu overlay with buttons.
+     * Creates a semi-transparent background and displays Continue,
+     * Restart, and Save Game buttons.
+     */
     public void renderPauseMenu() {
         StackPane root = (StackPane) scene.getRoot();
 
@@ -138,6 +225,11 @@ public class GameView {
         root.getChildren().add(buttonBox);
     }
 
+    /**
+     * Applies a consistent visual style to menu buttons.
+     *
+     * @param button The button to style
+     */
     private void applyButtonStyle(Button button) {
         String baseStyle = getButtonBaseStyle();
         String bgColor = "#555555";
@@ -148,6 +240,14 @@ public class GameView {
         setupHoverEffect(button, bgColor, textColor);
     }
 
+    /**
+     * Sets up hover effects for button interaction.
+     * Changes the button's appearance when the mouse hovers over it.
+     *
+     * @param button The button to add hover effects to
+     * @param bgColor Background color of the button
+     * @param textColor Text color of the button
+     */
     private void setupHoverEffect(Button button, String bgColor, String textColor) {
         button.setOnMouseEntered(null);
         button.setOnMouseExited(null);
@@ -169,7 +269,11 @@ public class GameView {
         });
     }
 
-    // Přidaná metoda pro základní styl tlačítek (zkopírováno z MainMenu)
+    /**
+     * Returns the base CSS style used for buttons.
+     *
+     * @return CSS style string
+     */
     private String getButtonBaseStyle() {
         return "-fx-focus-color: transparent; " +
                 "-fx-faint-focus-color: transparent; " +
@@ -181,15 +285,17 @@ public class GameView {
                 "-fx-padding: 5px 15px; ";
     }
 
+    /**
+     * Renders a death animation sequence.
+     * Currently just shows the death screen directly.
+     */
     public void renderDeathAnimation() {
-//        1. Close up
-//        2. Death Animation
-//        3.DeathScreen
         renderDeathScreen();
     }
 
     /**
      * Displays a death screen when the player loses all lives.
+     * Shows a game over message and restart instructions.
      */
     public void renderDeathScreen() {
         double screenWidth = scene.getWidth();
@@ -209,11 +315,17 @@ public class GameView {
         gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
     }
 
+    /**
+     * Displays a win screen when the player completes a level.
+     * Shows completion time and instructions to continue.
+     *
+     * @param completionTime Time taken to complete the level in seconds
+     */
     public void renderWinScreen(int completionTime) {
         double screenWidth = scene.getWidth();
         double screenHeight = scene.getHeight();
 
-        gc.setFill(new javafx.scene.paint.Color(0, 0.73, 0, 0.7)); // Zelené pozadí
+        gc.setFill(new javafx.scene.paint.Color(0, 0.73, 0, 0.7)); // Green background
         gc.fillRect(0, 0, screenWidth, screenHeight);
 
         gc.setFill(javafx.scene.paint.Color.WHITE);
@@ -234,18 +346,36 @@ public class GameView {
         gc.setTextAlign(javafx.scene.text.TextAlignment.LEFT);
     }
 
+    /**
+     * Gets the graphics context for drawing operations.
+     *
+     * @return The GraphicsContext object
+     */
     public GraphicsContext getGraphicsContext() {
         return gc;
     }
 
+    /**
+     * Gets the JavaFX scene object.
+     *
+     * @return The Scene object
+     */
     public Scene getScene() {
         return scene;
     }
 
+    /**
+     * Sets the callback handler for pause menu button events.
+     *
+     * @param callback The PauseMenuCallback implementation
+     */
     public void setPauseMenuCallback(PauseMenuCallback callback) {
         this.pauseMenuCallback = callback;
     }
 
+    /**
+     * Clears the pause menu by removing all children except the canvas.
+     */
     public void clearPauseMenu() {
         StackPane root = (StackPane) scene.getRoot();
 
@@ -254,6 +384,15 @@ public class GameView {
         }
     }
 
+    /**
+     * Draws a hitbox for debugging collision detection.
+     *
+     * @param x X-coordinate of the hitbox
+     * @param y Y-coordinate of the hitbox
+     * @param width Width of the hitbox
+     * @param height Height of the hitbox
+     * @param color Color to draw the hitbox outline
+     */
     public void drawHitbox(double x, double y, double width, double height, javafx.scene.paint.Color color) {
         gc.save();
 

@@ -17,7 +17,27 @@ import java.util.List;
 
 import static cz.cvut.fel.pjv.keyquest_gameengine.Model.Player.PlayerState.SLIDE;
 
-
+/**
+ * The central controller class for the KeyQuest game.
+ *
+ * This class coordinates the game logic, rendering, and user input. It manages
+ * the game loop, player movement, physics, camera control, collision detection,
+ * and level state. The controller connects the game model (game state) with the view
+ * (rendering) components and handles user interaction through keyboard input.
+ *
+ * Key responsibilities include:
+ * <ul>
+ *   <li>Initializing the game world and level data</li>
+ *   <li>Managing the game loop and frame timing</li>
+ *   <li>Processing player input</li>
+ *   <li>Updating game entities (player, NPCs, objects)</li>
+ *   <li>Handling collisions between game entities</li>
+ *   <li>Controlling the camera to follow the player</li>
+ *   <li>Coordinating rendering of the game world</li>
+ *   <li>Managing game state transitions (menus, death, level completion)</li>
+ *   <li>Saving and loading game progress</li>
+ * </ul>
+ */
 public class GameController {
     private GameModel model;
     private final GameView view;
@@ -44,7 +64,11 @@ public class GameController {
 
     private boolean levelCompleted = false;
 
-
+    /**
+     * Creates a new GameController for managing the game.
+     *
+     * @param stage The JavaFX stage to render the game on
+     */
     public GameController(Stage stage) {
         this.stage = stage;
         this.model = new GameModel();
@@ -59,7 +83,6 @@ public class GameController {
 
             @Override
             public void onExitClicked() {
-
                 stage.close();
             }
 
@@ -87,13 +110,22 @@ public class GameController {
         this.mainMenuView.setMenuCallback(menuCallback);
 
         updateMenuLevelAvailability();
-
     }
 
+    /**
+     * Starts the game by showing the main menu.
+     */
     public void start() {
         this.mainMenuView.showMenu();
     }
 
+    /**
+     * Initializes the game with the specified level file.
+     * Loads level data, sets up the player, camera, and input handlers,
+     * and starts the game loop.
+     *
+     * @param levelFileName The name of the JSON file containing level data
+     */
     public void initGame(String levelFileName) {
         levelCompleted = false;
 
@@ -124,12 +156,6 @@ public class GameController {
             elapsedSeconds = 0;
         }
 
-//
-//        if (savedState != null) {
-//            this.model = new GameModel(savedState);
-//        } else {
-//            this.model = new GameModel();
-//        }
         // Set a fixed viewport size
         int viewportWidth = 800;
         int viewportHeight = 600;
@@ -140,7 +166,7 @@ public class GameController {
         // Get the player from the model
         player = model.getPlayer();
 
-//        HUDView initialize
+        // HUDView initialize
         double screenWidth = view.getScene().getWidth();
         double screenHeight = view.getScene().getHeight();
         hudView = new HUDView(view.getGraphicsContext(), screenWidth, screenHeight);
@@ -149,9 +175,6 @@ public class GameController {
         Key key = model.getKey();
 
         hudView.initializeInventory(fragments, key);
-
-//        gameStartTime = System.currentTimeMillis();
-//        elapsedSeconds = 0;
 
         cameraX = 0;
         cameraY = 0;
@@ -194,10 +217,18 @@ public class GameController {
         });
     }
 
+    /**
+     * Initializes the game with the default level.
+     */
     public void initGame() {
         initGame("level1.json");
     }
 
+    /**
+     * Determines which level file to load based on game progress.
+     *
+     * @return JSONObject containing saved state or null if none exists
+     */
     private JSONObject determineLevelToLoad() {
         String levelFileName = "test.json";
 
@@ -220,6 +251,10 @@ public class GameController {
         return null;
     }
 
+    /**
+     * Sets up input handling for the game window.
+     * Registers key press and release event handlers.
+     */
     private void setupInput() {
         Scene scene = view.getScene();
 
@@ -260,7 +295,8 @@ public class GameController {
     }
 
     /**
-     * Updates the camera position to follow the player
+     * Updates the camera position to follow the player.
+     * Uses smoothing to create more natural camera movement.
      */
     private void updateCamera() {
         // Get the viewport dimensions
@@ -289,6 +325,10 @@ public class GameController {
         cameraY = Math.max(0, Math.min(cameraY, mapHeightPixels - view.getScene().getHeight()));
     }
 
+    /**
+     * Starts the game loop AnimationTimer.
+     * This is the main update loop that drives all game logic and rendering.
+     */
     private void startGameLoop() {
         gameLoop = new AnimationTimer() {
             @Override
@@ -319,6 +359,10 @@ public class GameController {
         gameStopped = false;
     }
 
+    /**
+     * Restarts the current level by reinitializing the game model
+     * and resetting player state and game timer.
+     */
     private void restartGame() {
         gameStopped = false;
         levelCompleted = false;
@@ -348,8 +392,10 @@ public class GameController {
 
         resumeGameLoop();
     }
+
     /**
-     * Renders the tile map
+     * Renders the tile map portion that is visible in the current viewport.
+     * Optimizes rendering by only drawing tiles that are currently visible.
      */
     private void drawTileMap() {
         TileMap tileMap = model.getTileMap();
@@ -387,6 +433,12 @@ public class GameController {
         }
     }
 
+    /**
+     * Processes player input from the keyboard.
+     * Handles movement, jumping, crouching, and interaction with objects.
+     *
+     * @param deltaTime Time elapsed since the last update in seconds
+     */
     private void processInput(double deltaTime) {
         TileMap tileMap = model.getTileMap();
         int tileWidth = tileMap.getTileWidth();
@@ -467,6 +519,10 @@ public class GameController {
 
     }
 
+    /**
+     * Checks if the player is standing over an item that can be picked up.
+     * If the player is crouching over an item, it will be collected.
+     */
     private void checkItemPickup() {
         if (player.isCrouching()) {
             for (Item item : model.getWorldItem()) {
@@ -479,12 +535,20 @@ public class GameController {
         }
     }
 
+    /**
+     * Checks if the player is near a gate and has the key to open it.
+     */
     private void checkGateOpening() {
         if(isPlayerOverGate()){
             openGate();
         }
     }
 
+    /**
+     * Checks if the player is within interaction range of the level's gate.
+     *
+     * @return true if the player is close enough to interact with the gate
+     */
     private boolean isPlayerOverGate() {
         Gate gate = model.getGate();
         if (gate == null) {
@@ -511,6 +575,13 @@ public class GameController {
         return false;
     }
 
+    /**
+     * Checks if the player is overlapping with an item in the world.
+     *
+     * @param player The player character
+     * @param item The item to check against
+     * @return true if the player is over the item
+     */
     private boolean isPlayerOverItem(Player player, Item item) {
         double playerLeft = player.getX();
         double playerRight = player.getX() + player.getWidth();
@@ -530,13 +601,20 @@ public class GameController {
         return false;
     }
 
+    /**
+     * Opens the gate when the player has the complete key.
+     */
     private void openGate(){
         model.getGate().openGate();
     }
 
+    /**
+     * Adds an item to the player's inventory and marks it as collected.
+     *
+     * @param item The item to pick up
+     */
     private void pickupItem(Item item) {
         player.pickupItem(item);
-//        item.setVisible(false);
         item.setCollected(true);
 
         if (item instanceof KeyFragment) {
@@ -548,6 +626,10 @@ public class GameController {
         }
     }
 
+    /**
+     * Checks if the player has collected all necessary key fragments
+     * to complete the key.
+     */
     private void checkKeyCompletion() {
         List<String> requiredFragments = model.getRequiredKeyFragments();
         List<Item> inventory = player.getInventory();
@@ -573,6 +655,12 @@ public class GameController {
 
     }
 
+    /**
+     * Updates the game state for each frame.
+     * Handles physics, collisions, and other time-based game logic.
+     *
+     * @param deltaTime Time elapsed since the last update in seconds
+     */
     private void updateGameState(double deltaTime) {
         TileMap tileMap = model.getTileMap();
         int tileWidth = tileMap.getTileWidth();
@@ -626,6 +714,11 @@ public class GameController {
                 (int)(player.getY() / tileHeight) + ")");
     }
 
+    /**
+     * Updates the player's animation state based on movement and actions.
+     *
+     * @param player The player character
+     */
     private void updatePlayerAnimationState(Player player) {
         Player.PlayerState newState;
 
@@ -649,7 +742,7 @@ public class GameController {
     }
 
     /**
-     * Checks if player is touching any deadly tiles and applies damage if needed
+     * Checks if the player is touching any deadly tiles and applies damage if needed.
      */
     private void checkDeadlyTileCollision() {
         TileMap tileMap = model.getTileMap();
@@ -676,7 +769,7 @@ public class GameController {
     }
 
     /**
-     * Checks if player is colliding with any spikes and applies damage if needed
+     * Checks if the player is colliding with any spikes and applies damage if needed.
      */
     private void checkSpikeCollisions() {
         if (player.isInvulnerable()) {
@@ -695,7 +788,8 @@ public class GameController {
     }
 
     /**
-     * Checks if player is colliding with any NPCs and applies damage if needed
+     * Checks if the player is colliding with any NPCs and applies damage if needed.
+     * If the player lands on top of an NPC, the NPC is killed instead.
      */
     private void checkNPCCollisions() {
         if (player.isInvulnerable()) {
@@ -718,7 +812,13 @@ public class GameController {
         }
     }
 
-
+    /**
+     * Checks if the player is colliding with a spike obstacle.
+     *
+     * @param player The player character
+     * @param spike The spike to check for collision
+     * @return true if the player is colliding with the spike
+     */
     private boolean isPlayerCollidingWithSpike(Player player, Spike spike) {
         double[] headHitbox = player.getHeadHitbox();
         double[] legsHitbox = player.getLegsHitbox();
@@ -735,6 +835,13 @@ public class GameController {
         return false;
     }
 
+    /**
+     * Checks if a specific hitbox is colliding with a spike.
+     *
+     * @param hitbox Array containing [x, y, width, height] of hitbox
+     * @param spike The spike to check for collision
+     * @return true if the hitbox is colliding with the spike
+     */
     private boolean isHitboxCollidingWithSpike(double[] hitbox, Spike spike) {
         double hitboxLeft = hitbox[0];
         double hitboxTop = hitbox[1];
@@ -774,8 +881,14 @@ public class GameController {
     }
 
     /**
-     * Checks if player is colliding with an NPC
-     * @return a value indicating collision type: 0 = no collision, 1 = normal collision, 2 = landing on top
+     * Checks if the player is colliding with an NPC.
+     *
+     * @param player The player character
+     * @param npc The NPC to check for collision
+     * @return A value indicating collision type:
+     *         0 = no collision,
+     *         1 = normal collision (damage player),
+     *         2 = landing on top (kill NPC)
      */
     private int isPlayerCollidingWithNPC(Player player, NPC npc) {
         double[] headHitbox = player.getHeadHitbox();
@@ -830,6 +943,13 @@ public class GameController {
         return 0;
     }
 
+    /**
+     * Handles ground collision detection and response for any creature.
+     * Checks if the creature is standing on solid ground and updates its vertical position.
+     *
+     * @param creature The creature to check (player or NPC)
+     * @return true if the creature is on solid ground
+     */
     private boolean handleCreatureGroundCollision(Creature creature) {
         TileMap tileMap = model.getTileMap();
         int tileWidth = tileMap.getTileWidth();
@@ -881,6 +1001,12 @@ public class GameController {
         return onGround;
     }
 
+    /**
+     * Updates the positions and states of all NPCs in the level.
+     * Handles NPC movement, collisions with walls, and direction changes.
+     *
+     * @param deltaTime Time elapsed since the last update in seconds
+     */
     private void updateNPCs(double deltaTime) {
         TileMap tileMap = model.getTileMap();
         int tileWidth = tileMap.getTileWidth();
@@ -929,13 +1055,20 @@ public class GameController {
             }
         }
     }
+
     /**
-     * Apply damage to the player and handle invulnerability
+     * Applies damage to the player and handles invulnerability.
+     * Reduces player lives and triggers damage effects.
      */
     private void damagePlayer() {
         player.takeDamage();
     }
 
+    /**
+     * Renders the complete game scene.
+     * Draws the background, tilemap, items, objects, NPCs, player,
+     * and UI elements in the correct order.
+     */
     private void renderGame() {
         // Update camera position to follow player
         updateCamera();
@@ -1004,33 +1137,6 @@ public class GameController {
                         player.isFacingRight()
                 );
             }
-//DEBUG
-//            view.drawHitbox(
-//                    player.getX() - cameraX,
-//                    player.getY() - cameraY,
-//                    player.getWidth(),
-//                    player.getHeight(),
-//                    javafx.scene.paint.Color.RED
-//            );
-
-//            double[] headHitbox = player.getHeadHitbox();
-//            view.drawHitbox(
-//                    headHitbox[0] - cameraX,
-//                    headHitbox[1] - cameraY,
-//                    headHitbox[2],
-//                    headHitbox[3],
-//                    javafx.scene.paint.Color.GREEN
-//            );
-//
-//            double[] legsHitbox = player.getLegsHitbox();
-//            view.drawHitbox(
-//                    legsHitbox[0] - cameraX,
-//                    legsHitbox[1] - cameraY,
-//                    legsHitbox[2],
-//                    legsHitbox[3],
-//                    javafx.scene.paint.Color.BLUE
-//            );
-
         }
 
         hudView.render(player);
@@ -1049,6 +1155,10 @@ public class GameController {
 
     }
 
+    /**
+     * Stops the game loop and shows the appropriate screen based on game state
+     * (pause menu, win screen, or death screen).
+     */
     public void stopGameLoop() {
         if (gameLoop != null) {
             gameLoop.stop();
@@ -1065,6 +1175,10 @@ public class GameController {
         }
     }
 
+    /**
+     * Resumes the game loop if the player is still alive.
+     * Clears the pause menu and adjusts the game timer to account for pause duration.
+     */
     public void resumeGameLoop() {
         if (gameLoop != null && player.isAlive()) {
 
@@ -1086,22 +1200,38 @@ public class GameController {
         }
     }
 
+    /**
+     * Kills an NPC, typically when the player jumps on its head.
+     *
+     * @param npc The NPC to kill
+     */
     private void killNPC(NPC npc) {
         npc.setDead(true);
         System.out.println("NPC killed!");
     }
 
+    /**
+     * Checks if the player is still alive; stops the game if not.
+     */
     private void checkPlayerStatus() {
         if (!player.isAlive() && !gameStopped) {
             stopGameLoop();
         }
     }
 
+    /**
+     * Loads the player's game progress from storage.
+     * Sets up which levels are unlocked and which have been completed.
+     */
     private void loadGameProgress() {
         this.gameProgress = SaveManager.loadGameProgress();
         this.currentLevelIndex = this.gameProgress.getLastPlayedLevel();
     }
 
+    /**
+     * Checks if the player has completed the current level by reaching the gate.
+     * If the level is completed, updates game progress and unlocks the next level.
+     */
     private void checkLevelCompletion() {
         if (!levelCompleted && model.getGate() != null && !model.getGate().getClosed()) {
             Gate gate = model.getGate();
@@ -1121,6 +1251,10 @@ public class GameController {
         }
     }
 
+    /**
+     * Handles level completion.
+     * Updates game progress, saves progress, and shows the win screen.
+     */
     private void completedLevel() {
         levelCompleted = true;
         stopGameLoop();
@@ -1137,6 +1271,9 @@ public class GameController {
         updateMenuLevelAvailability();
     }
 
+    /**
+     * Updates the main menu to reflect which levels are available and completed.
+     */
     private void updateMenuLevelAvailability() {
         if (gameProgress != null && mainMenuView != null) {
             boolean level1Available = gameProgress.isLevelUnlocked(0);
@@ -1154,10 +1291,13 @@ public class GameController {
         }
     }
 
+    /**
+     * Resets the player's jump state.
+     * Called when restarting a level.
+     */
     private void resetPlayerJumpState() {
         if (player != null) {
             player.setJumping(false);
         }
     }
-
 }
