@@ -124,6 +124,8 @@ public class GameModel {
      * @param jsonLevelName The name of the level file to parse
      */
     private void parseJsonLevel(String jsonLevelName) {
+        // Parse the entire level JSON into component parts
+        // This creates all game elements from the level configuration
         JSONObject levelObject = new JSONObject(jsonLevel);
         this.gameMap = extractMap(levelObject);
         createFinalKey(levelObject);
@@ -144,7 +146,8 @@ public class GameModel {
         boolean setXY = false;
 
         try {
-            // Check if playerStart exists in the JSON
+            // Extract player starting position from level data
+            // This positions the player correctly when the level loads
             if (levelObject.has("playerStart")) {
                 JSONObject playerStart = levelObject.getJSONObject("playerStart");
 
@@ -160,10 +163,13 @@ public class GameModel {
         }
 
         if (setXY) {
+            // Convert tile coordinates to pixel coordinates
+            // Tiles are multiplied by tile size (32px) to get exact pixel position
             double pixelX = x * 32;
             double pixelY = y * 32;
             this.player = new Player(pixelX, pixelY, characterScale);
         } else {
+            // Default fallback position if no valid start position found
             this.player = new Player(120, 60, characterScale);
         }
     }
@@ -181,16 +187,20 @@ public class GameModel {
             if (levelObject.has("keyFragments")) {
                 JSONArray fragments = levelObject.getJSONArray("keyFragments");
 
-                // Process each key fragment
+                // Process each key fragment and add to the world
                 for (int i = 0; i < fragments.length(); i++) {
                     JSONObject fragmentData = fragments.getJSONObject(i);
 
+                    // Get tile coordinates and convert to pixel positions
                     int tileX = fragmentData.getInt("x");
                     int tileY = fragmentData.getInt("y");
 
                     String fragmentId = fragmentData.getString("id");
                     requiredFragments.add(fragmentId);
                     String imageFileName = fragmentData.getString("image");
+
+                    // Try to load the image from resources folder first, fall back to direct path
+                    // This makes the game more resilient to different deployment environments
                     Image fragmentImage;
                     try {
                         URL imageUrl = getClass().getResource("/keyFragments/" + imageFileName);
@@ -211,6 +221,7 @@ public class GameModel {
                             fragmentImage, 1.0, true
                     );
 
+                    // Set collected state based on saved game data if available
                     if (fragmentData.has("collected")) {
                         keyFragment.setCollected(fragmentData.getBoolean("collected"));
                     }
@@ -218,6 +229,8 @@ public class GameModel {
                     worldItem.add(keyFragment);
                 }
             }
+            // Connect the required fragments to the key object
+            // This defines which fragments need to be collected to craft the key
             if (this.key != null) {
                 this.key.setRequiredFragments(requiredFragments);
             }
@@ -243,6 +256,7 @@ public class GameModel {
                 for (int i = 0; i < objects.length(); i++) {
                     JSONObject objectData = objects.getJSONObject(i);
 
+                    // Extract object data and convert tile coordinates to pixels
                     int tileX = objectData.getInt("x");
                     int tileY = objectData.getInt("y");
                     String objectID = objectData.getString("id");
@@ -253,8 +267,8 @@ public class GameModel {
                     double pixelX = tileX * 32;
                     double pixelY = tileY * 32;
 
+                    // Try to load the object image from resources folder
                     String imageName = "/worldObjects/" + imageFileName;
-
                     URL imageUrl = getClass().getResource(imageName);
                     Image image;
 
@@ -265,6 +279,8 @@ public class GameModel {
                         image = new Image(imageName);
                     }
 
+                    // Create the appropriate object based on its class type
+                    // This factory pattern allows for different object types to be loaded
                     WorldObject worldObject = null;
                     switch (className) {
                         case "Spike":
@@ -272,6 +288,7 @@ public class GameModel {
                             break;
 
                         case "Gate":
+                            // Gates have two images: closed and open states
                             String secondImageFileName = objectData.getString("openImage");
                             String secondImageName = "/worldObjects/" + secondImageFileName;
 
@@ -316,7 +333,7 @@ public class GameModel {
             if (levelObject.has("NPC")) {
                 JSONArray npcs = levelObject.getJSONArray("NPC");
 
-                // Process each NPC in the array
+                // Process each NPC in the array and add to the world
                 for (int i = 0; i < npcs.length(); i++) {
                     JSONObject npcData = npcs.getJSONObject(i);
 
@@ -327,12 +344,12 @@ public class GameModel {
                     String imageFileName = npcData.getString("image");
 
                     // Convert tile coordinates to pixel coordinates
+                    // This positions NPCs correctly in the world
                     double pixelX = tileX * 32;
                     double pixelY = tileY * 32;
 
-                    // Load the NPC image
+                    // Load the NPC image from resources
                     String imagePath = "/NPC/" + imageFileName;
-
                     URL imageUrl = getClass().getResource(imagePath);
                     Image npcImage;
 
@@ -342,8 +359,8 @@ public class GameModel {
                         npcImage = new Image(imagePath);
                     }
 
+                    // Create a new NPC and add it to the world
                     NPC npc = new NPC(pixelX, pixelY, npcImage, 1.0, true);
-
                     worldNPC.add(npc);
                     System.out.println("Added NPC " + npcId + " at position (" + pixelX + "," + pixelY + ")");
                 }
@@ -419,11 +436,14 @@ public class GameModel {
     private int[][] extractMap(JSONObject levelObject) {
         int[][] gameMap;
         try {
+            // Extract the 2D tile array representing the level's layout
             JSONArray jsonTilesArray = levelObject.getJSONArray("tiles");
             int rows = jsonTilesArray.length();
             int cols = jsonTilesArray.getJSONArray(0).length();
             gameMap = new int[rows][cols];
 
+            // Convert JSON array structure into a 2D integer array
+            // Each number represents a specific tile type defined in tiles.json
             for (int i = 0; i < rows; i++) {
                 JSONArray rowArray = jsonTilesArray.getJSONArray(i);
                 for (int j = 0; j < cols; j++) {
@@ -434,6 +454,7 @@ public class GameModel {
         } catch (Exception e) {
             System.err.println("Error parsing map data: " + e.getMessage());
             e.printStackTrace();
+            // Return small empty map as fallback in case of error
             return new int[10][10];
         }
     }
@@ -444,20 +465,26 @@ public class GameModel {
      */
     public void craftKey() {
         if (key != null && key.hasAllFragments() && !key.isVisible()) {
+            // Make the key visible once all fragments are collected
             key.setVisible(true);
 
+            // Hide all key fragments in inventory when key is crafted
+            // This visually indicates that fragments were used to craft the key
             for (Item item : player.getInventory()) {
                 if (item instanceof KeyFragment) {
                     item.setVisible(false);
                 }
             }
 
+            // Position the key at the player's location so it appears to be crafted there
             double playerX = player.getX();
             double playerY = player.getY();
             key.setPosition(playerX, playerY);
 
             System.out.println("Key crafted");
 
+            // Add key to world items if not already present
+            // This makes it available for pickup
             if (!worldItem.contains(key)) {
                 worldItem.add(key);
                 System.out.println("Key added to world items list");
@@ -508,6 +535,8 @@ public class GameModel {
             String tilesJson = scanner.hasNext() ? scanner.next() : "";
             JSONObject tilesObject = new JSONObject(tilesJson);
 
+            // Process each tile definition from the JSON
+            // The key is the tile ID, and the value contains properties like solidity, deadliness, etc.
             for (String key : tilesObject.keySet()) {
                 try {
                     int id = Integer.parseInt(key);
@@ -517,13 +546,13 @@ public class GameModel {
 
                     String imageName = tileData.getString("image");
 
-                    // Check if imageFolder field exists
+                    // Handle subfolder structure for better organization of tile images
                     if (tileData.has("imageFolder")) {
                         String folder = tileData.getString("imageFolder");
                         imageName = folder + "/" + imageName;
                     }
 
-                    // Try to load the image using ClassLoader first
+                    // Try to load the image using ClassLoader first for more flexible deployment
                     URL imageUrl = getClass().getResource(imageName);
                     Image image;
 
@@ -533,6 +562,8 @@ public class GameModel {
                         image = new Image(imageName);
                     }
 
+                    // Create tile with appropriate properties
+                    // Some tiles have special behavior like sliding (ice tiles)
                     Tile newTile;
                     boolean sliding = false;
                     if (tileData.has("sliding")) {
@@ -715,18 +746,22 @@ public class GameModel {
     public JSONObject exportCurrentState(int elapsedSeconds) {
         JSONObject state = new JSONObject();
 
+        // Store level file name for later loading
         state.put("levelFileName", this.jsonLevelName);
 
+        // Store basic level dimensions and timing information
         state.put("width", tileMap.getWidth());
         state.put("height", tileMap.getHeight());
         state.put("tileSize", tileMap.getTileHeight());
         state.put("elapsedSeconds", elapsedSeconds);
 
+        // Store player position and convert to tile coordinates for consistent saving
         JSONObject playerStart = new JSONObject();
         playerStart.put("x", (int)(player.getX() / tileMap.getTileWidth()));
         playerStart.put("y", (int)(player.getY() / tileMap.getTileHeight()));
         state.put("playerStart", playerStart);
 
+        // Save player state including lives, inventory, and other properties
         JSONObject playerState = new JSONObject();
         playerState.put("lives", player.getLives());
         playerState.put("hasCompleteKey", player.hasCompleteKey());
@@ -736,6 +771,7 @@ public class GameModel {
         playerState.put("isJumping", player.isJumping());
         playerState.put("isFalling", player.isFalling());
 
+        // Store player inventory as an array of item IDs
         JSONArray inventoryArray = new JSONArray();
         for (Item item : player.getInventory()) {
             inventoryArray.put(item.getId());
@@ -744,7 +780,7 @@ public class GameModel {
 
         state.put("player", playerState);
 
-        // Key state - structured like the original JSON
+        // Save key state in a format similar to level file for consistency
         JSONObject keyObj = new JSONObject();
         keyObj.put("id", key.getKeyId());
         keyObj.put("image", "key_1.png");
@@ -764,7 +800,7 @@ public class GameModel {
 
         state.put("key", keyObj);
 
-        // Export key fragments
+        // Export all key fragments with their states (collected or not)
         JSONArray keyFragmentsArray = new JSONArray();
         for (Item item : worldItem) {
             if (item instanceof KeyFragment) {
@@ -780,7 +816,7 @@ public class GameModel {
         }
         state.put("keyFragments", keyFragmentsArray);
 
-        // Export NPCs
+        // Export NPCs with their current positions and states
         JSONArray npcArray = new JSONArray();
         for (NPC npc : worldNPC) {
             if (npc.isAlive()) {
@@ -795,7 +831,7 @@ public class GameModel {
         }
         state.put("NPC", npcArray);
 
-        // Export world objects
+        // Export world objects (gates, spikes) with their current states
         JSONArray objectsArray = new JSONArray();
         for (WorldObject obj : worldObjects) {
             JSONObject objJson = new JSONObject();
@@ -804,6 +840,7 @@ public class GameModel {
             objJson.put("id", obj.getId().replace("spike_", "").replace("gate_", ""));
             objJson.put("scale", 1);
 
+            // Store specialized object properties based on type
             if (obj instanceof Gate) {
                 objJson.put("class", "Gate");
                 objJson.put("image", "gate.png");
@@ -819,7 +856,7 @@ public class GameModel {
         }
         state.put("worldObjects", objectsArray);
 
-        // Export the tile map
+        // Export the complete tile map
         state.put("tiles", new JSONArray(tileMap.getMapData()));
 
         return state;

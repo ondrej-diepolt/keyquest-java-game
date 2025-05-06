@@ -312,15 +312,18 @@ public class GameController {
         double mapWidthPixels = tileMap.getWidth() * tileMap.getTileWidth();
         double mapHeightPixels = tileMap.getHeight() * tileMap.getTileHeight();
 
-        // Horizontal smoothing - normal
+        // Apply smoothing to camera movement using lerp (linear interpolation)
+        // A smaller factor creates slower, smoother camera movement
         double smoothingFactorX = 0.1;
         cameraX += (targetCameraX - cameraX) * smoothingFactorX;
 
-        // Vertical smoothing - faster to keep up with jumps
+        // Vertical smoothing is faster to better track jumping
+        // This prevents the player from jumping out of view too quickly
         double smoothingFactorY = 0.2; // Increased from 0.1 to 0.2
         cameraY += (targetCameraY - cameraY) * smoothingFactorY;
 
-        // Ensure we don't go outside map boundaries
+        // Ensure camera doesn't show areas beyond map boundaries
+        // This clamps the camera position to valid map coordinates
         cameraX = Math.max(0, Math.min(cameraX, mapWidthPixels - view.getScene().getWidth()));
         cameraY = Math.max(0, Math.min(cameraY, mapHeightPixels - view.getScene().getHeight()));
     }
@@ -444,20 +447,24 @@ public class GameController {
         int tileWidth = tileMap.getTileWidth();
         int tileHeight = tileMap.getTileHeight();
 
+        // Update player facing direction based on movement keys
         if (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.A)) {
             player.setFacingRight(false);
         } else if (pressedKeys.contains(KeyCode.RIGHT) || pressedKeys.contains(KeyCode.D)) {
             player.setFacingRight(true);
         }
 
+        // Handle horizontal movement only when not crouching and not frozen
         if (!player.isCrouching() && !player.isMovementFrozen()){
 
             if (pressedKeys.contains(KeyCode.LEFT) || pressedKeys.contains(KeyCode.A)) {
+                // Calculate the tile position just to the left of the player
                 int playerLeftTileX = (int) Math.floor((player.getX() - 1.61) / tileWidth);
 
                 int playerTopTileY = (int) Math.floor(player.getY() / tileHeight);
                 int playerBottomTileY = (int) Math.floor((player.getY() + player.getHeight() - 1) / tileHeight);
 
+                // Check if there's a solid tile blocking the player's leftward movement
                 boolean canMove = true;
                 for (int tileY = playerTopTileY; tileY <= playerBottomTileY; tileY++) {
                     if (tileMap.isSolidAt(playerLeftTileX, tileY)) {
@@ -472,12 +479,13 @@ public class GameController {
             }
 
             if (pressedKeys.contains(KeyCode.RIGHT) || pressedKeys.contains(KeyCode.D)) {
+                // Calculate the tile position just to the right of the player
                 int playerRightTileX = (int) Math.floor((player.getX() + player.getWidth()) / tileWidth);
 
                 int playerTopTileY = (int) Math.floor(player.getY() / tileHeight);
                 int playerBottomTileY = (int) Math.floor((player.getY() + player.getHeight() - 1) / tileHeight);
 
-                // Zkontrolujeme všechny dlaždice vpravo od hráče
+                // Check all tiles to the right of the player for collisions
                 boolean canMove = true;
                 for (int tileY = playerTopTileY; tileY <= playerBottomTileY; tileY++) {
                     if (tileMap.isSolidAt(playerRightTileX, tileY)) {
@@ -489,25 +497,29 @@ public class GameController {
                 if (canMove) {
                     player.moveRight(deltaTime);
                 } else {
-                    // Pokud nemůžeme hýbat, nastavíme pozici přesně na hranici dlaždice
+                    // If movement is blocked, position player exactly at the edge of the blocking tile
+                    // This prevents the player from getting stuck or clipping into walls
                     double tileLeftEdge = playerRightTileX * tileWidth;
                     player.setPosition(tileLeftEdge - player.getWidth(), player.getY());
                 }
             }
         }
 
+        // Handle jumping with multiple control options
         if (pressedKeys.contains(KeyCode.SPACE) || pressedKeys.contains(KeyCode.UP) || pressedKeys.contains(KeyCode.W)) {
             player.jump();
         }
-        // Handle crouch
+
+        // Handle crouching and item pickup
         if (pressedKeys.contains(KeyCode.DOWN) || pressedKeys.contains(KeyCode.S)) {
             player.crouch();
             checkItemPickup();
-
         }
 
+        // Handle key crafting and gate interaction
         if (pressedKeys.contains(KeyCode.E)) {
             if (model.getKey().hasAllFragments() && !player.hasCompleteKey()) {
+                // Only allow crafting when standing on ground to prevent mid-air crafting
                 if (player.isOnGround()){
                     model.craftKey();
                     System.out.println("crafting key");
@@ -516,9 +528,7 @@ public class GameController {
                 checkGateOpening();
             }
         }
-
     }
-
     /**
      * Checks if the player is standing over an item that can be picked up.
      * If the player is crouching over an item, it will be collected.
@@ -853,6 +863,8 @@ public class GameController {
         double spikeTop = spike.getY();
         double spikeBottom = spike.getY() + spike.getHeight();
 
+        // First, perform quick AABB (axis-aligned bounding box) check
+        // If no overlap in bounding boxes, we can skip detailed collision check
         if (hitboxRight < spike.getX() ||
                 hitboxLeft > spike.getX() + spike.getWidth() ||
                 hitboxBottom < spikeTop ||
@@ -860,11 +872,14 @@ public class GameController {
             return false;
         }
 
+        // For more precise collision, we scan horizontally at each pixel of height
+        // This accounts for the triangular shape of spikes
         for (double y = Math.max(hitboxTop, spikeTop);
              y <= Math.min(hitboxBottom, spikeBottom);
              y += 1.0) {
 
             // Get the left and right bounds of the triangle at this height
+            // This gives us the width of the spike at the current scan line
             double[] bounds = spike.getXBoundsAtHeight(y);
             if (bounds == null) continue; // Skip if outside triangle bounds
 
@@ -877,9 +892,9 @@ public class GameController {
             }
         }
 
+        // No collision detected
         return false;
     }
-
     /**
      * Checks if the player is colliding with an NPC.
      *
@@ -894,6 +909,8 @@ public class GameController {
         double[] headHitbox = player.getHeadHitbox();
         double[] legsHitbox = player.getLegsHitbox();
 
+        // Adjust NPC hitbox to be smaller than the visual sprite for more accurate collisions
+        // This creates a margin around the NPC sprite where no collision occurs
         double npcWidth = npc.getWidth() * 0.7;
         double npcXOffset = npc.getWidth() * 0.15;
 
@@ -902,7 +919,8 @@ public class GameController {
         double npcTop = npc.getY();
         double npcBottom = npc.getY() + npc.getHeight();
 
-        // Check if legs are landing on top of NPC (for jump-on-head mechanism)
+        // Check for "jump on head" collision - player's legs landing on top of NPC
+        // This collision type allows the player to defeat enemies by jumping on them
         double legsLeft = legsHitbox[0];
         double legsRight = legsHitbox[0] + legsHitbox[2];
         double legsTop = legsHitbox[1];
@@ -915,13 +933,15 @@ public class GameController {
             legsOverlapHorizontally = false;
         }
 
+        // Successful "jump on head" if player's legs are above NPC within 5 pixels
+        // and player is falling (velocityY > 0) when contact occurs
         if (legsOverlapHorizontally &&
                 player.getVelocityY() > 0 &&
                 Math.abs(legsBottom - npcTop) < 5) {
-            return 2;
+            return 2; // Type 2 collision: landing on top (kills NPC)
         }
 
-        // Check head hitbox for regular collision
+        // Check player's head hitbox against NPC for standard collision
         double headLeft = headHitbox[0];
         double headRight = headHitbox[0] + headHitbox[2];
         double headTop = headHitbox[1];
@@ -931,18 +951,18 @@ public class GameController {
         boolean headOverlapsVertically = headBottom > npcTop && headTop < npcBottom;
 
         if (headOverlapsHorizontally && headOverlapsVertically) {
-            return 1;
+            return 1; // Type 1 collision: standard collision (damages player)
         }
 
+        // Check if player's legs hitbox collides with NPC (not from above)
         boolean legsOverlapVertically = legsBottom > npcTop && legsTop < npcBottom;
 
         if (legsOverlapHorizontally && legsOverlapVertically) {
-            return 1;
+            return 1; // Type 1 collision: standard collision (damages player)
         }
 
-        return 0;
+        return 0; // No collision
     }
-
     /**
      * Handles ground collision detection and response for any creature.
      * Checks if the creature is standing on solid ground and updates its vertical position.

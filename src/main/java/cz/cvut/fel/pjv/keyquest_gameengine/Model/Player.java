@@ -121,16 +121,21 @@ public class Player extends Creature {
 
     @Override
     public void jump() {
+        // Only allow jumping when on ground, within coyote time window, and not in cooldown
+        // Coyote time allows player to jump shortly after walking off an edge
         if ((isOnGround || coyoteTimeCounter > 0) && !isJumping && canJump) {
-            standUp();
-            velocityY = -jumpForce;
+            standUp(); // Can't jump while crouching
+            velocityY = -jumpForce; // Negative Y is upward movement
             isOnGround = false;
             isJumping = true;
             isFalling = false;
-            coyoteTimeCounter = 0;
+            coyoteTimeCounter = 0; // Reset coyote time after jump
 
+            // Handle momentum transfer when jumping while sliding
+            // This preserves horizontal speed and allows for longer jumps
             if (isSliding) {
                 if (facingRight) {
+                    // Boost momentum when jumping in the direction of sliding
                     horizontalMomentum = Math.max(horizontalMomentum, speed) * MOMENTUM_RETENTION;
                 } else {
                     horizontalMomentum = Math.min(horizontalMomentum, -speed) * MOMENTUM_RETENTION;
@@ -140,31 +145,37 @@ public class Player extends Creature {
                 horizontalMomentum = 0;
             }
 
-            // Start jump cooldown
+            // Start jump cooldown to prevent repeated jumps
             canJump = false;
             jumpCooldownCounter = JUMP_COOLDOWN_FRAMES;
         }
     }
-
     @Override
     public void update(double deltaTime) {
         super.update(deltaTime);
 
+        // Apply horizontal momentum effects (for sliding and air movement)
         if (horizontalMomentum != 0) {
             if (isSliding || !isOnGround) {
+                // Move player based on current momentum
+                // deltaTime * 60 normalizes movement speed across different frame rates
                 this.x += horizontalMomentum * deltaTime * 60;
             }
 
+            // Gradually reduce momentum in air (not when sliding)
+            // This creates a natural deceleration after jumping from sliding
             if (!isOnGround && !isSliding) {
                 horizontalMomentum *= 0.95;
             }
         }
-        updateHitboxes();
+        updateHitboxes(); // Recalculate collision boxes after position change
 
+        // Update animation frames
         if (currentAnimation != null) {
             currentAnimation.update(deltaTime);
         }
 
+        // Handle jump cooldown timer
         if (!canJump) {
             jumpCooldownCounter--;
             if (jumpCooldownCounter <= 0) {
@@ -172,15 +183,16 @@ public class Player extends Creature {
             }
         }
 
-        // Always decrement coyote time if it's active
+        // Handle coyote time (brief window after leaving platform where jumping is still allowed)
         if (coyoteTimeCounter > 0) {
             coyoteTimeCounter--;
         }
 
-        // Handle invulnerability timer
+        // Handle invulnerability timer after taking damage
         if (isInvulnerable) {
             invulnerabilityCounter--;
 
+            // Create flashing effect during invulnerability period
             if (isFlashing) {
                 flashCounter++;
                 if (flashCounter >= FLASH_INTERVAL) {
@@ -195,10 +207,10 @@ public class Player extends Creature {
             }
         }
 
+        // Handle movement freeze after taking damage
         if (movementFreezeCounter > 0) {
             movementFreezeCounter--;
         }
-
     }
 
     @Override
@@ -222,17 +234,24 @@ public class Player extends Creature {
     @Override
     public void moveRight(double deltaTime) {
         if (isSliding) {
+            // When sliding, movement is affected by momentum and surfaces
             if (horizontalMomentum < 0) {
+                // When trying to move opposite to current momentum, apply reduced speed
+                // to simulate the difficulty of changing direction on slippery surfaces
                 this.x += speed * DIRECTION_CHANGE_FACTOR;
-                horizontalMomentum += 0.1;
+                horizontalMomentum += 0.1; // Gradual shift in momentum direction
             } else {
                 this.x += speed;
+                // Increase momentum on sliding surfaces up to maximum speed
+                // This creates acceleration effect on ice-like surfaces
                 horizontalMomentum = Math.min(horizontalMomentum + SLIDING_ACCELERATION * speed, speed);
             }
         } else if (isOnGround) {
+            // Normal ground movement with no momentum effect
             this.x += speed;
             horizontalMomentum = 0;
         } else {
+            // Air movement (jumping/falling) - consistent speed but no momentum reset
             this.x += speed;
         }
 
@@ -240,7 +259,6 @@ public class Player extends Creature {
         this.isMovingRight = true;
         facingRight = true;
     }
-
     @Override
     public void moveLeft(double deltaTime) {
         if (isSliding) {
@@ -331,19 +349,7 @@ public class Player extends Creature {
         return false;
     }
 
-    public void takeDamage() {
-        if (!isInvulnerable && lives > 0) {
-            lives--;
-            isInvulnerable = true;
-            invulnerabilityCounter = INVULNERABILITY_FRAMES;
 
-            isFlashing = true;
-            flashCounter = 0;
-            flashVisibility = true;
-
-            bounce();
-        }
-    }
 
 
     /**
@@ -430,16 +436,36 @@ public class Player extends Creature {
         return isMovingRight;
     }
 
+    public void takeDamage() {
+        if (!isInvulnerable && lives > 0) {
+            lives--;
+            // Make player temporarily invulnerable to prevent multiple rapid damage
+            isInvulnerable = true;
+            invulnerabilityCounter = INVULNERABILITY_FRAMES;
+
+            // Start visual flashing effect to indicate invulnerability period
+            isFlashing = true;
+            flashCounter = 0;
+            flashVisibility = true;
+
+            // Apply "knockback" effect after taking damage
+            bounce();
+        }
+    }
+
     /**
      * Makes the player bounce slightly when hit
      */
     public void bounce() {
+        // Apply upward force to create bounce effect
         this.velocityY = -DAMAGE_BOUNCE_FORCE;
         this.isOnGround = false;
 
+        // Stop horizontal movement
         this.isMovingLeft = false;
         this.isMovingRight = false;
 
+        // Temporarily prevent player from moving (stunned effect)
         this.movementFreezeCounter = MOVEMENT_FREEZE_FRAMES;
     }
 
@@ -551,19 +577,25 @@ public class Player extends Creature {
         }
     }
 
+
+
     private Animation loadAnimation(String basePath, int frameCount, double duration,
                                     double targetWidth, double targetHeight) {
         Image[] frames = new Image[frameCount];
 
+        // Load each frame of the animation from numbered image files
+        // e.g. "idle_1.png", "idle_2.png", etc.
         for (int i = 0; i < frameCount; i++) {
             int frameNumber = i + 1;
             String path = basePath + frameNumber + ".png";
 
+            // Load and scale the image to target dimensions
             Image image = loadImage(path, targetWidth, targetHeight);
 
             frames[i] = image;
         }
 
+        // Create animation with specified duration (controls playback speed)
         return new Animation(frames, duration);
     }
 
@@ -571,7 +603,7 @@ public class Player extends Creature {
         boolean directionChanged = false;
         boolean stateChanged = (currentState != newState);
 
-        // Check if direction has changed
+        // Check if player direction has changed
         if (facingRight) {
             directionChanged = (currentAnimation != null &&
                     !rightAnimations.containsValue(currentAnimation));
@@ -580,10 +612,12 @@ public class Player extends Creature {
                     !leftAnimations.containsValue(currentAnimation));
         }
 
-        // Update animation if state or direction changed
+        // Only update animation if state or direction changed
+        // This prevents restarting the same animation unnecessarily
         if (stateChanged || directionChanged) {
             currentState = newState;
 
+            // Select appropriate animation based on state and direction
             Animation newAnimation;
             if (facingRight) {
                 newAnimation = rightAnimations.get(currentState);
@@ -591,10 +625,12 @@ public class Player extends Creature {
                 newAnimation = leftAnimations.get(currentState);
             }
 
+            // Apply the new animation and reset to first frame
             if (newAnimation != null) {
                 currentAnimation = newAnimation;
                 currentAnimation.reset();
             } else {
+                // Fallback to idle animation if requested state doesn't have animation
                 if (facingRight) {
                     currentAnimation = rightAnimations.get(PlayerState.IDLE);
                 } else {
@@ -640,16 +676,23 @@ public class Player extends Creature {
     }
 
     private void updateHitboxes() {
+        // Player uses dual hitboxes for more precise collision detection:
+        // 1. Head hitbox: covers upper body for normal collisions
+        // 2. Legs hitbox: covers lower body for ground detection and "jump on enemy" mechanics
+
         // Head hitbox (full width, top 70% of height)
+        // This is used for collisions with walls and dangerous objects
         headHitboxWidth = this.width;
         headHitboxHeight = this.height * 0.7;
         headHitboxX = this.x;
         headHitboxY = this.y;
 
         // Legs hitbox (60% width, bottom 30% of height)
+        // Narrower than head hitbox to allow more precise platform interactions
+        // Used for ground detection and for the "jump on enemy" mechanic
         legsHitboxWidth = this.width * 0.6;
         legsHitboxHeight = this.height * 0.3;
-        legsHitboxX = this.x + (this.width * 0.2); // 20% offset from left
+        legsHitboxX = this.x + (this.width * 0.2); // 20% offset from left (centered)
         legsHitboxY = this.y + (this.height * 0.7); // 70% offset from top
     }
 
