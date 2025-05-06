@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.keyquest_gameengine.View;
 
+import cz.cvut.fel.pjv.keyquest_gameengine.Logging.GameLogger;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -120,9 +121,28 @@ public class MainMenu {
             }
         });
 
+        Button loggingToggleButton = new Button("Toggle Logging");
+        loggingToggleButton.setPrefWidth(200);
+        loggingToggleButton.setPrefHeight(50);
+        loggingToggleButton.setFont(FontManager.getFont(20));
+        applyButtonStyle(loggingToggleButton);
+
+        loggingToggleButton.setOnAction(e -> {
+            boolean newState = !GameLogger.isLoggingEnabled();
+            if (newState) {
+                GameLogger.setLoggingEnabled(true);
+                GameLogger.info("Logging enabled via UI");
+            } else {
+                GameLogger.info("Logging disabled via UI");
+                GameLogger.setLoggingEnabled(false);
+            }
+            loggingToggleButton.setText("Logging: " + (newState ? "ON" : "OFF"));
+        });
+
+
         VBox menuLayout = new VBox(20);
         menuLayout.setAlignment(Pos.CENTER);
-        menuLayout.getChildren().addAll(playButton, helpButton, exitButton);
+        menuLayout.getChildren().addAll(playButton, helpButton, exitButton, loggingToggleButton);
 
         // Set background
         setBackground(menuLayout);

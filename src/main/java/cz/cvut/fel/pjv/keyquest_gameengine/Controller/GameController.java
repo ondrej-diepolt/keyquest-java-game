@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.keyquest_gameengine.Controller;
 
+import cz.cvut.fel.pjv.keyquest_gameengine.Logging.GameLogger;
 import cz.cvut.fel.pjv.keyquest_gameengine.Model.*;
 import cz.cvut.fel.pjv.keyquest_gameengine.View.FontManager;
 import cz.cvut.fel.pjv.keyquest_gameengine.View.GameView;
@@ -70,6 +71,7 @@ public class GameController {
      * @param stage The JavaFX stage to render the game on
      */
     public GameController(Stage stage) {
+        GameLogger.info("Initializing GameController");
         this.stage = stage;
         this.model = new GameModel();
         this.view = new GameView(this.stage);
@@ -127,6 +129,7 @@ public class GameController {
      * @param levelFileName The name of the JSON file containing level data
      */
     public void initGame(String levelFileName) {
+        GameLogger.info("Initializing game with level: " + levelFileName);
         levelCompleted = false;
 
         pressedKeys.clear();
@@ -134,6 +137,7 @@ public class GameController {
         if (SaveManager.hasCurrentLevelState(levelFileName)) {
             JSONObject savedState = SaveManager.loadCurrentLevelState(levelFileName);
             if (savedState != null) {
+                GameLogger.info("Loaded saved state for level: " + levelFileName);
                 this.model = new GameModel(savedState);
 
                 if (savedState.has("elapsedSeconds")) {
@@ -146,6 +150,7 @@ public class GameController {
 
                 SaveManager.deleteCurrentLevelState(levelFileName);
             } else {
+                GameLogger.warning("Failed to load saved state, using default level");
                 this.model = new GameModel(levelFileName);
                 gameStartTime = System.currentTimeMillis();
                 elapsedSeconds = 0;
@@ -182,6 +187,7 @@ public class GameController {
         pressedKeys.clear();
         setupInput();
         startGameLoop();
+        GameLogger.info("Game started successfully");
 
         view.setPauseMenuCallback(new GameView.PauseMenuCallback() {
             @Override
@@ -367,6 +373,7 @@ public class GameController {
      * and resetting player state and game timer.
      */
     private void restartGame() {
+        GameLogger.info("Restarting game");
         gameStopped = false;
         levelCompleted = false;
 
@@ -522,7 +529,7 @@ public class GameController {
                 // Only allow crafting when standing on ground to prevent mid-air crafting
                 if (player.isOnGround()){
                     model.craftKey();
-                    System.out.println("crafting key");
+                    GameLogger.info("Player attempting to craft key");
                 }
             } else if (player.hasCompleteKey()) {
                 checkGateOpening();
@@ -551,6 +558,7 @@ public class GameController {
     private void checkGateOpening() {
         if(isPlayerOverGate()){
             openGate();
+            GameLogger.info("Opening gate");
         }
     }
 
@@ -626,6 +634,7 @@ public class GameController {
     private void pickupItem(Item item) {
         player.pickupItem(item);
         item.setCollected(true);
+        GameLogger.info("Player picked up item: " + item.getId());
 
         if (item instanceof KeyFragment) {
             checkKeyCompletion();
@@ -633,6 +642,7 @@ public class GameController {
 
         if (item instanceof Key) {
             player.setHaveCompleteKey(true);
+            GameLogger.info("Player now has the complete key");
         }
     }
 
@@ -711,17 +721,17 @@ public class GameController {
         }
 
         // Debugg
-        System.out.println("Position: (" + player.getX() + ", " + player.getY() +
-                "), Velocity: " + player.getVelocityY() +
-                ", OnGround: " + onGround + "," +
-                " Lives: " + player.getLives()+
-                "IsJumping: " + player.isJumping() + ", " +
-                "IsFalling: " + player.isFalling() + ", " +
-                "Coyote Timer: " + player.getCoyoteTimeCounter() + ", " +
-                "Moving Left: " + player.isMovingLeft() + ", " +
-                "Moving Right: " + player.isMovingRight() + ", " +
-                "Tile Pos: (" + (int)(player.getX() / tileWidth) + "," +
-                (int)(player.getY() / tileHeight) + ")");
+//        System.out.println("Position: (" + player.getX() + ", " + player.getY() +
+//                "), Velocity: " + player.getVelocityY() +
+//                ", OnGround: " + onGround + "," +
+//                " Lives: " + player.getLives()+
+//                "IsJumping: " + player.isJumping() + ", " +
+//                "IsFalling: " + player.isFalling() + ", " +
+//                "Coyote Timer: " + player.getCoyoteTimeCounter() + ", " +
+//                "Moving Left: " + player.isMovingLeft() + ", " +
+//                "Moving Right: " + player.isMovingRight() + ", " +
+//                "Tile Pos: (" + (int)(player.getX() / tileWidth) + "," +
+//                (int)(player.getY() / tileHeight) + ")");
     }
 
     /**
@@ -1082,6 +1092,7 @@ public class GameController {
      */
     private void damagePlayer() {
         player.takeDamage();
+        GameLogger.info("Player took damage. Lives remaining: " + player.getLives());
     }
 
     /**
@@ -1185,6 +1196,7 @@ public class GameController {
             gameStopped = true;
             pauseStartTime = System.currentTimeMillis();
             pressedKeys.clear();
+            GameLogger.info("Game loop stopped");
             if (levelCompleted) {
                 view.renderWinScreen(elapsedSeconds);
             } else if (player.isAlive()) {
@@ -1201,6 +1213,7 @@ public class GameController {
      */
     public void resumeGameLoop() {
         if (gameLoop != null && player.isAlive()) {
+            GameLogger.info("Resuming game loop");
 
             javafx.application.Platform.runLater(() -> {
                 view.clearPauseMenu();
@@ -1235,6 +1248,7 @@ public class GameController {
      */
     private void checkPlayerStatus() {
         if (!player.isAlive() && !gameStopped) {
+            GameLogger.info("Player died. Game over.");
             stopGameLoop();
         }
     }
@@ -1244,8 +1258,10 @@ public class GameController {
      * Sets up which levels are unlocked and which have been completed.
      */
     private void loadGameProgress() {
+        GameLogger.info("Loading game progress");
         this.gameProgress = SaveManager.loadGameProgress();
         this.currentLevelIndex = this.gameProgress.getLastPlayedLevel();
+        GameLogger.info("Last played level: " + currentLevelIndex);
     }
 
     /**
@@ -1279,6 +1295,7 @@ public class GameController {
         levelCompleted = true;
         stopGameLoop();
         view.renderWinScreen(elapsedSeconds);
+        GameLogger.info("Level completed in " + elapsedSeconds + " seconds");
 
         if (gameProgress != null) {
             gameProgress.setLevelCompleted(currentLevelIndex, true);
