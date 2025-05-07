@@ -15,7 +15,6 @@ import javafx.scene.layout.Background;
  */
 public class MainMenu {
     private final Stage stage;
-    private final Image backgroundImage;
     private Scene mainMenuScene;
     private Scene levelSelectScene;
     private Scene helpScene;
@@ -29,7 +28,6 @@ public class MainMenu {
      */
     public MainMenu(Stage stage) {
         this.stage = stage;
-        this.backgroundImage = new Image("BGR.png");
     }
 
     /**
