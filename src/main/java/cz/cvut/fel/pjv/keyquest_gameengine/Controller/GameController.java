@@ -931,8 +931,8 @@ public class GameController {
 
         // Adjust NPC hitbox to be smaller than the visual sprite for more accurate collisions
         // This creates a margin around the NPC sprite where no collision occurs
-        double npcWidth = npc.getWidth() * 0.7;
-        double npcXOffset = npc.getWidth() * 0.15;
+        double npcWidth = npc.getWidth() * 0.9;
+        double npcXOffset = npc.getWidth() * 0.05;
 
         double npcLeft = npc.getX() + npcXOffset;
         double npcRight = npc.getX() + npcWidth;
