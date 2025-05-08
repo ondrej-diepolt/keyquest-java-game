@@ -30,7 +30,6 @@
 | Parameter | Possible Values |
 |-----------|-----------------|
 | Obstacle collision | No obstacle / Solid obstacle |
-| Surface type | Normal / Ice (sliding) |
 | Ceiling collision | No ceiling / Ceiling above |
 | Item below player | No item / Key fragment / Crafted key |
 | Gate proximity | Out of range / In range without key / In range with key |
