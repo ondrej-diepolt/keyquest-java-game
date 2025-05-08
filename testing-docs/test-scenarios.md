@@ -126,12 +126,10 @@
 | Parameter | Equivalence Classes | Description | Boundary Values |
 |-----------|---------------------|-------------|-----------------|
 | Player's health | EC1: 0 lives | Player dead, level restart | Transition from 1 to 0 lives |
-|               | EC2: 1-4 lives | Player alive but damaged | None |
-|               | EC3: 5 lives | Player at full health | Transition from 4 to 5 lives |
+|               | EC2: 1-5 lives | Player alive, controls enabled | None |
 
 **Boundary Values**:
-- 0 lives (dead state)
-- 5 lives (maximum health)
+- 0 lives (dead state - controls disabled)
 
 #### 2.4 Invulnerability
 
