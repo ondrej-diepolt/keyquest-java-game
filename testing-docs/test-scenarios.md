@@ -11,7 +11,6 @@
 | Space / Up arrow / W | Jump | Activates jump when player is on ground or in "coyote time" |
 | Down arrow / S | Crouch / Collect items | Reduces player height or picks up item below player |
 | E | Interaction | Craft key, open gate |
-| I | Inventory | Open/close inventory |
 | Esc | Pause | Pause game, display menu |
 
 ### 2. Player State
