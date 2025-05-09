@@ -20,7 +20,6 @@
 | Ground position | On ground / In air / In "coyote time" |
 | Movement state | Idle / Running / Jumping / Falling / Crouching / Sliding |
 | Lives | 0-5 |
-| Invulnerability | Active / Inactive |
 | Direction | Left / Right |
 | Inventory | No fragments / Some fragments / All fragments / Crafted key |
 
@@ -131,18 +130,8 @@
 **Boundary Values**:
 - 0 lives (dead state - controls disabled)
 
-#### 2.4 Invulnerability
 
-| Parameter | Equivalence Classes | Description | Boundary Values |
-|-----------|---------------------|-------------|-----------------|
-| Damage immunity | EC1: Not invulnerable | Can take damage from hazards | End of invulnerability period |
-|                | EC2: Invulnerable | Immune to damage temporarily | Start of invulnerability period |
-
-**Boundary Values**:
-- First frame of invulnerability (after taking damage)
-- Last frame of invulnerability (before becoming vulnerable again)
-
-#### 2.5 Direction
+#### 2.4 Direction
 
 | Parameter | Equivalence Classes | Description |
 |-----------|---------------------|-------------|
@@ -151,7 +140,7 @@
 
 **Boundary Values**: None (discrete state)
 
-#### 2.6 Inventory
+#### 2.5 Inventory
 
 | Parameter | Equivalence Classes | Description | Boundary Values |
 |-----------|---------------------|-------------|-----------------|
@@ -234,4 +223,153 @@ Using pairwise testing technique to create efficient test combinations of key in
 | T10 | EC2: Pressed | EC2: Pressed | EC3: 5 lives | EC1: No item | EC3: In range with key | EC4: Crafted key |
 | T11 | EC1: Not pressed | EC2: Pressed | EC2: 1-4 lives | EC3: Crafted key | EC3: In range with key | EC1: No fragments |
 | T12 | EC2: Pressed | EC1: Not pressed | EC1: 0 lives | EC2: Key fragment | EC2: In range without key | EC4: Crafted key |
+
+# KeyQuest - Pairwise Testing
+
+## Input Parameter Identification and Analysis
+
+After analyzing the KeyQuest game engine, I've identified the most critical input parameters for testing. These parameters represent various aspects of the game system that interact with each other and affect gameplay behavior.
+
+### Key Parameters Selection
+
+I selected the following parameters as the most important for comprehensive testing:
+
+1. **Keyboard Inputs** - Direct player actions that trigger game responses
+2. **Player State** - Critical player conditions that affect gameplay
+3. **Environment** - External factors influencing player interaction with the game world
+4. **Game Mechanics** - Special game rules and functionalities
+
+### Parameters and Equivalence Classes
+
+| Category | Parameter | Equivalence Classes |
+|-----------|----------|-------------------|
+| Keyboard Inputs | Horizontal Movement | EC1: None<br>EC2: Left<br>EC3: Right |
+| Keyboard Inputs | Jump | EC1: Not pressed<br>EC2: Pressed |
+| Keyboard Inputs | Interaction (E) | EC1: Not pressed<br>EC2: Pressed |
+| Player State | Ground Position | EC1: On ground<br>EC2: In "coyote time"<br>EC3: In air |
+| Player State | Lives | EC1: 0 lives (dead)<br>EC2: 1-4 lives<br>EC3: 5 lives (full) |
+| Player State | Inventory | EC1: No fragments<br>EC2: Some fragments (1-2)<br>EC3: All fragments<br>EC4: Crafted key |
+| Environment | Obstacle Collision | EC1: No obstacle<br>EC2: Solid obstacle |
+| Environment | Item Below Player | EC1: No item<br>EC2: Key fragment<br>EC3: Crafted key |
+| Environment | Gate Proximity | EC1: Out of range<br>EC2: In range without key<br>EC3: In range with key |
+| Game Mechanics | Surface Type | EC1: Normal<br>EC2: Ice (sliding)<br>EC3: Spikes (damaging) |
+| Game Mechanics | NPC Enemy | EC1: No enemy<br>EC2: Enemy beside player<br>EC3: Enemy below player |
+
+## Pairwise Testing Matrix
+
+Using pairwise testing principles, I've created a test matrix that ensures each pair of values from different parameters is tested at least once, while significantly reducing the total number of test cases compared to exhaustive testing.
+
+### Comprehensive Pairwise Test Matrix:
+
+| Test ID | Horizontal Movement | Jump | Interaction (E) | Ground Position | Lives | Inventory | Obstacle Collision | Item Below Player | Gate Proximity | Surface Type | NPC Enemy |
+|---------|-------------------|------|---------------|-------------------|--------|----------|-------------------|-------------------|---------------|------------|-------------|
+| T01 | None | Not pressed | Not pressed | On ground | 5 lives | No fragments | No obstacle | No item | Out of range | Normal | No enemy |
+| T02 | Left | Pressed | Pressed | In "coyote time" | 1-4 lives | Some fragments | Solid obstacle | Key fragment | In range without key | Ice | Enemy beside player |
+| T03 | Right | Not pressed | Pressed | In air | 0 lives | All fragments | No obstacle | Crafted key | In range with key | Spikes | Enemy below player |
+| T04 | None | Pressed | Not pressed | In air | 1-4 lives | Crafted key | Solid obstacle | No item | In range with key | Normal | Enemy beside player |
+| T05 | Left | Not pressed | Pressed | On ground | 5 lives | All fragments | Solid obstacle | Key fragment | Out of range | Spikes | No enemy |
+| T06 | Right | Pressed | Not pressed | In "coyote time" | 0 lives | No fragments | No obstacle | Crafted key | In range without key | Normal | Enemy below player |
+| T07 | None | Not pressed | Pressed | In "coyote time" | 0 lives | Some fragments | Solid obstacle | Crafted key | Out of range | Normal | Enemy below player |
+| T08 | Left | Pressed | Not pressed | In air | 5 lives | No fragments | No obstacle | Key fragment | In range with key | Ice | No enemy |
+| T09 | Right | Not pressed | Pressed | On ground | 1-4 lives | Crafted key | Solid obstacle | No item | In range without key | Normal | Enemy beside player |
+| T10 | None | Pressed | Not pressed | On ground | 0 lives | All fragments | No obstacle | Key fragment | In range with key | Normal | Enemy beside player |
+| T11 | Left | Not pressed | Pressed | In air | 5 lives | Crafted key | Solid obstacle | Crafted key | Out of range | Spikes | Enemy below player |
+| T12 | Right | Pressed | Not pressed | On ground | 1-4 lives | Some fragments | No obstacle | No item | Out of range | Ice | No enemy |
+| T13 | None | Not pressed | Not pressed | In air | 0 lives | Some fragments | Solid obstacle | Key fragment | In range without key | Ice | Enemy below player |
+| T14 | Left | Pressed | Pressed | On ground | 1-4 lives | All fragments | No obstacle | Crafted key | In range with key | Normal | No enemy |
+| T15 | Right | Not pressed | Not pressed | In "coyote time" | 5 lives | Crafted key | Solid obstacle | No item | Out of range | Normal | Enemy beside player |
+| T16 | None | Pressed | Pressed | On ground | 0 lives | No fragments | No obstacle | Key fragment | In range without key | Spikes | Enemy beside player |
+| T17 | Left | Not pressed | Not pressed | In "coyote time" | 1-4 lives | All fragments | Solid obstacle | Crafted key | In range with key | Normal | No enemy |
+| T18 | Right | Pressed | Pressed | In air | 5 lives | Some fragments | No obstacle | No item | Out of range | Ice | Enemy below player |
+
+## Detailed Test Cases
+
+From the matrix, I've selected six critical test cases that cover key game mechanics and implemented them as specific scenarios with expected results:
+
+### TC-01: Basic Movement and Jumping Over Obstacles (based on T08)
+**Parameters**: Left/Pressed/Not pressed/In air/5 lives/No fragments/No obstacle/Key fragment/In range with key/Ice/No enemy
+
+**Test Steps**:
+1. Initialize player at level start with 5 lives
+2. Press left arrow key for movement
+3. Press spacebar to jump
+4. Move over an obstacle
+5. Land on ice surface
+
+**Expected Result**:
+- Player should move to the left
+- Player should jump to a height of at least 3 blocks (96 pixels)
+- Upon landing on ice, player should slide with momentum
+- Physics should properly handle gravity and horizontal movement
+
+### TC-02: Collecting Key Fragments (based on T02)
+**Parameters**: Left/Pressed/Pressed/In "coyote time"/1-4 lives/Some fragments/Solid obstacle/Key fragment/In range without key/Ice/Enemy beside player
+
+**Test Steps**:
+1. Initialize player with 3 lives and one fragment in inventory
+2. Move toward a key fragment
+3. Press down arrow to collect fragment
+4. Open inventory by pressing I key
+
+**Expected Result**:
+- Fragment should be collected and added to inventory
+- Inventory should now display two key fragments
+- Player should remain at 3 lives
+- Fragment should disappear from game map
+
+### TC-03: Crafting Key and Opening Gate (based on T14)
+**Parameters**: Left/Pressed/Pressed/On ground/1-4 lives/All fragments/No obstacle/Crafted key/In range with key/Normal/No enemy
+
+**Test Steps**:
+1. Initialize player with all fragments in inventory and 2 lives
+2. Open inventory by pressing I key
+3. Press E to craft key
+4. Move to gate
+5. Press E to open gate
+
+**Expected Result**:
+- Key should be successfully crafted and appear in inventory
+- Fragments should disappear from inventory
+- Gate should open when E is pressed near it
+- Level should be marked as completed
+
+### TC-04: Interacting with Enemies (based on T03)
+**Parameters**: Right/Not pressed/Pressed/In air/0 lives/All fragments/No obstacle/Crafted key/In range with key/Spikes/Enemy below player
+
+**Test Steps**:
+1. Initialize player with 1 life
+2. Move above an enemy
+3. Fall onto enemy from above
+
+**Expected Result**:
+- Player should eliminate the enemy by landing on its head
+- Player should automatically bounce after landing on enemy
+- Enemy should disappear from game map
+- Player should remain at 1 life
+
+### TC-05: Damage and Death State (based on T16)
+**Parameters**: None/Pressed/Pressed/On ground/0 lives/No fragments/No obstacle/Key fragment/In range without key/Spikes/Enemy beside player
+
+**Test Steps**:
+1. Initialize player with 1 life
+2. Collide with spike
+
+**Expected Result**:
+- Player should lose a life after spike collision
+- Player should have 0 lives and die
+- Level should restart
+- Death screen should appear
+
+### TC-06: "Coyote Time" and Jumping (based on T17)
+**Parameters**: Left/Not pressed/Not pressed/In "coyote time"/1-4 lives/All fragments/Solid obstacle/Crafted key/In range with key/Normal/No enemy
+
+**Test Steps**:
+1. Initialize player at edge of platform
+2. Move left to fall off platform
+3. Immediately after (within a few frames) press spacebar to jump
+
+**Expected Result**:
+- Player should be able to jump even when visibly not on platform
+- "Coyote time" should last approximately 5-10 frames
+- After successful jump, player should be able to land on another platform****
 
