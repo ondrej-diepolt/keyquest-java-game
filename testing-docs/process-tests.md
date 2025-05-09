@@ -47,6 +47,21 @@ This table represents a directed graph where:
 
 ## TDL 2 Test Paths
 
+# Procesní testování TDL2 - Sběr fragmentů klíče a dokončení úrovně
+
+# Process Testing TDL2 - Key Fragment Collection and Level Completion
+
+| Node | Input Edges | Output Edges | Test Combinations | Test Scenarios |
+|-------------|--------------|---------------|---------------------|-------------------|
+| Start | - | 1 | - | Scenario 1: Start-1-A |
+| A | 1, 3, 6 | 2, 3 | 1-2, 1-3, 3-2, 3-3, 6-2, 6-3 | Scenario 1: Start-1-A-2-B<br>Scenario 2: Start-1-A-3-A<br>Scenario 3: A-3-A-2-B<br>Scenario 4: C-6-A-2-B<br>Scenario 5: C-6-A-3-A |
+| B | 2 | 4 | 2-4 | Scenario 1: A-2-B-4-C |
+| C | 4 | 5, 6 | 4-5, 4-6 | Scenario 1: B-4-C-5-D<br>Scenario 6: B-4-C-6-A |
+| D | 5 | 7 | 5-7 | Scenario 1: C-5-D-7-E |
+| E | 7 | 8 | 7-8 | Scenario 1: D-7-E-8-F |
+| F | 8, 9 | 9, 10 | 8-9, 8-10, 9-9, 9-10 | Scenario 1: E-8-F-10-G<br>Scenario 7: E-8-F-9-F<br>Scenario 8: F-9-F-9-F<br>Scenario 9: F-9-F-10-G |
+| G | 10 | - | 10- | Scenario 1: F-10-G |
+
 ![TDL2 diagram](TDL2.jpg)
 
 For Test Depth Level 2 testing, we need to cover all pairs of consecutive transitions in the graph. Below are the test paths that collectively cover all these pairs:
