@@ -44,9 +44,6 @@ This process covers the main objective of each level: collecting all key fragmen
 This table represents a directed graph where:
 - Nodes are game states or player actions
 - Transitions are the paths between these states
-- Decision points create branches in the flow
-
-The process begins at node A (Start level) and ends at node H (Complete level).
 
 ## TDL 2 Test Paths
 
