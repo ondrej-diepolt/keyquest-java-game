@@ -373,3 +373,43 @@ From the matrix, I've selected six critical test cases that cover key game mecha
 - "Coyote time" should last approximately 5-10 frames
 - After successful jump, player should be able to land on another platform****
 
+## Detailed Test Scenarios
+
+### Scenario 1: Collecting First Fragment
+
+**Test Path:** Start-A-B-C-A
+
+**Test Steps:**
+1. Initialize level with three key fragments in the map
+2. Start player at the beginning position
+3. Move player to the first fragment
+4. Press Down arrow to collect the fragment
+5. Verify only one fragment is collected
+6. Verify player returns to exploration mode to find next fragment
+
+**Expected Results:**
+- Fragment should disappear from the map
+- Player's inventory should reflect one collected fragment
+- Game state should indicate more fragments needed
+
+### Scenario 2: Complete Level Finish
+
+**Test Path:** Start-A-B-C-D-E-F-G-H
+
+**Test Steps:**
+1. Initialize level with three key fragments in the map
+2. Start player at the beginning position
+3. Move player to each fragment and collect them (using Down arrow each time)
+4. After collecting last fragment, press E to craft the key
+5. Press Down to pick up the crafted key that has dropped below the player
+6. Move player to the gate location
+7. Press E to open the gate
+8. Walk through the gate
+
+**Expected Results:**
+- All fragments should be collected and disappear from the map
+- Key should be crafted and dropped when E is pressed after all fragments are collected
+- Key should be picked up and added to inventory when Down is pressed over it
+- Gate should open when E is pressed near it with the key in inventory
+- Level should be marked as completed when player passes through the gate
+- Player should advance to the next level or see completion screen
