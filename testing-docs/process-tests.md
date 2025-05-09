@@ -65,19 +65,11 @@ This table represents a directed graph where:
 
 For Test Depth Level 2 testing, we need to cover all pairs of consecutive transitions in the graph. Below are the test paths that collectively cover all these pairs:
 
-### Process Test Paths:
+### Process Test Paths
 
 | Path ID | Path Sequence | Description |
 |---------|--------------|-------------|
-| P1 | Start-A-A | Start level, move toward fragment, continue exploring map |
-| P2 | Start-A-B-C-A | Start level, reach fragment, collect fragment, check collection (not all fragments collected), move to next fragment |
-| P3 | Start-A-B-C-D-E-F-G-H | Start level, reach fragment, collect all fragments, create key, pick up key, move to gate, open gate successfully, complete level |
-
-### Test Path Coverage Analysis:
-
-The paths P1 through P3 collectively cover all possible pairs of transitions in the graph, meeting the TDL 2 requirement. They include:
-- All movement patterns to reach fragments (Node A self-loop)
-- All collection check outcomes (Node C to A and C to D)
-- Key crafting and collecting (D to E, E to F)
-- Gate interaction (F to G, G to H)
-- Complete level completion path (G to H)
+| P1 | Start-1-A-3-A | Start level, move toward fragment, continue exploring map |
+| P2 | Start-1-A-2-B-4-C-6-A | Start level, reach fragment, collect fragment, check collection (not all fragments collected), move to next fragment |
+| P3 | Start-1-A-2-B-4-C-5-D-7-E-8-F-10-G | Start level, reach fragment, collect all fragments, create key, pick up key, move to gate, open gate successfully, complete level |
+| P4 | Start-1-A-2-B-4-C-5-D-7-E-8-F-9-F-10-G | Start level, reach fragment, collect all fragments, create key, pick up key, move to gate, continue exploring, then return to gate and open it successfully |
