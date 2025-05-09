@@ -18,8 +18,7 @@ This process covers the main objective of each level: collecting all key fragmen
 | E | Pick up crafted key (press Down) | Key collected | F |
 | F | Move to gate | Reached gate | G |
 |   |                     | Continue exploration | F |
-| G | Open gate (press E) | Gate opens | H |
-| H | Complete level | End |   |
+| G | Open gate (press E) | Gate opens, level complete | End |
 
 ### Decision Points
 
