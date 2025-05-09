@@ -50,6 +50,8 @@ The process begins at node A (Start level) and ends at node H (Complete level).
 
 ## TDL 2 Test Paths
 
+![TDL2 diagram](TDL2.jpg)
+
 For Test Depth Level 2 testing, we need to cover all pairs of consecutive transitions in the graph. Below are the test paths that collectively cover all these pairs:
 
 ### Process Test Paths:
