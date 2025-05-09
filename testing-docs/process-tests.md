@@ -1,9 +1,5 @@
 # Process Tests for KeyQuest
 
-## Process Analysis
-
-After thoroughly reviewing the KeyQuest application, I've identified a key gameplay process that forms the core mechanic. Based on the implementation in files like `GameController.java`, `Player.java`, and `GameModel.java`, I've designed a process test that covers the critical path through the application.
-
 ## Key Fragment Collection and Level Completion Process
 
 This process covers the main objective of each level: collecting all key fragments, crafting the key, and using it to open the gate to complete the level.
