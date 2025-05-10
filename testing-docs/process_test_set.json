@@ -1,0 +1,130 @@
+{
+  "testSetName": "KeyQuest",
+  "graphName": "New model",
+  "algorithmType": "PCT",
+  "tdl": 2,
+  "reduction": false,
+  "showNodes": false,
+  "testPaths": [
+    {
+      "testPathId": 1,
+      "values": [
+        {
+          "edgeId": 1
+        },
+        {
+          "edgeId": 3
+        },
+        {
+          "edgeId": 3
+        },
+        {
+          "edgeId": 2
+        },
+        {
+          "edgeId": 4
+        },
+        {
+          "edgeId": 5
+        },
+        {
+          "edgeId": 7
+        },
+        {
+          "edgeId": 8
+        },
+        {
+          "edgeId": 9
+        },
+        {
+          "edgeId": 9
+        },
+        {
+          "edgeId": 10
+        }
+      ]
+    },
+    {
+      "testPathId": 2,
+      "values": [
+        {
+          "edgeId": 1
+        },
+        {
+          "edgeId": 2
+        },
+        {
+          "edgeId": 4
+        },
+        {
+          "edgeId": 6
+        },
+        {
+          "edgeId": 3
+        },
+        {
+          "edgeId": 3
+        },
+        {
+          "edgeId": 2
+        },
+        {
+          "edgeId": 4
+        },
+        {
+          "edgeId": 5
+        },
+        {
+          "edgeId": 7
+        },
+        {
+          "edgeId": 8
+        },
+        {
+          "edgeId": 10
+        }
+      ]
+    },
+    {
+      "testPathId": 3,
+      "values": [
+        {
+          "edgeId": 1
+        },
+        {
+          "edgeId": 2
+        },
+        {
+          "edgeId": 4
+        },
+        {
+          "edgeId": 6
+        },
+        {
+          "edgeId": 2
+        },
+        {
+          "edgeId": 4
+        },
+        {
+          "edgeId": 5
+        },
+        {
+          "edgeId": 7
+        },
+        {
+          "edgeId": 8
+        },
+        {
+          "edgeId": 9
+        },
+        {
+          "edgeId": 9
+        },
+        {
+          "edgeId": 10
+        }
+      ]
+    }
+  ]
+}
