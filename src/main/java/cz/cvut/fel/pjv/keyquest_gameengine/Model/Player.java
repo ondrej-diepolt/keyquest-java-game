@@ -791,4 +791,5 @@ public class Player extends Creature {
             this.coyoteTimeCounter = 0;
         }
     }
+
 }
