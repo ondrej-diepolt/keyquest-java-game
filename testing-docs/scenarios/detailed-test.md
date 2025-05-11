@@ -1,6 +1,6 @@
 # KeyQuest - Detailed Test Scenario
 
-## Test Case: TC-PLR-001 - Complete Level with Combat and Item Collection
+## Test Case: Complete Level with Combat and Item Collection
 
 ### Test Objective
 Verify that the player can successfully complete a level by collecting all key fragments, crafting a key, and opening the gate while encountering enemies and obstacles.
