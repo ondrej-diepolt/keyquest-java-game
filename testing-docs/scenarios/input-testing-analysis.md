@@ -198,3 +198,74 @@
 **Boundary Values**:
 - Edge of gate interaction range
 
+# PairWise Testing for Player Movement System
+
+## Overview
+
+In this section, I applied pairwise testing to the player movement system in KeyQuest, which involves complex interactions between player state, keyboard inputs, and the game environment.
+
+## Selected Parameters
+
+For pairwise testing of the movement system, I selected the following parameters:
+
+1. **GroundPosition** (3 values)
+   - OnGround: Player is in contact with a solid surface
+   - InCoyoteTime: Player has just left the ground but can still jump
+   - InAir: Player is in the air without the ability to jump
+
+2. **JumpKeyPressed** (2 values)
+   - Yes: Jump key is pressed
+   - No: Jump key is not pressed
+
+3. **DirectionKeyPressed** (4 values)
+   - None: No direction key is pressed
+   - Left: Left key is pressed
+   - Right: Right key is pressed
+   - Both: Both direction keys are pressed simultaneously
+
+4. **DownKeyPressed** (2 values)
+   - Yes: Down key is pressed
+   - No: Down key is not pressed
+
+5. **HorizontalObstacle** (4 values)
+   - None: No horizontal obstacle
+   - LeftWall: Wall to the left of the player
+   - RightWall: Wall to the right of the player
+   - Both: Obstacles on both sides
+
+6. **VerticalObstacle** (4 values)
+   - None: No vertical obstacle
+   - Ceiling: Ceiling above the player
+   - Floor: Floor below the player
+   - Both: Ceiling and floor
+
+7. **SurfaceType** (2 values)
+   - Normal: Regular surface
+   - Ice: Slippery ice surface
+
+## Constraints
+
+To maintain physical consistency in the game world, the following constraints were defined:
+
+1. Player on ground requires the presence of a floor:
+   ```
+   (GroundPosition == "OnGround") => (VerticalObstacle == "Floor" || VerticalObstacle == "Both")
+   ```
+
+2. Without a floor, the player cannot be on the ground:
+   ```
+   (VerticalObstacle != "Floor" && VerticalObstacle != "Both") => (GroundPosition != "OnGround")
+   ```
+
+3. Surface type is only relevant when the player is on the ground:
+   ```
+   (GroundPosition != "OnGround") => (SurfaceType == "Normal")
+   ```
+
+## Results
+
+By using pairwise testing, only 18 test cases were generated, covering all pair combinations of parameter values. For comparison, complete combinatorial testing would require 3×2×4×2×4×4×2 = 3072 test cases.
+
+The generated test cases are available in the file [KeyQuest_PlayerMovement_PairWise.xlsx](./KeyQuest_PlayerMovement_PairWise.xlsx).
+
+![ACTS PairWise Testing](./ACTS_PairWise.png)
