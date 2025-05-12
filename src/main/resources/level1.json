@@ -16,8 +16,8 @@
     {"x": 12, "y": 5, "id": "Zombie1", "image": "zombie.png"},
 
 
-    {"x": 29, "y": 16, "id": "Zombie1", "image": "zombie.png"},
-    {"x": 34, "y": 16, "id": "Zombie1", "image": "zombie.png"}
+    {"x": 29, "y": 16, "id": "Zombie2", "image": "zombie.png"},
+    {"x": 34, "y": 16, "id": "Zombie3", "image": "zombie.png"}
   ],
   "worldObjects": [
     {"x": 0, "y": 17, "class": "Spike","id": "1", "image": "spike.png", "scale": 1},
@@ -39,13 +39,13 @@
     {"x": 23, "y": 17, "class": "Spike","id": "11", "image": "spike.png", "scale": 1},
 
 
-    {"x": 48, "y": 17, "class": "Spike","id": "10", "image": "spike.png", "scale": 1},
-    {"x": 49, "y": 17, "class": "Spike","id": "11", "image": "spike.png", "scale": 1},
+    {"x": 48, "y": 17, "class": "Spike","id": "12", "image": "spike.png", "scale": 1},
+    {"x": 49, "y": 17, "class": "Spike","id": "13", "image": "spike.png", "scale": 1},
 
 
 
 
-    {"x": 60, "y": 14, "class": "Gate","id": "17", "image": "gate.png","openImage": "open_gate.png", "scale": 1}
+    {"x": 60, "y": 14, "class": "Gate","id": "14", "image": "gate.png","openImage": "open_gate.png", "scale": 1}
 
 
   ],
