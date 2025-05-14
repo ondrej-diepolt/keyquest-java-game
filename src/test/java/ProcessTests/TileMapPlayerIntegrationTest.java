@@ -44,19 +44,17 @@ public class TileMapPlayerIntegrationTest {
         // Check that below player is air (should be passable)
         assertFalse(tileMap.isSolidAt(1, 0));
 
-        // Player falls down to row 1
+        // Player falls down to row 1, where the middle tile in second row is solid
         player.setPosition(32, 32);
 
-        // Check tile at new position - should be solid
-        assertTrue(tileMap.isSolidAt(1, 1));
-
-        // Simulate collision check - player shouldn't be able to enter solid tile
+        // Get the tile at player's position
         int playerTileX = (int) (player.getX() / 32);
         int playerTileY = (int) (player.getY() / 32);
 
+        // This should be true because in your map, position [1][1] is solid
         assertTrue(tileMap.isSolidAt(playerTileX, playerTileY));
 
-        // In real game, this would prevent player from moving here
+        // In real game, this would prevent player from moving further down
         // For test, we verify that the integration correctly identifies collision
     }
 
@@ -81,5 +79,41 @@ public class TileMapPlayerIntegrationTest {
         // Tile to the right should also be solid (we're on bottom row)
         int newTileX = (int) (player.getX() / 32);
         assertTrue(tileMap.isSolidAt(newTileX, tileY));
+    }
+
+    @Test
+    void testPlayerFallsAndStopsOnGround() {
+        // Position player in air just above the solid tile at (1,1)
+        player.setPosition(32, 25); // Just above the solid tile at Y=32
+        player.setOnGround(false);
+
+        // Player is not on ground yet
+        assertFalse(player.isOnGround());
+
+        // Simulate one step of falling with gravity
+        player.setVelocityY(10.0); // Enough to reach the solid tile
+
+        // Calculate new position after falling
+        double newY = player.getY() + player.getVelocityY();
+
+        // Check if new position would put player inside solid tile
+        int playerTileX = (int)(player.getX() / 32);
+        int newPlayerTileY = (int)(newY / 32);
+
+        if (tileMap.isSolidAt(playerTileX, newPlayerTileY)) {
+            // In real game, would adjust position to top of tile
+            // and set player as on ground
+            newY = newPlayerTileY * 32; // Top of tile
+            player.setVelocityY(0);
+            player.setOnGround(true);
+        }
+
+        // Update player position
+        player.setPosition(player.getX(), newY);
+
+        // Verify player is now on ground at top of solid tile
+        assertTrue(player.isOnGround());
+        assertEquals(0, player.getVelocityY());
+        assertEquals(32, player.getY());
     }
 }
