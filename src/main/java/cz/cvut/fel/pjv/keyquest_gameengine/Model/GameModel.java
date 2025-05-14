@@ -67,11 +67,11 @@ public class GameModel {
     }
 
     /**
-     * Creates a new GameModel with the default level (test.json).
+     * Creates a new GameModel with the default level (level1.json).
      */
     public GameModel() {
         GameLogger.info("Creating GameModel with default level");
-        this.jsonLevelName = "test.json";
+        this.jsonLevelName = "level1.json";
         this.jsonTilesName = "tiles.json";
 
         this.worldItem = new ArrayList<>();

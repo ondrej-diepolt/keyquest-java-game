@@ -237,33 +237,6 @@ public class GameController {
     }
 
     /**
-     * Determines which level file to load based on game progress.
-     *
-     * @return JSONObject containing saved state or null if none exists
-     */
-    private JSONObject determineLevelToLoad() {
-        String levelFileName = "test.json";
-
-        if (gameProgress != null && gameProgress.getLastPlayedLevel() > 0) {
-            levelFileName = "level" + gameProgress.getLastPlayedLevel() + ".json";
-        }
-
-        if (SaveManager.hasCurrentLevelState(levelFileName)) {
-            JSONObject savedState = SaveManager.loadCurrentLevelState(levelFileName);
-            if (savedState != null) {
-                System.out.println("Loaded saved state for level: " + levelFileName);
-                return savedState;
-            } else {
-                System.out.println("Failed to load saved state, using default level");
-            }
-        } else {
-            System.out.println("No saved state found, starting new level");
-        }
-
-        return null;
-    }
-
-    /**
      * Sets up input handling for the game window.
      * Registers key press and release event handlers.
      */
